@@ -13,12 +13,24 @@ export const dynamic = 'force-dynamic';
 
 type OrgPageProps = {
   params: Promise<{ item: string; org: string }>;
+  searchParams: Promise<{ date?: string }>;
 };
 
 const idSchema = z.number().int().gte(0);
 
-export default async function OrgPage({ params }: OrgPageProps) {
-  const { item: itemIdString, org: orgPath } = await params;
+export default async function OrgPage({ params, searchParams }: OrgPageProps) {
+  const [{ item: itemIdString, org: orgPath }, { date }] = await Promise.all([
+    params,
+    searchParams
+  ]);
+
+  let initialDate: Date | undefined;
+  if (date !== undefined) {
+    const parsed = new Date(date);
+    if (!Number.isNaN(parsed.getTime())) {
+      initialDate = parsed;
+    }
+  }
 
   const itemIdParseRes = idSchema.safeParse(+itemIdString);
 
@@ -47,7 +59,7 @@ export default async function OrgPage({ params }: OrgPageProps) {
     <PageWrapper>
       <PageHeader />
       <PageContentWrapper>
-        <ItemPageContents item={item.body} org={org.body.org} />
+        <ItemPageContents item={item.body} org={org.body.org} initialDate={initialDate} />
       </PageContentWrapper>
     </PageWrapper>
   );

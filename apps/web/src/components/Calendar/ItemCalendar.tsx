@@ -1,6 +1,11 @@
 'use client';
 
-import type { DateSelectInfo } from '@fullcalendar/react';
+import type {
+  DateSelectInfo,
+  EventClickInfo,
+  EventDropInfo,
+  EventResizeDoneInfo
+} from '@fullcalendar/react';
 import themePlugin from '@fullcalendar/react/themes/breezy';
 import timeGridPlugin from '@fullcalendar/react/timegrid';
 import interactionPlugin from '@fullcalendar/react/interaction';
@@ -12,7 +17,8 @@ import '@fullcalendar/react/themes/breezy/palettes/indigo.css';
 import './style.css';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useMemo, useRef } from 'react';
+import { XIcon } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const FullCalendar = dynamic(() => import('@fullcalendar/react').then((mod) => mod.default), {
   ssr: false
@@ -22,9 +28,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Button } from '../ui/button';
 import { MAX_FREE_RESERVE_HOURS } from '../../utils/constants';
 import { PENDING_CLASS_NAME } from './constants';
-import { hoursBetween } from '../../utils/utils';
+import { hoursBetween, formatReservationRange } from '../../utils/date';
 import { toast } from '../ui/toast';
-import { Item, Org, Reservation } from '../../types/types';
+import { Item, Org, Reservation, ReservationWithOptionalBorrowerName } from '../../types/types';
 import { authClient } from '../../client/auth-client';
 import {
   useReservationCrudForItem,
@@ -34,18 +40,32 @@ import { useReservationsFor } from '../../hooks/use-reservations-for';
 import { useReservations } from '../../stores/reservations';
 import { useItemsFor } from '../../hooks/use-items-for';
 
+const DETAIL_PANEL_WIDTH = 288;
+const DETAIL_PANEL_GAP = 12;
+const DETAIL_VIEWPORT_MARGIN = 8;
+const DETAIL_PANEL_ESTIMATED_HEIGHT = 200;
+
 type CalendarProps = React.ComponentProps<'div'> & {
   org: Org;
   item: Item;
+  initialDate?: Date;
 };
 
-export function ItemCalendar({ org, item, ...props }: CalendarProps) {
+export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps) {
   const session = authClient.useSession();
   const { reservations, setTempReservation, tempReservation } = useReservationsFor(item.id);
-  const { addReservation, fetchReservationsBetweenDates } = useReservationCrudForItem(
-    org.id,
-    item.id
-  );
+  const { addReservation, fetchReservationsBetweenDates, updateReservation, deleteReservation } =
+    useReservationCrudForItem(org.id, item.id);
+  const [selected, setSelected] = useState<{
+    reservation: ReservationWithOptionalBorrowerName;
+    x: number;
+    y: number;
+  } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const deletingRef = useRef(false);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const confirmDialogRef = useRef<HTMLDivElement>(null);
   const events = useMemo(
     () =>
       (tempReservation ? [...reservations, tempReservation] : reservations).map(
@@ -94,6 +114,113 @@ export function ItemCalendar({ org, item, ...props }: CalendarProps) {
     }
   }
 
+  function moveTempReservation(info: {
+    event: { id: string; start: Date | null; end: Date | null };
+  }) {
+    if (tempReservation === null || info.event.id !== tempReservation.id) return false;
+
+    const start = info.event.start;
+    const end = info.event.end;
+    if (start === null || end === null) return false;
+
+    setTempReservation({
+      ...tempReservation,
+      start,
+      end,
+      status: hoursBetween(start, end) > MAX_FREE_RESERVE_HOURS ? 'pending' : 'accepted'
+    });
+    return true;
+  }
+
+  async function handleEventDrop(info: EventDropInfo) {
+    const start = info.event.start;
+    const end = info.event.end;
+    if (start === null || end === null) return;
+
+    if (moveTempReservation(info)) return;
+
+    const ok = await updateReservation(info.event.id, start, end);
+    if (!ok) info.revert();
+  }
+
+  async function handleEventResize(info: EventResizeDoneInfo) {
+    const start = info.event.start;
+    const end = info.event.end;
+    if (start === null || end === null) return;
+
+    if (moveTempReservation(info)) return;
+
+    const ok = await updateReservation(info.event.id, start, end);
+    if (!ok) info.revert();
+  }
+
+  function handleEventClick(info: EventClickInfo) {
+    const target = reservations.find((reservation) => reservation.id === info.event.id);
+    if (target === undefined) return;
+
+    setSelected({
+      reservation: target,
+      x: info.jsEvent.clientX,
+      y: info.jsEvent.clientY
+    });
+    setConfirmDelete(false);
+  }
+
+  async function handleDeleteClick() {
+    if (selected === null || deletingRef.current) return;
+
+    deletingRef.current = true;
+    setDeleting(true);
+    const ok = await deleteReservation(selected.reservation.id);
+    setDeleting(false);
+    deletingRef.current = false;
+
+    if (ok) {
+      setSelected(null);
+      setConfirmDelete(false);
+    }
+  }
+
+  useEffect(() => {
+    if (selected === null) return;
+
+    function handleMouseDown(event: MouseEvent) {
+      const target = event.target as Element | null;
+      if (detailRef.current?.contains(target)) return;
+      if (confirmDialogRef.current?.contains(target)) return;
+
+      setSelected(null);
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setSelected(null);
+    }
+
+    document.addEventListener('mousedown', handleMouseDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selected]);
+
+  function positionDetailPanel(x: number, y: number) {
+    const panelHeight = detailRef.current?.offsetHeight ?? DETAIL_PANEL_ESTIMATED_HEIGHT;
+
+    const left = Math.min(
+      x + DETAIL_PANEL_GAP,
+      window.innerWidth - DETAIL_PANEL_WIDTH - DETAIL_VIEWPORT_MARGIN
+    );
+    const top =
+      y + DETAIL_PANEL_GAP + panelHeight > window.innerHeight - DETAIL_VIEWPORT_MARGIN
+        ? y - DETAIL_PANEL_GAP - panelHeight
+        : y + DETAIL_PANEL_GAP;
+
+    return {
+      left: Math.max(DETAIL_VIEWPORT_MARGIN, left),
+      top: Math.max(DETAIL_VIEWPORT_MARGIN, top)
+    };
+  }
+
   useEffect(() => {
     if (session.data === null) return;
     if (visibleRangeRef.current === null) return;
@@ -122,10 +249,81 @@ export function ItemCalendar({ org, item, ...props }: CalendarProps) {
         </DialogContent>
       </Dialog>
 
+      {selected !== null && (
+        <div
+          ref={detailRef}
+          role="dialog"
+          aria-label="Reservation details"
+          className="fixed z-50 grid gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10"
+          style={{
+            ...positionDetailPanel(selected.x, selected.y),
+            width: DETAIL_PANEL_WIDTH,
+            maxHeight: `calc(100vh - ${DETAIL_VIEWPORT_MARGIN * 2}px)`,
+            overflowY: 'auto'
+          }}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-medium leading-tight">
+              {selected.reservation.borrowerName ?? 'Unknown'}&apos;s reservation
+            </h3>
+            <button
+              type="button"
+              onClick={() => setSelected(null)}
+              aria-label="Close"
+              className="rounded p-0.5 text-muted-foreground hover:bg-muted"
+            >
+              <XIcon className="h-4 w-4" />
+            </button>
+          </div>
+          <p className="text-muted-foreground">{formatReservationRange(selected.reservation)}</p>
+          <p className="text-muted-foreground">Status: {selected.reservation.status}</p>
+          <div className="flex gap-4">
+            <Button
+              variant="destructive"
+              onClick={() => setConfirmDelete(true)}
+              className="flex-1"
+              disabled={deleting}
+            >
+              Delete
+            </Button>
+            <Button onClick={() => setSelected(null)} variant="outline" className="flex-1">
+              Close
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <Dialog open={confirmDelete} onOpenChange={(open) => !open && setConfirmDelete(false)}>
+        <DialogContent ref={confirmDialogRef}>
+          <DialogHeader>
+            <DialogTitle>Delete reservation?</DialogTitle>
+            <div className="flex gap-4">
+              <Button
+                variant="destructive"
+                onClick={handleDeleteClick}
+                className="flex-1"
+                disabled={deleting}
+              >
+                {deleting ? 'Deleting…' : 'Delete'}
+              </Button>
+              <Button
+                onClick={() => setConfirmDelete(false)}
+                variant="outline"
+                className="flex-1"
+                disabled={deleting}
+              >
+                Cancel
+              </Button>
+            </div>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
+
       <div {...props}>
         <FullCalendar
           plugins={[themePlugin, timeGridPlugin, interactionPlugin]}
           initialView="timeGridWeek"
+          initialDate={initialDate}
           selectable={true}
           selectMirror={true}
           select={handleSelectEvent}
@@ -145,6 +343,9 @@ export function ItemCalendar({ org, item, ...props }: CalendarProps) {
             center: 'title',
             right: 'timeGridWeek,timeGridDay'
           }}
+          eventDrop={handleEventDrop}
+          eventResize={handleEventResize}
+          eventClick={handleEventClick}
           eventDidMount={(info) => {
             if (info.event.extendedProps.status === 'pending') {
               info.el.style.borderStyle = 'dashed';

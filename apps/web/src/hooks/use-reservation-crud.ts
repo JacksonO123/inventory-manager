@@ -6,7 +6,7 @@ import { useReservationsFor } from './use-reservations-for';
 import { useReservations } from '../stores/reservations';
 
 export function useReservationCrudForItem(orgId: number, itemId: number) {
-  const { tempReservation, addReservation, setTempReservation, setReservations } =
+  const { reservations, tempReservation, addReservation, setTempReservation, setReservations } =
     useReservationsFor(itemId);
 
   async function handleAddReservation(
@@ -44,6 +44,80 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
     return { status: 'error' };
   }
 
+  async function updateReservation(
+    reservationId: string,
+    start: Date,
+    end: Date
+  ): Promise<boolean> {
+    const target = reservations.find((reservation) => reservation.id === reservationId);
+    if (target === undefined) return false;
+
+    const prev = { start: target.start, end: target.end };
+
+    setReservations((reservations) =>
+      reservations.map((reservation) =>
+        reservation.id === reservationId ? { ...reservation, start, end } : reservation
+      )
+    );
+
+    const res = await tsr.reservation.updateReservation.mutate({
+      body: { itemId: itemId, reservationId: Number(reservationId), start, end }
+    });
+
+    if (res.status !== 200) {
+      setReservations((reservations) =>
+        reservations.map((reservation) =>
+          reservation.id === reservationId
+            ? { ...reservation, start: prev.start, end: prev.end }
+            : reservation
+        )
+      );
+
+      toast.add({
+        type: 'error',
+        title: tsrErrorMessage(res.body, 'Failed to update reservation')
+      });
+
+      return false;
+    }
+
+    toast.add({
+      type: 'success',
+      title: 'Successfully updated reservation'
+    });
+
+    return true;
+  }
+
+  async function deleteReservation(reservationId: string): Promise<boolean> {
+    const target = reservations.find((reservation) => reservation.id === reservationId);
+    if (target === undefined) return false;
+
+    setReservations((reservations) =>
+      reservations.filter((reservation) => reservation.id !== reservationId)
+    );
+
+    const res = await tsr.reservation.deleteReservation.mutate({
+      body: { itemId: itemId, reservationId: Number(reservationId) }
+    });
+
+    if (res.status !== 200) {
+      setReservations((reservations) => [...reservations, target]);
+      toast.add({
+        type: 'error',
+        title: tsrErrorMessage(res.body, 'Failed to delete reservation')
+      });
+      return false;
+    }
+
+    toast.add({
+      type: 'success',
+      title: 'Successfully deleted reservation'
+    });
+
+    return true;
+  }
+
   async function fetchReservationsBetweenDates(start: Date, end: Date) {
     const fetched = await tsr.reservation.getByItemIdAndOrgPathBetweenDates.mutate({
       params: { orgId: orgId, itemId: itemId },
@@ -72,7 +146,12 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
     );
   }
 
-  return { addReservation: handleAddReservation, fetchReservationsBetweenDates };
+  return {
+    addReservation: handleAddReservation,
+    fetchReservationsBetweenDates,
+    updateReservation,
+    deleteReservation
+  };
 }
 
 export function useReservationCrudForOrg(orgId: number) {

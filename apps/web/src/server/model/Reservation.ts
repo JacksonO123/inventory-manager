@@ -4,7 +4,11 @@ import { db } from '../db';
 import { HttpError } from '../errors';
 import { z } from 'zod';
 import { reservationStatusEnum } from '@invm/api-contracts/schemas';
-import { and, eq, gt, gte, lt, lte, ne, or } from 'drizzle-orm';
+import { and, eq, gt, lt, ne } from 'drizzle-orm';
+
+function overlapsWindow(start: Date, end: Date) {
+  return and(lt(reservationTable.start, end), gt(reservationTable.end, start));
+}
 
 export class Reservation {
   values: ReservationWithOptionalBorrowerName;
@@ -26,20 +30,7 @@ export class Reservation {
         and(
           eq(reservationTable.itemId, partialReservation.itemId),
           ne(reservationTable.status, 'canceled'),
-          or(
-            and(
-              lt(reservationTable.start, partialReservation.start),
-              gt(reservationTable.end, partialReservation.start)
-            ),
-            and(
-              lt(reservationTable.start, partialReservation.end),
-              gt(reservationTable.end, partialReservation.end)
-            ),
-            and(
-              gt(reservationTable.start, partialReservation.start),
-              lt(reservationTable.end, partialReservation.end)
-            )
-          )
+          overlapsWindow(partialReservation.start, partialReservation.end)
         )
       );
 
@@ -60,6 +51,68 @@ export class Reservation {
     const { id, ...others } = res!;
     const newEvent = { ...others, id: id + '' };
     return new Reservation(newEvent);
+  }
+
+  static async getByIdAndItem(itemId: number, reservationId: number) {
+    const [res] = await db
+      .select()
+      .from(reservationTable)
+      .where(and(eq(reservationTable.id, reservationId), eq(reservationTable.itemId, itemId)));
+
+    if (res === undefined) {
+      return null;
+    }
+
+    const { id, ...others } = res;
+    return new Reservation({ ...others, id: id + '' });
+  }
+
+  static async update(
+    itemId: number,
+    reservationId: number,
+    start: Date,
+    end: Date
+  ): Promise<Reservation | null> {
+    const conflicts = await db
+      .select({ id: reservationTable.id })
+      .from(reservationTable)
+      .where(
+        and(
+          eq(reservationTable.itemId, itemId),
+          ne(reservationTable.id, reservationId),
+          ne(reservationTable.status, 'canceled'),
+          overlapsWindow(start, end)
+        )
+      );
+
+    if (conflicts.length > 0) {
+      // returning null meaning aborted due to time conflict
+      return null;
+    }
+
+    const [res] = await db
+      .update(reservationTable)
+      .set({ start, end })
+      .where(and(eq(reservationTable.id, reservationId), eq(reservationTable.itemId, itemId)))
+      .returning();
+
+    if (res === undefined) {
+      throw new HttpError(404, 'Reservation not found');
+    }
+
+    const { id, ...others } = res;
+    return new Reservation({ ...others, id: id + '' });
+  }
+
+  static async cancel(itemId: number, reservationId: number) {
+    const [res] = await db
+      .update(reservationTable)
+      .set({ status: 'canceled' })
+      .where(and(eq(reservationTable.id, reservationId), eq(reservationTable.itemId, itemId)))
+      .returning({ id: reservationTable.id });
+    if (res === undefined) {
+      throw new HttpError(404, 'Reservation not found');
+    }
   }
 
   static async accept(itemId: number, reservationId: number) {
@@ -108,11 +161,7 @@ export class Reservation {
         and(
           eq(reservationTable.orgId, orgId),
           ne(reservationTable.status, 'canceled'),
-          or(
-            and(gte(reservationTable.start, start), lte(reservationTable.start, end)),
-            and(gte(reservationTable.end, start), lte(reservationTable.end, end)),
-            and(lte(reservationTable.start, start), gte(reservationTable.end, end))
-          )
+          overlapsWindow(start, end)
         )
       );
 
@@ -138,11 +187,7 @@ export class Reservation {
           eq(reservationTable.itemId, itemId),
           eq(reservationTable.orgId, orgId),
           ne(reservationTable.status, 'canceled'),
-          or(
-            and(gte(reservationTable.start, start), lte(reservationTable.start, end)),
-            and(gte(reservationTable.end, start), lte(reservationTable.end, end)),
-            and(lte(reservationTable.start, start), gte(reservationTable.end, end))
-          )
+          overlapsWindow(start, end)
         )
       );
 
@@ -153,10 +198,7 @@ export class Reservation {
     const res = await db
       .select({ reservation: reservationTable, borrowerName: user.name })
       .from(reservationTable)
-      .innerJoin(
-        orgTable,
-        and(eq(reservationTable.orgId, orgTable.id), eq(orgTable.path, orgPath))
-      )
+      .innerJoin(orgTable, and(eq(reservationTable.orgId, orgTable.id), eq(orgTable.path, orgPath)))
       .leftJoin(user, eq(reservationTable.borrower, user.id))
       .where(ne(reservationTable.status, 'canceled'));
     return res.map(

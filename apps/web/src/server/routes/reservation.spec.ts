@@ -9,13 +9,18 @@ import { User } from '../model/User';
 import { Admin } from '../model/Admin';
 import { HttpError } from '../errors';
 
-jest.mock('@ts-rest/next', () => ({ createNextRoute: (_router: unknown, handlers: unknown) => handlers }));
+jest.mock('@ts-rest/next', () => ({
+  createNextRoute: (_router: unknown, handlers: unknown) => handlers
+}));
 jest.mock('../auth', () => ({ auth: { api: { getSession: jest.fn() } } }));
 jest.mock('../model/Reservation', () => ({
   Reservation: {
     create: jest.fn(),
     accept: jest.fn(),
     reject: jest.fn(),
+    getByIdAndItem: jest.fn(),
+    update: jest.fn(),
+    cancel: jest.fn(),
     getByItemIdAndOrgIdBetweenDates: jest.fn(),
     getByOrgIdBetweenDates: jest.fn(),
     getAllByOrgPath: jest.fn()
@@ -30,12 +35,16 @@ const mockedReservation = Reservation as unknown as {
   create: jest.Mock;
   accept: jest.Mock;
   reject: jest.Mock;
+  getByIdAndItem: jest.Mock;
+  update: jest.Mock;
+  cancel: jest.Mock;
   getByItemIdAndOrgIdBetweenDates: jest.Mock;
   getByOrgIdBetweenDates: jest.Mock;
   getAllByOrgPath: jest.Mock;
 };
 const mockedIsSuperAdmin = (SuperAdmin as unknown as { isSuperAdmin: jest.Mock }).isSuperAdmin;
-const mockedIsMemberOfOrgById = (User as unknown as { isMemberOfOrgById: jest.Mock }).isMemberOfOrgById;
+const mockedIsMemberOfOrgById = (User as unknown as { isMemberOfOrgById: jest.Mock })
+  .isMemberOfOrgById;
 const mockedIsAdmin = (Admin as unknown as { isAdmin: jest.Mock }).isAdmin;
 
 const session = { user: { id: 'u1', email: 'a@b.com' } };
@@ -56,6 +65,8 @@ const routes = reservationRoute as unknown as {
     params: unknown;
     req: Request;
   }) => Promise<RouteResult>;
+  updateReservation: (input: { body: unknown; req: Request }) => Promise<RouteResult>;
+  deleteReservation: (input: { body: unknown; req: Request }) => Promise<RouteResult>;
   accept: (input: { body: unknown; req: Request }) => Promise<RouteResult>;
   reject: (input: { body: unknown; req: Request }) => Promise<RouteResult>;
   getWithOrgPath: (input: { params: unknown; req: Request }) => Promise<RouteResult>;
@@ -84,7 +95,10 @@ describe('addReservation', () => {
       req
     });
 
-    expect(result).toEqual({ status: 500, body: { message: 'End date is less than or equal to start date' } });
+    expect(result).toEqual({
+      status: 500,
+      body: { message: 'End date is less than or equal to start date' }
+    });
     expect(mockedReservation.create).not.toHaveBeenCalled();
   });
 
@@ -96,7 +110,10 @@ describe('addReservation', () => {
       req
     });
 
-    expect(result).toEqual({ status: 500, body: { message: 'Event too long, send a request instead' } });
+    expect(result).toEqual({
+      status: 500,
+      body: { message: 'Event too long, send a request instead' }
+    });
     expect(mockedReservation.create).not.toHaveBeenCalled();
   });
 
@@ -184,7 +201,12 @@ describe('getByItemIdAndOrgPathBetweenDates', () => {
     });
 
     expect(mockedIsMemberOfOrgById).toHaveBeenCalledWith('u1', 5);
-    expect(mockedReservation.getByItemIdAndOrgIdBetweenDates).toHaveBeenCalledWith(5, 1, start, end);
+    expect(mockedReservation.getByItemIdAndOrgIdBetweenDates).toHaveBeenCalledWith(
+      5,
+      1,
+      start,
+      end
+    );
     expect(result).toEqual({ status: 200, body: [{ ...row, id: '42' }] });
   });
 
@@ -232,6 +254,198 @@ describe('getWithOrgIdBetweenDates', () => {
 
     expect(mockedReservation.getByOrgIdBetweenDates).toHaveBeenCalledWith(5, start, end);
     expect(result).toEqual({ status: 200, body: [{ ...row, id: '7' }] });
+  });
+});
+
+describe('updateReservation', () => {
+  const body = { itemId: 1, reservationId: 5, start, end };
+  const existing = { values: { id: '5', borrower: 'u2', status: 'accepted' } };
+
+  it('returns 401 when there is no session', async () => {
+    mockedGetSession.mockResolvedValue(null);
+
+    const result = await routes.updateReservation({ body, req });
+
+    expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
+    expect(mockedReservation.getByIdAndItem).not.toHaveBeenCalled();
+  });
+
+  it('rejects when the end date is not after the start date', async () => {
+    const result = await routes.updateReservation({ body: { ...body, end: start }, req });
+
+    expect(result).toEqual({
+      status: 500,
+      body: { message: 'End date is less than or equal to start date' }
+    });
+    expect(mockedReservation.getByIdAndItem).not.toHaveBeenCalled();
+  });
+
+  it('returns 404 when the reservation does not exist', async () => {
+    mockedReservation.getByIdAndItem.mockResolvedValue(null);
+
+    const result = await routes.updateReservation({ body, req });
+
+    expect(result).toEqual({ status: 404, body: { message: 'Reservation not found' } });
+    expect(mockedReservation.update).not.toHaveBeenCalled();
+  });
+
+  it('returns 401 when the user is not the borrower and not an admin or super admin', async () => {
+    mockedReservation.getByIdAndItem.mockResolvedValue(existing);
+    mockedIsAdmin.mockResolvedValue(false);
+    mockedIsSuperAdmin.mockResolvedValue(false);
+
+    const result = await routes.updateReservation({ body, req });
+
+    expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
+    expect(mockedReservation.update).not.toHaveBeenCalled();
+  });
+
+  it('allows the borrower to move their own reservation', async () => {
+    mockedReservation.getByIdAndItem.mockResolvedValue({
+      values: { id: '5', borrower: 'u1', status: 'accepted' }
+    });
+    mockedIsAdmin.mockResolvedValue(false);
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedReservation.update.mockResolvedValue({ values: { id: '5' } });
+
+    const result = await routes.updateReservation({ body, req });
+
+    expect(mockedReservation.getByIdAndItem).toHaveBeenCalledWith(1, 5);
+    expect(mockedReservation.update).toHaveBeenCalledWith(1, 5, start, end);
+    expect(result).toEqual({ status: 200, body: { id: '5' } });
+  });
+
+  it('allows admins even when they are not the borrower', async () => {
+    mockedReservation.getByIdAndItem.mockResolvedValue(existing);
+    mockedIsAdmin.mockResolvedValue(true);
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedReservation.update.mockResolvedValue({ values: { id: '5' } });
+
+    const result = await routes.updateReservation({ body, req });
+
+    expect(result).toEqual({ status: 200, body: { id: '5' } });
+  });
+
+  it('rejects with 422 when an accepted reservation is extended beyond the free limit', async () => {
+    mockedReservation.getByIdAndItem.mockResolvedValue(existing);
+    mockedIsAdmin.mockResolvedValue(true);
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    const longEnd = new Date('2026-01-01T05:00:00Z'); // 5h > 4h free limit
+
+    const result = await routes.updateReservation({ body: { ...body, end: longEnd }, req });
+
+    expect(result).toEqual({
+      status: 422,
+      body: { message: 'Cannot extend an accepted reservation beyond the free limit' }
+    });
+    expect(mockedReservation.update).not.toHaveBeenCalled();
+  });
+
+  it('allows a pending request to be extended beyond the free limit', async () => {
+    mockedReservation.getByIdAndItem.mockResolvedValue({
+      values: { id: '5', borrower: 'u1', status: 'pending' }
+    });
+    mockedIsAdmin.mockResolvedValue(false);
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedReservation.update.mockResolvedValue({ values: { id: '5' } });
+    const longEnd = new Date('2026-01-01T05:00:00Z'); // 5h > 4h free limit
+
+    const result = await routes.updateReservation({ body: { ...body, end: longEnd }, req });
+
+    expect(result).toEqual({ status: 200, body: { id: '5' } });
+  });
+
+  it('returns 409 when the new window overlaps an existing reservation', async () => {
+    mockedReservation.getByIdAndItem.mockResolvedValue(existing);
+    mockedIsAdmin.mockResolvedValue(true);
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedReservation.update.mockResolvedValue(null);
+
+    const result = await routes.updateReservation({ body, req });
+
+    expect(result).toEqual({ status: 409, body: { message: 'Reservation overlaps' } });
+  });
+
+  it('maps an HttpError via errorResponse', async () => {
+    mockedReservation.getByIdAndItem.mockResolvedValue(existing);
+    mockedIsAdmin.mockResolvedValue(true);
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedReservation.update.mockRejectedValue(new HttpError(404, 'Reservation not found'));
+
+    const result = await routes.updateReservation({ body, req });
+
+    expect(result).toEqual({ status: 404, body: { message: 'Reservation not found' } });
+  });
+});
+
+describe('deleteReservation', () => {
+  const body = { itemId: 1, reservationId: 5 };
+  const existing = { values: { id: '5', borrower: 'u2', status: 'accepted' } };
+
+  it('returns 401 when there is no session', async () => {
+    mockedGetSession.mockResolvedValue(null);
+
+    const result = await routes.deleteReservation({ body, req });
+
+    expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
+    expect(mockedReservation.getByIdAndItem).not.toHaveBeenCalled();
+  });
+
+  it('returns 404 when the reservation does not exist', async () => {
+    mockedReservation.getByIdAndItem.mockResolvedValue(null);
+
+    const result = await routes.deleteReservation({ body, req });
+
+    expect(result).toEqual({ status: 404, body: { message: 'Reservation not found' } });
+    expect(mockedReservation.cancel).not.toHaveBeenCalled();
+  });
+
+  it('returns 401 when the user is not the borrower and not an admin or super admin', async () => {
+    mockedReservation.getByIdAndItem.mockResolvedValue(existing);
+    mockedIsAdmin.mockResolvedValue(false);
+    mockedIsSuperAdmin.mockResolvedValue(false);
+
+    const result = await routes.deleteReservation({ body, req });
+
+    expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
+    expect(mockedReservation.cancel).not.toHaveBeenCalled();
+  });
+
+  it('cancels the reservation for the borrower', async () => {
+    mockedReservation.getByIdAndItem.mockResolvedValue({
+      values: { id: '5', borrower: 'u1', status: 'accepted' }
+    });
+    mockedIsAdmin.mockResolvedValue(false);
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedReservation.cancel.mockResolvedValue(undefined);
+
+    const result = await routes.deleteReservation({ body, req });
+
+    expect(mockedReservation.getByIdAndItem).toHaveBeenCalledWith(1, 5);
+    expect(mockedReservation.cancel).toHaveBeenCalledWith(1, 5);
+    expect(result).toEqual({ status: 200, body: {} });
+  });
+
+  it('cancels the reservation for admins even when they are not the borrower', async () => {
+    mockedReservation.getByIdAndItem.mockResolvedValue(existing);
+    mockedIsAdmin.mockResolvedValue(false);
+    mockedIsSuperAdmin.mockResolvedValue(true);
+    mockedReservation.cancel.mockResolvedValue(undefined);
+
+    const result = await routes.deleteReservation({ body, req });
+
+    expect(result).toEqual({ status: 200, body: {} });
+  });
+
+  it('maps an HttpError via errorResponse', async () => {
+    mockedReservation.getByIdAndItem.mockResolvedValue(existing);
+    mockedIsAdmin.mockResolvedValue(true);
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedReservation.cancel.mockRejectedValue(new HttpError(404, 'Reservation not found'));
+
+    const result = await routes.deleteReservation({ body, req });
+
+    expect(result).toEqual({ status: 404, body: { message: 'Reservation not found' } });
   });
 });
 

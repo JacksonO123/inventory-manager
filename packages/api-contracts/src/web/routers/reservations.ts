@@ -72,6 +72,40 @@ export const reservationRouter = c.router(
         500: errorMsgSchema
       }
     },
+    updateReservation: {
+      path: '/update',
+      method: 'PUT',
+      body: z.object({
+        itemId: z.number().int().gte(0),
+        reservationId: z.number().int().gte(0),
+        start: z.coerce.date(),
+        end: z.coerce.date()
+      }),
+      responses: {
+        200: z.object({
+          id: z.string().min(1)
+        }),
+        401: errorMsgSchema,
+        404: errorMsgSchema,
+        409: errorMsgSchema,
+        422: errorMsgSchema,
+        500: errorMsgSchema
+      }
+    },
+    deleteReservation: {
+      path: '/delete',
+      method: 'DELETE',
+      body: z.object({
+        itemId: z.number().int().gte(0),
+        reservationId: z.number().int().gte(0)
+      }),
+      responses: {
+        200: z.object({}),
+        401: errorMsgSchema,
+        404: errorMsgSchema,
+        500: errorMsgSchema
+      }
+    },
     accept: {
       path: '/accept',
       method: 'POST',
