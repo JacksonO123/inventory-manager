@@ -61,9 +61,11 @@ export const unrefinedReservationSchema = z.object({
   borrower: z.string().min(1)
 });
 
-export const reservationSchema = unrefinedReservationSchema.refine((obj) => obj.start < obj.end, {
-  message: 'End date must be after start date'
-});
+export const reservationSchema = unrefinedReservationSchema
+  .extend({ borrowerName: z.string().optional() })
+  .refine((obj) => obj.start < obj.end, {
+    message: 'End date must be after start date'
+  });
 
 export const partialReservationSchema = unrefinedReservationSchema.omit({
   id: true,

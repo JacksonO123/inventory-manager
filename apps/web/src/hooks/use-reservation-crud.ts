@@ -11,21 +11,20 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
 
   async function handleAddReservation(
     reservation: Reservation,
-    borrowerId: string
+    borrowerEmail: string
   ): Promise<ServerErrorRes<string>> {
     const res = await tsr.reservation.addReservation.mutate({
       body: {
         orgId: orgId,
         itemId: itemId,
-        borrowerId,
+        borrowerEmail,
         event: reservation
       }
     });
 
     if (res.status === 200) {
       if (tempReservation !== null) {
-        const newReservation = { ...tempReservation, id: res.body.id };
-        addReservation(newReservation);
+        addReservation(res.body);
         setTempReservation(null);
       }
 

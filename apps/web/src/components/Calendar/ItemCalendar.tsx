@@ -30,6 +30,7 @@ import { MAX_FREE_RESERVE_HOURS } from '../../utils/constants';
 import { PENDING_CLASS_NAME } from './constants';
 import { hoursBetween, formatReservationRange } from '../../utils/date';
 import { toast } from '../ui/toast';
+import { BookingTargetForm } from './BookingTargetForm';
 import { Item, Org, Reservation, ReservationWithOptionalBorrowerName } from '../../types/types';
 import { authClient } from '../../client/auth-client';
 import {
@@ -39,11 +40,31 @@ import {
 import { useReservationsFor } from '../../hooks/use-reservations-for';
 import { useReservations } from '../../stores/reservations';
 import { useItemsFor } from '../../hooks/use-items-for';
+import { useAdmin } from '../../hooks/use-admin';
+import { tsr } from '../../server/tsr';
+import { tsrErrorMessage } from '../../utils/utils';
 
 const DETAIL_PANEL_WIDTH = 288;
 const DETAIL_PANEL_GAP = 12;
 const DETAIL_VIEWPORT_MARGIN = 8;
 const DETAIL_PANEL_ESTIMATED_HEIGHT = 200;
+const CLICK_DRAG_THRESHOLD_PX = 5;
+
+function positionDetailPanel(x: number, y: number, panelHeight: number) {
+  const left = Math.min(
+    x + DETAIL_PANEL_GAP,
+    window.innerWidth - DETAIL_PANEL_WIDTH - DETAIL_VIEWPORT_MARGIN
+  );
+  const top =
+    y + DETAIL_PANEL_GAP + panelHeight > window.innerHeight - DETAIL_VIEWPORT_MARGIN
+      ? y - DETAIL_PANEL_GAP - panelHeight
+      : y + DETAIL_PANEL_GAP;
+
+  return {
+    left: Math.max(DETAIL_VIEWPORT_MARGIN, left),
+    top: Math.max(DETAIL_VIEWPORT_MARGIN, top)
+  };
+}
 
 type CalendarProps = React.ComponentProps<'div'> & {
   org: Org;
@@ -53,6 +74,7 @@ type CalendarProps = React.ComponentProps<'div'> & {
 
 export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps) {
   const session = authClient.useSession();
+  const { admin, superAdmin } = useAdmin();
   const { reservations, setTempReservation, tempReservation } = useReservationsFor(item.id);
   const { addReservation, fetchReservationsBetweenDates, updateReservation, deleteReservation } =
     useReservationCrudForItem(org.id, item.id);
@@ -66,14 +88,20 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
   const deletingRef = useRef(false);
   const detailRef = useRef<HTMLDivElement>(null);
   const confirmDialogRef = useRef<HTMLDivElement>(null);
-  const events = useMemo(
-    () =>
-      (tempReservation ? [...reservations, tempReservation] : reservations).map(
-        ({ status, ...res }) =>
-          status === 'pending' ? { ...res, className: PENDING_CLASS_NAME } : res
-      ),
-    [reservations, tempReservation]
-  );
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const suppressSelectAtRef = useRef<{ x: number; y: number } | null>(null);
+  const events = useMemo(() => {
+    const all: ReservationWithOptionalBorrowerName[] = tempReservation
+      ? [...reservations, tempReservation]
+      : reservations;
+    return all.map(({ status, ...res }) => {
+      const event = {
+        ...res,
+        title: `${res.borrowerName ?? 'Anonymous'}'s reservation`
+      };
+      return status === 'pending' ? { ...event, className: PENDING_CLASS_NAME } : event;
+    });
+  }, [reservations, tempReservation]);
 
   const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
 
@@ -81,6 +109,15 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
     if (session.data === null) return;
 
     info.view.calendar.unselect();
+
+    if (suppressSelectAtRef.current !== null) {
+      const { x, y } = suppressSelectAtRef.current;
+      suppressSelectAtRef.current = null;
+      const jsEvent = info.jsEvent;
+      const traveled =
+        jsEvent === null ? Infinity : Math.abs(jsEvent.clientX - x) + Math.abs(jsEvent.clientY - y);
+      if (traveled <= CLICK_DRAG_THRESHOLD_PX) return;
+    }
 
     const eventId = crypto.randomUUID();
     const numHours = hoursBetween(info.start, info.end);
@@ -99,10 +136,10 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
     setTempReservation(reservation);
   };
 
-  async function commitEvent() {
+  async function commitEvent(borrowerEmail?: string) {
     if (session.data === null || tempReservation === null) return;
 
-    const res = await addReservation(tempReservation, session.data.user.id);
+    const res = await addReservation(tempReservation, borrowerEmail ?? session.data.user.email);
 
     setTempReservation(null);
 
@@ -190,6 +227,10 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
       if (confirmDialogRef.current?.contains(target)) return;
 
       setSelected(null);
+
+      if (calendarRef.current?.contains(target) ?? false) {
+        suppressSelectAtRef.current = { x: event.clientX, y: event.clientY };
+      }
     }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') setSelected(null);
@@ -203,30 +244,23 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
     };
   }, [selected]);
 
-  function positionDetailPanel(x: number, y: number) {
-    const panelHeight = detailRef.current?.offsetHeight ?? DETAIL_PANEL_ESTIMATED_HEIGHT;
-
-    const left = Math.min(
-      x + DETAIL_PANEL_GAP,
-      window.innerWidth - DETAIL_PANEL_WIDTH - DETAIL_VIEWPORT_MARGIN
-    );
-    const top =
-      y + DETAIL_PANEL_GAP + panelHeight > window.innerHeight - DETAIL_VIEWPORT_MARGIN
-        ? y - DETAIL_PANEL_GAP - panelHeight
-        : y + DETAIL_PANEL_GAP;
-
-    return {
-      left: Math.max(DETAIL_VIEWPORT_MARGIN, left),
-      top: Math.max(DETAIL_VIEWPORT_MARGIN, top)
-    };
-  }
-
   useEffect(() => {
     if (session.data === null) return;
     if (visibleRangeRef.current === null) return;
     const { start, end } = visibleRangeRef.current;
     fetchReservationsBetweenDates(start, end);
   }, [session.data]);
+
+  async function validateUser(email: string): Promise<true | string> {
+    const isValidMemberRes = await tsr.user.checkUserExists.mutate({
+      body: { email }
+    });
+    return isValidMemberRes.status === 200
+      ? isValidMemberRes.body.exists
+        ? true
+        : 'Not a valid new member'
+      : tsrErrorMessage(isValidMemberRes.body, 'Failed to validate new member email');
+  }
 
   return (
     <>
@@ -237,14 +271,12 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Confirm reservation?</DialogTitle>
-            <div className="flex gap-4">
-              <Button onClick={commitEvent} className="flex-1">
-                Yes
-              </Button>
-              <Button onClick={() => setTempReservation(null)} variant="outline" className="flex-1">
-                Cancel
-              </Button>
-            </div>
+            <BookingTargetForm
+              canBookForOther={admin || superAdmin}
+              onSubmit={({ borrowerEmail }) => commitEvent(borrowerEmail)}
+              onCancel={() => setTempReservation(null)}
+              externalValidator={validateUser}
+            />
           </DialogHeader>
         </DialogContent>
       </Dialog>
@@ -256,7 +288,11 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
           aria-label="Reservation details"
           className="fixed z-50 grid gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10"
           style={{
-            ...positionDetailPanel(selected.x, selected.y),
+            ...positionDetailPanel(
+              selected.x,
+              selected.y,
+              detailRef.current?.offsetHeight ?? DETAIL_PANEL_ESTIMATED_HEIGHT
+            ),
             width: DETAIL_PANEL_WIDTH,
             maxHeight: `calc(100vh - ${DETAIL_VIEWPORT_MARGIN * 2}px)`,
             overflowY: 'auto'
@@ -319,12 +355,12 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
         </DialogContent>
       </Dialog>
 
-      <div {...props}>
+      <div {...props} ref={calendarRef}>
         <FullCalendar
           plugins={[themePlugin, timeGridPlugin, interactionPlugin]}
           initialView="timeGridWeek"
           initialDate={initialDate}
-          selectable={true}
+          selectable={selected === null}
           selectMirror={true}
           select={handleSelectEvent}
           datesSet={(arg) => {
@@ -368,6 +404,12 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
   const { items } = useItemsFor(org.id);
   const { reservations } = useReservations();
   const { fetchReservationsBetweenDates } = useReservationCrudForOrg(org.id);
+  const [selected, setSelected] = useState<{
+    reservation: ReservationWithOptionalBorrowerName;
+    x: number;
+    y: number;
+  } | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
   const itemIdToName = useMemo(
     () =>
       items.reduce(
@@ -411,26 +453,100 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
       : withResourceId;
   });
 
+  function handleEventClick(info: EventClickInfo) {
+    const target = flatReservations.find((reservation) => reservation.id === info.event.id);
+    if (target === undefined) return;
+
+    setSelected({
+      reservation: target,
+      x: info.jsEvent.clientX,
+      y: info.jsEvent.clientY
+    });
+  }
+
+  useEffect(() => {
+    if (selected === null) return;
+
+    function handleMouseDown(event: MouseEvent) {
+      const target = event.target as Element | null;
+      if (detailRef.current?.contains(target)) return;
+      setSelected(null);
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setSelected(null);
+    }
+
+    document.addEventListener('mousedown', handleMouseDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selected]);
+
   return (
-    <div {...props}>
-      <FullCalendar
-        plugins={[themePlugin, resourceTimelinePlugin]}
-        schedulerLicenseKey="CC-Attribution-NonCommercial-NoDerivatives"
-        headerToolbar={{
-          start: 'today prev,next title',
-          end: 'resourceTimelineDay,resourceTimelineWeek,resourceTimelineMonth'
-        }}
-        datesSet={(arg) => {
-          visibleRangeRef.current = { start: arg.start, end: arg.end };
-          if (session.data !== null) {
-            fetchReservationsBetweenDates(arg.start, arg.end);
-          }
-        }}
-        height="100%"
-        initialView="resourceTimelineDay"
-        resources={resources}
-        events={events}
-      />
-    </div>
+    <>
+      {selected !== null && (
+        <div
+          ref={detailRef}
+          role="dialog"
+          aria-label="Reservation details"
+          className="fixed z-50 grid gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10"
+          style={{
+            ...positionDetailPanel(
+              selected.x,
+              selected.y,
+              detailRef.current?.offsetHeight ?? DETAIL_PANEL_ESTIMATED_HEIGHT
+            ),
+            width: DETAIL_PANEL_WIDTH,
+            maxHeight: `calc(100vh - ${DETAIL_VIEWPORT_MARGIN * 2}px)`,
+            overflowY: 'auto'
+          }}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-medium leading-tight">
+              {selected.reservation.borrowerName ?? 'Unknown'}&apos;s reservation
+            </h3>
+            <button
+              type="button"
+              onClick={() => setSelected(null)}
+              aria-label="Close"
+              className="rounded p-0.5 text-muted-foreground hover:bg-muted"
+            >
+              <XIcon className="h-4 w-4" />
+            </button>
+          </div>
+          <p className="text-muted-foreground">{formatReservationRange(selected.reservation)}</p>
+          <p className="text-muted-foreground">Status: {selected.reservation.status}</p>
+          <div className="flex gap-4">
+            <Button onClick={() => setSelected(null)} variant="outline" className="flex-1">
+              Close
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <div {...props}>
+        <FullCalendar
+          plugins={[themePlugin, resourceTimelinePlugin]}
+          schedulerLicenseKey="CC-Attribution-NonCommercial-NoDerivatives"
+          headerToolbar={{
+            start: 'today prev,next title',
+            end: 'resourceTimelineDay,resourceTimelineWeek,resourceTimelineMonth'
+          }}
+          datesSet={(arg) => {
+            visibleRangeRef.current = { start: arg.start, end: arg.end };
+            if (session.data !== null) {
+              fetchReservationsBetweenDates(arg.start, arg.end);
+            }
+          }}
+          height="100%"
+          initialView="resourceTimelineDay"
+          resources={resources}
+          events={events}
+          eventClick={handleEventClick}
+        />
+      </div>
+    </>
   );
 }

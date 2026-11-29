@@ -27,7 +27,9 @@ jest.mock('../model/Reservation', () => ({
   }
 }));
 jest.mock('../model/SuperAdmin', () => ({ SuperAdmin: { isSuperAdmin: jest.fn() } }));
-jest.mock('../model/User', () => ({ User: { isMemberOfOrgById: jest.fn() } }));
+jest.mock('../model/User', () => ({
+  User: { isMemberOfOrgById: jest.fn(), getByEmail: jest.fn(), getById: jest.fn() }
+}));
 jest.mock('../model/Admin', () => ({ Admin: { isAdmin: jest.fn() } }));
 
 const mockedGetSession = (auth as unknown as { api: { getSession: jest.Mock } }).api.getSession;
@@ -46,6 +48,7 @@ const mockedIsSuperAdmin = (SuperAdmin as unknown as { isSuperAdmin: jest.Mock }
 const mockedIsMemberOfOrgById = (User as unknown as { isMemberOfOrgById: jest.Mock })
   .isMemberOfOrgById;
 const mockedIsAdmin = (Admin as unknown as { isAdmin: jest.Mock }).isAdmin;
+const mockedGetByEmail = (User as unknown as { getByEmail: jest.Mock }).getByEmail;
 
 const session = { user: { id: 'u1', email: 'a@b.com' } };
 const req = { headers: {} } as unknown as Request;
@@ -79,11 +82,15 @@ beforeEach(() => {
 
 describe('addReservation', () => {
   const event = { start, end, allDay: false, itemId: 1, orgId: 5, status: 'accepted' };
+  const selfUser = { values: { id: 'u1', name: 'Alice' } };
 
   it('returns 401 when there is no session', async () => {
     mockedGetSession.mockResolvedValue(null);
 
-    const result = await routes.addReservation({ body: { event, borrowerId: 'u1' }, req });
+    const result = await routes.addReservation({
+      body: { event, borrowerEmail: 'a@b.com' },
+      req
+    });
 
     expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
     expect(mockedReservation.create).not.toHaveBeenCalled();
@@ -91,7 +98,7 @@ describe('addReservation', () => {
 
   it('rejects when the end date is not after the start date', async () => {
     const result = await routes.addReservation({
-      body: { event: { ...event, end: start }, borrowerId: 'u1' },
+      body: { event: { ...event, end: start }, borrowerEmail: 'a@b.com' },
       req
     });
 
@@ -106,7 +113,7 @@ describe('addReservation', () => {
     const longEnd = new Date('2026-01-01T05:00:00Z'); // 5h > 4h free limit
 
     const result = await routes.addReservation({
-      body: { event: { ...event, end: longEnd }, borrowerId: 'u1' },
+      body: { event: { ...event, end: longEnd }, borrowerEmail: 'a@b.com' },
       req
     });
 
@@ -119,10 +126,11 @@ describe('addReservation', () => {
 
   it('allows a too-long event when it is a pending request', async () => {
     const longEnd = new Date('2026-01-01T05:00:00Z');
+    mockedGetByEmail.mockResolvedValue(selfUser);
     mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
 
     const result = await routes.addReservation({
-      body: { event: { ...event, end: longEnd, status: 'pending' }, borrowerId: 'u1' },
+      body: { event: { ...event, end: longEnd, status: 'pending' }, borrowerEmail: 'a@b.com' },
       req
     });
 
@@ -131,33 +139,121 @@ describe('addReservation', () => {
       'u1',
       'pending'
     );
-    expect(result).toEqual({ status: 200, body: { id: '5' } });
+    expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Alice' } });
   });
 
-  it('creates the reservation and returns its id', async () => {
+  it('creates the reservation and returns it with the borrower name', async () => {
+    mockedGetByEmail.mockResolvedValue(selfUser);
     mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
 
-    const result = await routes.addReservation({ body: { event, borrowerId: 'u1' }, req });
+    const result = await routes.addReservation({
+      body: { event, borrowerEmail: 'a@b.com' },
+      req
+    });
 
+    expect(mockedGetByEmail).toHaveBeenCalledWith('a@b.com');
     expect(mockedReservation.create).toHaveBeenCalledWith(event, 'u1', 'accepted');
-    expect(result).toEqual({ status: 200, body: { id: '5' } });
+    expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Alice' } });
   });
 
   it('returns 409 when the reservation overlaps an existing one', async () => {
+    mockedGetByEmail.mockResolvedValue(selfUser);
     mockedReservation.create.mockResolvedValue(null);
 
-    const result = await routes.addReservation({ body: { event, borrowerId: 'u1' }, req });
+    const result = await routes.addReservation({
+      body: { event, borrowerEmail: 'a@b.com' },
+      req
+    });
 
     expect(result).toEqual({ status: 409, body: { message: 'Reservation overlaps' } });
   });
 
   it('maps a thrown error via errorResponse', async () => {
+    mockedGetByEmail.mockResolvedValue(selfUser);
     mockedReservation.create.mockRejectedValue(new Error('boom'));
 
-    const result = await routes.addReservation({ body: { event, borrowerId: 'u1' }, req });
+    const result = await routes.addReservation({
+      body: { event, borrowerEmail: 'a@b.com' },
+      req
+    });
 
     // errorResponse uses err.message (not stringification) for plain Errors.
     expect(result).toEqual({ status: 500, body: { message: 'boom' } });
+  });
+
+  describe('borrowerEmail', () => {
+    it('allows a non-admin to book for themselves', async () => {
+      mockedIsAdmin.mockResolvedValue(false);
+      mockedIsSuperAdmin.mockResolvedValue(false);
+      mockedGetByEmail.mockResolvedValue(selfUser);
+      mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
+
+      const result = await routes.addReservation({
+        body: { event, borrowerEmail: 'a@b.com' },
+        req
+      });
+
+      expect(mockedReservation.create).toHaveBeenCalledWith(event, 'u1', 'accepted');
+      expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Alice' } });
+    });
+
+    it('books under the matching user when the session user is an admin', async () => {
+      mockedIsAdmin.mockResolvedValue(true);
+      mockedIsSuperAdmin.mockResolvedValue(false);
+      mockedGetByEmail.mockResolvedValue({ values: { id: 'u2', name: 'Bob' } });
+      mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
+
+      const result = await routes.addReservation({
+        body: { event, borrowerEmail: 'other@b.com' },
+        req
+      });
+
+      expect(mockedGetByEmail).toHaveBeenCalledWith('other@b.com');
+      expect(mockedReservation.create).toHaveBeenCalledWith(event, 'u2', 'accepted');
+      expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Bob' } });
+    });
+
+    it('books under the matching user when the session user is a super admin', async () => {
+      mockedIsAdmin.mockResolvedValue(false);
+      mockedIsSuperAdmin.mockResolvedValue(true);
+      mockedGetByEmail.mockResolvedValue({ values: { id: 'u2', name: 'Bob' } });
+      mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
+
+      const result = await routes.addReservation({
+        body: { event, borrowerEmail: 'other@b.com' },
+        req
+      });
+
+      expect(mockedReservation.create).toHaveBeenCalledWith(event, 'u2', 'accepted');
+      expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Bob' } });
+    });
+
+    it('returns 401 when a non-admin books for another user', async () => {
+      mockedIsAdmin.mockResolvedValue(false);
+      mockedIsSuperAdmin.mockResolvedValue(false);
+      mockedGetByEmail.mockResolvedValue({ values: { id: 'u2' } });
+
+      const result = await routes.addReservation({
+        body: { event, borrowerEmail: 'other@b.com' },
+        req
+      });
+
+      expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
+      expect(mockedReservation.create).not.toHaveBeenCalled();
+    });
+
+    it('returns 400 when no user matches the email', async () => {
+      mockedIsAdmin.mockResolvedValue(true);
+      mockedGetByEmail.mockResolvedValue(undefined);
+
+      const result = await routes.addReservation({
+        body: { event, borrowerEmail: 'nobody@b.com' },
+        req
+      });
+
+      expect(result).toEqual({ status: 400, body: { message: 'No user found with that email' } });
+      expect(mockedReservation.create).not.toHaveBeenCalled();
+    });
   });
 });
 

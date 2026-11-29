@@ -50,13 +50,32 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
         return { status: 500, body: { message: 'Event too long, send a request instead' } };
       }
 
-      const event = await Reservation.create(body.event, body.borrowerId, body.event.status);
+      const [targetUser, isAdmin, isSuperAdmin] = await Promise.all([
+        User.getByEmail(body.borrowerEmail),
+        Admin.isAdmin(session.user.id),
+        SuperAdmin.isSuperAdmin(session.user.id)
+      ]);
+
+      if (targetUser === undefined) {
+        return { status: 400, body: { message: 'No user found with that email' } };
+      }
+
+      const isSelf = targetUser.values.id === session.user.id;
+      if (!isSelf && !isAdmin && !isSuperAdmin) return unauthorizedResponse;
+
+      const event = await Reservation.create(body.event, targetUser.values.id, body.event.status);
 
       if (event === null) {
         return { status: 409, body: { message: 'Reservation overlaps' } };
       }
 
-      return { status: 200, body: { id: event.values.id } };
+      return {
+        status: 200,
+        body: {
+          ...event.values,
+          borrowerName: targetUser.values.name
+        }
+      };
     } catch (err) {
       return errorResponse(err);
     }

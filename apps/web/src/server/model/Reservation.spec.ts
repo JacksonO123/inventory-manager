@@ -235,7 +235,7 @@ describe('Reservation.getByOrgIdBetweenDates', () => {
 });
 
 describe('Reservation.getByItemIdAndOrgIdBetweenDates', () => {
-  it('returns the reservation rows', async () => {
+  it('returns the reservation rows with the borrower name attached', async () => {
     const res = {
       id: 1,
       orgId: 1,
@@ -246,11 +246,38 @@ describe('Reservation.getByItemIdAndOrgIdBetweenDates', () => {
       allDay: false,
       borrower: 'u1'
     };
-    fakeDb.queue([{ reservations: res }]);
+    fakeDb.queue([
+      {
+        reservations: res,
+        borrowerName: 'Alice'
+      }
+    ]);
 
     await expect(Reservation.getByItemIdAndOrgIdBetweenDates(1, 1, start, end)).resolves.toEqual([
-      res
+      { ...res, borrowerName: 'Alice' }
     ]);
+  });
+
+  it('omits borrowerName when the borrower user is missing (null)', async () => {
+    fakeDb.queue([
+      {
+        reservations: {
+          id: 2,
+          orgId: 1,
+          itemId: 1,
+          status: 'accepted',
+          start,
+          end,
+          allDay: false,
+          borrower: 'u2'
+        },
+        borrowerName: null
+      }
+    ]);
+
+    const result = await Reservation.getByItemIdAndOrgIdBetweenDates(1, 1, start, end);
+
+    expect(result[0]!.borrowerName).toBeUndefined();
   });
 });
 

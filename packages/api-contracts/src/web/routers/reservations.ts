@@ -16,12 +16,11 @@ export const reservationRouter = c.router(
         orgId: z.number().int().gte(0),
         itemId: z.number().int().gte(0),
         event: partialReservationSchema.extend({ status: unrefinedReservationSchema.shape.status }),
-        borrowerId: z.string().min(1)
+        borrowerEmail: z.email()
       }),
       responses: {
-        200: z.object({
-          id: z.string().min(1)
-        }),
+        200: reservationSchema,
+        400: errorMsgSchema,
         500: errorMsgSchema,
         401: errorMsgSchema,
         409: errorMsgSchema

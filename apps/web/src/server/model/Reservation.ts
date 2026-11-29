@@ -179,9 +179,11 @@ export class Reservation {
   ) {
     const res = await db
       .select({
-        reservations: reservationTable
+        reservations: reservationTable,
+        borrowerName: user.name
       })
       .from(reservationTable)
+      .leftJoin(user, eq(reservationTable.borrower, user.id))
       .where(
         and(
           eq(reservationTable.itemId, itemId),
@@ -191,7 +193,10 @@ export class Reservation {
         )
       );
 
-    return res.map((entry) => entry.reservations);
+    return res.map(({ reservations, borrowerName }) => ({
+      ...reservations,
+      borrowerName: borrowerName ?? undefined
+    }));
   }
 
   static async getAllByOrgPath(orgPath: string) {
