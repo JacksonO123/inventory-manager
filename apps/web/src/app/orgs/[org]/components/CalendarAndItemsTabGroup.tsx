@@ -68,6 +68,7 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
           {requests.map((req, index) => (
             <ReservationRequestCard
               req={req}
+              org={org}
               key={`reservation-request-${index}-${calendarId}`}
               onAccept={() => accept(req.itemId, req.id)}
               onReject={() => reject(req.itemId, req.id)}

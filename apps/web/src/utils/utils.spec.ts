@@ -1,34 +1,5 @@
-import { hoursBetween, tsrErrorMessage, groupItems, extractBodyOrDefault, dedupeReservations } from './utils';
+import { tsrErrorMessage, groupItems, extractBodyOrDefault, dedupeReservations } from './utils';
 import type { Item, Org, Reservation } from '../types/types';
-
-describe('hoursBetween', () => {
-  it('returns the number of hours between two dates', () => {
-    const start = new Date('2026-01-01T00:00:00Z');
-    const end = new Date('2026-01-01T06:00:00Z');
-
-    expect(hoursBetween(start, end)).toBe(6);
-  });
-
-  it('returns a fractional value for sub-hour spans', () => {
-    const start = new Date('2026-01-01T00:00:00Z');
-    const end = new Date('2026-01-01T00:30:00Z');
-
-    expect(hoursBetween(start, end)).toBeCloseTo(0.5);
-  });
-
-  it('returns a negative value when the end is before the start', () => {
-    const start = new Date('2026-01-01T12:00:00Z');
-    const end = new Date('2026-01-01T00:00:00Z');
-
-    expect(hoursBetween(start, end)).toBe(-12);
-  });
-
-  it('returns zero for identical dates', () => {
-    const date = new Date('2026-01-01T00:00:00Z');
-
-    expect(hoursBetween(date, date)).toBe(0);
-  });
-});
 
 describe('tsrErrorMessage', () => {
   it('returns the message when the body is an object with a string message', () => {

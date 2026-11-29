@@ -25,8 +25,8 @@ describe('Reservation.create', () => {
     // The conflict query must be scoped to this item, ignore canceled rows, and
     // match any reservation whose [start, end] overlaps the requested window.
     expect(fakeDb.render(fakeDb.lastWhere)).toEqual({
-      sql: '("reservation"."item_id" = $1 and "reservation"."status" <> $2 and (("reservation"."start" < $3 and "reservation"."end" > $4) or ("reservation"."start" < $5 and "reservation"."end" > $6) or ("reservation"."start" > $7 and "reservation"."end" < $8)))',
-      params: [1, 'canceled', start.toISOString(), start.toISOString(), end.toISOString(), end.toISOString(), start.toISOString(), end.toISOString()]
+      sql: '("reservation"."item_id" = $1 and "reservation"."status" <> $2 and ("reservation"."start" < $3 and "reservation"."end" > $4))',
+      params: [1, 'canceled', end.toISOString(), start.toISOString()]
     });
   });
 
@@ -93,10 +93,113 @@ describe('Reservation.reject', () => {
   });
 });
 
+describe('Reservation.getByIdAndItem', () => {
+  it('returns a Reservation with a string id when found', async () => {
+    fakeDb.queue([
+      { id: 7, orgId: 1, itemId: 1, status: 'accepted', start, end, allDay: false, borrower: 'u1' }
+    ]);
+
+    const reservation = await Reservation.getByIdAndItem(1, 7);
+
+    expect(reservation).toBeInstanceOf(Reservation);
+    expect(reservation?.values.id).toBe('7');
+    expect(fakeDb.render(fakeDb.lastWhere)).toEqual({
+      sql: '("reservation"."id" = $1 and "reservation"."item_id" = $2)',
+      params: [7, 1]
+    });
+  });
+
+  it('returns null when the reservation does not exist', async () => {
+    fakeDb.queue([]);
+
+    await expect(Reservation.getByIdAndItem(1, 7)).resolves.toBeNull();
+  });
+});
+
+describe('Reservation.update', () => {
+  it('returns null when the new window overlaps another non-canceled reservation, excluding itself', async () => {
+    fakeDb.queue([{ id: 99 }]); // conflict found
+
+    await expect(Reservation.update(1, 7, start, end)).resolves.toBeNull();
+
+    expect(fakeDb.render(fakeDb.lastWhere)).toEqual({
+      sql: '("reservation"."item_id" = $1 and "reservation"."id" <> $2 and "reservation"."status" <> $3 and ("reservation"."start" < $4 and "reservation"."end" > $5))',
+      params: [1, 7, 'canceled', end.toISOString(), start.toISOString()]
+    });
+  });
+
+  it('moves the reservation and returns it with a string id', async () => {
+    const movedStart = new Date('2026-01-02T00:00:00Z');
+    const movedEnd = new Date('2026-01-02T01:00:00Z');
+    fakeDb.queue(
+      [], // no conflicts
+      [
+        {
+          id: 7,
+          orgId: 1,
+          itemId: 1,
+          status: 'accepted',
+          start: movedStart,
+          end: movedEnd,
+          allDay: false,
+          borrower: 'u1'
+        }
+      ]
+    );
+
+    const reservation = await Reservation.update(1, 7, movedStart, movedEnd);
+
+    expect(reservation).toBeInstanceOf(Reservation);
+    expect(reservation?.values.id).toBe('7');
+    expect(fakeDb.lastBuilder.set).toHaveBeenCalledWith({ start: movedStart, end: movedEnd });
+    expect(fakeDb.render(fakeDb.lastWhere)).toEqual({
+      sql: '("reservation"."id" = $1 and "reservation"."item_id" = $2)',
+      params: [7, 1]
+    });
+  });
+
+  it('throws a 404 when the reservation does not exist', async () => {
+    fakeDb.queue(
+      [], // no conflicts
+      [] // update matched no rows
+    );
+
+    await expect(Reservation.update(1, 7, start, end)).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('Reservation.cancel', () => {
+  it('soft deletes the reservation, scoped to the item', async () => {
+    fakeDb.queue([{ id: 7 }]);
+    await Reservation.cancel(1, 7);
+
+    expect(fakeDb.db.update).toHaveBeenCalledWith(reservationTable);
+    expect(fakeDb.lastBuilder.set).toHaveBeenCalledWith({ status: 'canceled' });
+    expect(fakeDb.render(fakeDb.lastWhere)).toEqual({
+      sql: '("reservation"."id" = $1 and "reservation"."item_id" = $2)',
+      params: [7, 1]
+    });
+  });
+
+  it('throws a 404 when the reservation does not exist', async () => {
+    fakeDb.queue([]);
+    await expect(Reservation.cancel(1, 7)).rejects.toMatchObject({ status: 404 });
+  });
+});
+
 describe('Reservation.getByOrgIdBetweenDates', () => {
   it('spreads each reservation and attaches the borrower name', async () => {
     const row = {
-      reservations: { id: 1, orgId: 1, itemId: 1, status: 'accepted', start, end, allDay: false, borrower: 'u1' },
+      reservations: {
+        id: 1,
+        orgId: 1,
+        itemId: 1,
+        status: 'accepted',
+        start,
+        end,
+        allDay: false,
+        borrower: 'u1'
+      },
       borrowerName: 'Alice'
     };
     fakeDb.queue([row]);
@@ -111,7 +214,16 @@ describe('Reservation.getByOrgIdBetweenDates', () => {
   it('omits borrowerName when the borrower user is missing (null)', async () => {
     fakeDb.queue([
       {
-        reservations: { id: 2, orgId: 1, itemId: 1, status: 'accepted', start, end, allDay: false, borrower: 'u2' },
+        reservations: {
+          id: 2,
+          orgId: 1,
+          itemId: 1,
+          status: 'accepted',
+          start,
+          end,
+          allDay: false,
+          borrower: 'u2'
+        },
         borrowerName: null
       }
     ]);
@@ -123,11 +235,49 @@ describe('Reservation.getByOrgIdBetweenDates', () => {
 });
 
 describe('Reservation.getByItemIdAndOrgIdBetweenDates', () => {
-  it('returns the reservation rows', async () => {
-    const res = { id: 1, orgId: 1, itemId: 1, status: 'accepted', start, end, allDay: false, borrower: 'u1' };
-    fakeDb.queue([{ reservations: res }]);
+  it('returns the reservation rows with the borrower name attached', async () => {
+    const res = {
+      id: 1,
+      orgId: 1,
+      itemId: 1,
+      status: 'accepted',
+      start,
+      end,
+      allDay: false,
+      borrower: 'u1'
+    };
+    fakeDb.queue([
+      {
+        reservations: res,
+        borrowerName: 'Alice'
+      }
+    ]);
 
-    await expect(Reservation.getByItemIdAndOrgIdBetweenDates(1, 1, start, end)).resolves.toEqual([res]);
+    await expect(Reservation.getByItemIdAndOrgIdBetweenDates(1, 1, start, end)).resolves.toEqual([
+      { ...res, borrowerName: 'Alice' }
+    ]);
+  });
+
+  it('omits borrowerName when the borrower user is missing (null)', async () => {
+    fakeDb.queue([
+      {
+        reservations: {
+          id: 2,
+          orgId: 1,
+          itemId: 1,
+          status: 'accepted',
+          start,
+          end,
+          allDay: false,
+          borrower: 'u2'
+        },
+        borrowerName: null
+      }
+    ]);
+
+    const result = await Reservation.getByItemIdAndOrgIdBetweenDates(1, 1, start, end);
+
+    expect(result[0]!.borrowerName).toBeUndefined();
   });
 });
 
@@ -135,7 +285,16 @@ describe('Reservation.getAllByOrgPath', () => {
   it('returns Reservation instances with string ids and borrower names', async () => {
     fakeDb.queue([
       {
-        reservation: { id: 7, orgId: 1, itemId: 1, status: 'accepted', start, end, allDay: false, borrower: 'u1' },
+        reservation: {
+          id: 7,
+          orgId: 1,
+          itemId: 1,
+          status: 'accepted',
+          start,
+          end,
+          allDay: false,
+          borrower: 'u1'
+        },
         borrowerName: 'Alice'
       }
     ]);

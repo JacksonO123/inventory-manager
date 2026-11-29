@@ -95,6 +95,7 @@ export function Tab({ value, className, ...props }: TabProps) {
       )}
       onClick={(e) => handleClick(e.currentTarget)}
       {...props}
+      type="button"
     />
   );
 }

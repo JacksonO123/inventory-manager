@@ -1,15 +1,39 @@
+import type { IncomingHttpHeaders } from 'http';
 import { rootWebRouter } from '@invm/api-contracts/web';
 import { createNextRoute } from '@ts-rest/next';
 import { unauthorizedResponse } from './utils/constants';
 import { incomingHeadersToHeaders } from './utils/headers';
 import { auth } from '../auth';
 import { errorResponse } from './utils/errors';
-import { hoursBetween } from '../../utils/utils';
+import { hoursBetween } from '../../utils/date';
 import { MAX_FREE_RESERVE_HOURS } from '../../utils/constants';
 import { Reservation } from '../model/Reservation';
 import { SuperAdmin } from '../model/SuperAdmin';
 import { User } from '../model/User';
 import { Admin } from '../model/Admin';
+
+type ReservationAuthBody = { itemId: number; reservationId: number };
+
+async function authorizeReservation(headers: IncomingHttpHeaders, body: ReservationAuthBody) {
+  const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(headers) });
+  if (session === null) return unauthorizedResponse;
+
+  const [existing, isAdmin, isSuperAdmin] = await Promise.all([
+    Reservation.getByIdAndItem(body.itemId, body.reservationId),
+    Admin.isAdmin(session.user.id),
+    SuperAdmin.isSuperAdmin(session.user.id)
+  ]);
+
+  if (existing === null) {
+    return { status: 404, body: { message: 'Reservation not found' } } as const;
+  }
+
+  if (!isAdmin && !isSuperAdmin && existing.values.borrower !== session.user.id) {
+    return unauthorizedResponse;
+  }
+
+  return { status: 200, body: { reservation: existing } } as const;
+}
 
 export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
   addReservation: async ({ body, req }) => {
@@ -26,13 +50,32 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
         return { status: 500, body: { message: 'Event too long, send a request instead' } };
       }
 
-      const event = await Reservation.create(body.event, body.borrowerId, body.event.status);
+      const [targetUser, isAdmin, isSuperAdmin] = await Promise.all([
+        User.getByEmail(body.borrowerEmail),
+        Admin.isAdmin(session.user.id),
+        SuperAdmin.isSuperAdmin(session.user.id)
+      ]);
+
+      if (targetUser === undefined) {
+        return { status: 400, body: { message: 'No user found with that email' } };
+      }
+
+      const isSelf = targetUser.values.id === session.user.id;
+      if (!isSelf && !isAdmin && !isSuperAdmin) return unauthorizedResponse;
+
+      const event = await Reservation.create(body.event, targetUser.values.id, body.event.status);
 
       if (event === null) {
         return { status: 409, body: { message: 'Reservation overlaps' } };
       }
 
-      return { status: 200, body: { id: event.values.id } };
+      return {
+        status: 200,
+        body: {
+          ...event.values,
+          borrowerName: targetUser.values.name
+        }
+      };
     } catch (err) {
       return errorResponse(err);
     }
@@ -90,6 +133,47 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
         status: 200,
         body: reservations.map((reservation) => ({ ...reservation, id: reservation.id + '' }))
       };
+    } catch (err) {
+      return errorResponse(err);
+    }
+  },
+  updateReservation: async ({ body, req }) => {
+    try {
+      if (body.end <= body.start) {
+        return { status: 500, body: { message: 'End date is less than or equal to start date' } };
+      }
+
+      const authz = await authorizeReservation(req.headers, body);
+      if (authz.status !== 200) return authz;
+
+      const existing = authz.body.reservation;
+      const numHours = hoursBetween(body.start, body.end);
+      if (numHours > MAX_FREE_RESERVE_HOURS && existing.values.status !== 'pending') {
+        return {
+          status: 422,
+          body: { message: 'Cannot extend an accepted reservation beyond the free limit' }
+        };
+      }
+
+      const event = await Reservation.update(body.itemId, body.reservationId, body.start, body.end);
+
+      if (event === null) {
+        return { status: 409, body: { message: 'Reservation overlaps' } };
+      }
+
+      return { status: 200, body: { id: event.values.id } };
+    } catch (err) {
+      return errorResponse(err);
+    }
+  },
+  deleteReservation: async ({ body, req }) => {
+    try {
+      const authz = await authorizeReservation(req.headers, body);
+      if (authz.status !== 200) return authz;
+
+      await Reservation.cancel(body.itemId, body.reservationId);
+
+      return { status: 200, body: {} };
     } catch (err) {
       return errorResponse(err);
     }
