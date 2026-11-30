@@ -25,6 +25,7 @@ import {
 } from './ui/dialog';
 import { CreateOrgForm } from './Orgs';
 import { useOrgs } from '../stores/orgs';
+import { useGT } from 'gt-next';
 
 type OrgSidebar = {
   current: string;
@@ -64,6 +65,7 @@ function SidebarLink({ org, current, onEditSubmit, onDelete }: SidebarLinkProps)
   const [hovering, setHovering] = useState(false);
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const gt = useGT();
 
   return (
     <div
@@ -110,7 +112,7 @@ function SidebarLink({ org, current, onEditSubmit, onDelete }: SidebarLinkProps)
                   setHovering(false);
                 }}
               >
-                Edit
+                {gt('Edit')}
                 <Pencil />
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -121,7 +123,7 @@ function SidebarLink({ org, current, onEditSubmit, onDelete }: SidebarLinkProps)
                   setHovering(false);
                 }}
               >
-                Remove
+                {gt('Remove')}
                 <Trash />
               </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -132,15 +134,15 @@ function SidebarLink({ org, current, onEditSubmit, onDelete }: SidebarLinkProps)
       <Dialog open={removing} onOpenChange={setRemoving}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Are you sure?</DialogTitle>
-            <DialogDescription>Are you sure you want to delete this org?</DialogDescription>
+            <DialogTitle>{gt('Are you sure?')}</DialogTitle>
+            <DialogDescription>{gt('Are you sure you want to delete this org?')}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline">Cancel</Button>} />
+            <DialogClose render={<Button variant="outline">{gt('Cancel')}</Button>} />
             <DialogClose
               render={
                 <Button onClick={() => onDelete?.(org.id)} variant="destructive">
-                  Delete
+                  {gt('Delete')}
                 </Button>
               }
             />

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://assets.gtx.dev/config-schema.json",
+  "defaultLocale": "en",
+  "locales": ["es", "fr", "ja"],
+  "src": ["src/**/*.{js,jsx,ts,tsx}"],
+  "files": {
+    "gt": {
+      "output": "public/_gt/[locale].json"
+    }
+  }
+}

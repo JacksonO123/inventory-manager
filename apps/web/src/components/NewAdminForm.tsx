@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Field, FieldError } from './ui/field';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
+import { useGT } from 'gt-next';
 
 type NewAdminFormProps = {
   externalValidator?: (email: string) => Promise<true | string>;
@@ -11,6 +12,7 @@ type NewAdminFormProps = {
 };
 
 export function NewAdminForm({ externalValidator, onCancel, onSubmit }: NewAdminFormProps) {
+  const gt = useGT();
   const form = useForm({
     validators: {
       onChange: z.object({
@@ -21,7 +23,7 @@ export function NewAdminForm({ externalValidator, onCancel, onSubmit }: NewAdmin
         if (validatorRes === undefined) return undefined;
         if (validatorRes === true) return undefined;
         return {
-          form: 'Email validation error',
+          form: gt('Email validation error'),
           fields: {
             email: validatorRes
           }
@@ -50,7 +52,7 @@ export function NewAdminForm({ externalValidator, onCancel, onSubmit }: NewAdmin
           <div className="w-full">
             <Field>
               <Input
-                placeholder="Email"
+                placeholder={gt('Email')}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
@@ -68,13 +70,13 @@ export function NewAdminForm({ externalValidator, onCancel, onSubmit }: NewAdmin
 
       <div className="flex gap-4 w-full justify-end">
         <Button variant="outline" onClick={onCancel}>
-          Cancel
+          {gt('Cancel')}
         </Button>
 
         <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
           {([canSubmit, isSubmitting]) => (
             <Button type="submit" disabled={!canSubmit}>
-              {isSubmitting ? 'Saving...' : 'Save'}
+              {isSubmitting ? gt('Saving...') : gt('Save')}
             </Button>
           )}
         </form.Subscribe>

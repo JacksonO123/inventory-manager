@@ -43,6 +43,7 @@ import { useItemsFor } from '../../hooks/use-items-for';
 import { useAdmin } from '../../hooks/use-admin';
 import { tsr } from '../../server/tsr';
 import { tsrErrorMessage } from '../../utils/utils';
+import { useGT } from 'gt-next';
 
 const DETAIL_PANEL_WIDTH = 288;
 const DETAIL_PANEL_GAP = 12;
@@ -75,6 +76,7 @@ type CalendarProps = React.ComponentProps<'div'> & {
 export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps) {
   const session = authClient.useSession();
   const { admin, superAdmin } = useAdmin();
+  const gt = useGT();
   const { reservations, setTempReservation, tempReservation } = useReservationsFor(item.id);
   const { addReservation, fetchReservationsBetweenDates, updateReservation, deleteReservation } =
     useReservationCrudForItem(org.id, item.id);
@@ -97,11 +99,11 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
     return all.map(({ status, ...res }) => {
       const event = {
         ...res,
-        title: `${res.borrowerName ?? 'Anonymous'}'s reservation`
+        title: gt("{name}'s reservation", { name: res.borrowerName ?? gt('Anonymous') })
       };
       return status === 'pending' ? { ...event, className: PENDING_CLASS_NAME } : event;
     });
-  }, [reservations, tempReservation]);
+  }, [reservations, tempReservation, gt]);
 
   const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
 
@@ -146,7 +148,7 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
     if (res.status === 'error') {
       toast.add({
         type: 'error',
-        title: res.error ?? 'Failed to add reservation'
+        title: res.error ?? gt('Failed to add reservation')
       });
     }
   }
@@ -258,8 +260,8 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
     return isValidMemberRes.status === 200
       ? isValidMemberRes.body.exists
         ? true
-        : 'Not a valid new member'
-      : tsrErrorMessage(isValidMemberRes.body, 'Failed to validate new member email');
+        : gt('Not a valid new member')
+      : tsrErrorMessage(isValidMemberRes.body, gt('Failed to validate new member email'));
   }
 
   return (
@@ -270,7 +272,7 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirm reservation?</DialogTitle>
+            <DialogTitle>{gt('Confirm reservation?')}</DialogTitle>
             <BookingTargetForm
               canBookForOther={admin || superAdmin}
               onSubmit={({ borrowerEmail }) => commitEvent(borrowerEmail)}
@@ -285,7 +287,7 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
         <div
           ref={detailRef}
           role="dialog"
-          aria-label="Reservation details"
+          aria-label={gt('Reservation details')}
           className="fixed z-50 grid gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10"
           style={{
             ...positionDetailPanel(
@@ -300,19 +302,23 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
         >
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-medium leading-tight">
-              {selected.reservation.borrowerName ?? 'Unknown'}&apos;s reservation
+              {gt("{name}'s reservation", {
+                name: selected.reservation.borrowerName ?? gt('Unknown')
+              })}
             </h3>
             <button
               type="button"
               onClick={() => setSelected(null)}
-              aria-label="Close"
+              aria-label={gt('Close')}
               className="rounded p-0.5 text-muted-foreground hover:bg-muted"
             >
               <XIcon className="h-4 w-4" />
             </button>
           </div>
-          <p className="text-muted-foreground">{formatReservationRange(selected.reservation)}</p>
-          <p className="text-muted-foreground">Status: {selected.reservation.status}</p>
+          <p className="text-muted-foreground">{formatReservationRange(selected.reservation, gt)}</p>
+          <p className="text-muted-foreground">
+            {gt('Status: {status}', { status: selected.reservation.status })}
+          </p>
           <div className="flex gap-4">
             <Button
               variant="destructive"
@@ -320,10 +326,10 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
               className="flex-1"
               disabled={deleting}
             >
-              Delete
+              {gt('Delete')}
             </Button>
             <Button onClick={() => setSelected(null)} variant="outline" className="flex-1">
-              Close
+              {gt('Close')}
             </Button>
           </div>
         </div>
@@ -332,7 +338,7 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
       <Dialog open={confirmDelete} onOpenChange={(open) => !open && setConfirmDelete(false)}>
         <DialogContent ref={confirmDialogRef}>
           <DialogHeader>
-            <DialogTitle>Delete reservation?</DialogTitle>
+            <DialogTitle>{gt('Delete reservation?')}</DialogTitle>
             <div className="flex gap-4">
               <Button
                 variant="destructive"
@@ -340,7 +346,7 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
                 className="flex-1"
                 disabled={deleting}
               >
-                {deleting ? 'Deleting…' : 'Delete'}
+                {deleting ? gt('Deleting…') : gt('Delete')}
               </Button>
               <Button
                 onClick={() => setConfirmDelete(false)}
@@ -348,7 +354,7 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
                 className="flex-1"
                 disabled={deleting}
               >
-                Cancel
+                {gt('Cancel')}
               </Button>
             </div>
           </DialogHeader>
@@ -404,6 +410,7 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
   const { items } = useItemsFor(org.id);
   const { reservations } = useReservations();
   const { fetchReservationsBetweenDates } = useReservationCrudForOrg(org.id);
+  const gt = useGT();
   const [selected, setSelected] = useState<{
     reservation: ReservationWithOptionalBorrowerName;
     x: number;
@@ -446,7 +453,9 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
     const withResourceId = {
       ...reservation,
       resourceId: reservation.itemId + '',
-      title: `${reservation.borrowerName ?? 'Anonymous'}'s reservation`
+      title: gt("{name}'s reservation", {
+        name: reservation.borrowerName ?? gt('Anonymous')
+      })
     };
     return reservation.status === 'pending'
       ? { ...withResourceId, className: PENDING_CLASS_NAME }
@@ -490,7 +499,7 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
         <div
           ref={detailRef}
           role="dialog"
-          aria-label="Reservation details"
+          aria-label={gt('Reservation details')}
           className="fixed z-50 grid gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10"
           style={{
             ...positionDetailPanel(
@@ -505,22 +514,26 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
         >
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-medium leading-tight">
-              {selected.reservation.borrowerName ?? 'Unknown'}&apos;s reservation
+              {gt("{name}'s reservation", {
+                name: selected.reservation.borrowerName ?? gt('Unknown')
+              })}
             </h3>
             <button
               type="button"
               onClick={() => setSelected(null)}
-              aria-label="Close"
+              aria-label={gt('Close')}
               className="rounded p-0.5 text-muted-foreground hover:bg-muted"
             >
               <XIcon className="h-4 w-4" />
             </button>
           </div>
-          <p className="text-muted-foreground">{formatReservationRange(selected.reservation)}</p>
-          <p className="text-muted-foreground">Status: {selected.reservation.status}</p>
+          <p className="text-muted-foreground">{formatReservationRange(selected.reservation, gt)}</p>
+          <p className="text-muted-foreground">
+            {gt('Status: {status}', { status: selected.reservation.status })}
+          </p>
           <div className="flex gap-4">
             <Button onClick={() => setSelected(null)} variant="outline" className="flex-1">
-              Close
+              {gt('Close')}
             </Button>
           </div>
         </div>

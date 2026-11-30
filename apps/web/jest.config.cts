@@ -18,7 +18,10 @@ const config = {
     '^@invm/api-contracts/schemas$': '<rootDir>/../../packages/api-contracts/src/schemas/index.ts'
   },
   coverageDirectory: '../../coverage/apps/web',
-  testEnvironment: 'jsdom'
+  testEnvironment: 'jsdom',
+  // Polyfill Node globals (e.g. `structuredClone`) that the gt-i18n runtime
+  // needs but jsdom does not provide.
+  setupFiles: ['<rootDir>/jest.setup.js']
 };
 
 const jestConfig = createJestConfig(config);

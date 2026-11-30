@@ -4,10 +4,12 @@ import { Reservation, ReservationWithOptionalBorrowerName, ServerErrorRes } from
 import { tsr } from '../server/tsr';
 import { useReservationsFor } from './use-reservations-for';
 import { useReservations } from '../stores/reservations';
+import { useGT } from 'gt-next';
 
 export function useReservationCrudForItem(orgId: number, itemId: number) {
   const { reservations, tempReservation, addReservation, setTempReservation, setReservations } =
     useReservationsFor(itemId);
+  const gt = useGT();
 
   async function handleAddReservation(
     reservation: Reservation,
@@ -30,14 +32,14 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
 
       toast.add({
         type: 'success',
-        title: 'Successfully added item reservation'
+        title: gt('Successfully added item reservation')
       });
       return { status: 'success', body: res.body.id };
     }
 
     toast.add({
       type: 'error',
-      title: tsrErrorMessage(res.body, 'Failed to add item reservation')
+      title: tsrErrorMessage(res.body, gt('Failed to add item reservation'))
     });
 
     return { status: 'error' };
@@ -74,7 +76,7 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
 
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to update reservation')
+        title: tsrErrorMessage(res.body, gt('Failed to update reservation'))
       });
 
       return false;
@@ -82,7 +84,7 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
 
     toast.add({
       type: 'success',
-      title: 'Successfully updated reservation'
+      title: gt('Successfully updated reservation')
     });
 
     return true;
@@ -104,14 +106,14 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
       setReservations((reservations) => [...reservations, target]);
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to delete reservation')
+        title: tsrErrorMessage(res.body, gt('Failed to delete reservation'))
       });
       return false;
     }
 
     toast.add({
       type: 'success',
-      title: 'Successfully deleted reservation'
+      title: gt('Successfully deleted reservation')
     });
 
     return true;
@@ -125,7 +127,7 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
     if (fetched.status !== 200) {
       toast.add({
         type: 'error',
-        title: 'Failed to fetch reservations for calendar'
+        title: gt('Failed to fetch reservations for calendar')
       });
       return;
     }
@@ -155,6 +157,7 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
 
 export function useReservationCrudForOrg(orgId: number) {
   const { setReservations, setStatus, remove } = useReservations();
+  const gt = useGT();
 
   async function fetchReservationsBetweenDates(start: Date, end: Date) {
     const fetched = await tsr.reservation.getWithOrgIdBetweenDates.mutate({
@@ -164,7 +167,7 @@ export function useReservationCrudForOrg(orgId: number) {
     if (fetched.status !== 200) {
       toast.add({
         type: 'error',
-        title: 'Failed to fetch reservations for calendar'
+        title: gt('Failed to fetch reservations for calendar')
       });
       return;
     }
@@ -200,12 +203,12 @@ export function useReservationCrudForOrg(orgId: number) {
       setStatus(itemId, reservationId, 'pending');
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to accept reservation')
+        title: tsrErrorMessage(res.body, gt('Failed to accept reservation'))
       });
     } else {
       toast.add({
         type: 'success',
-        title: 'Successfully accepted reservation'
+        title: gt('Successfully accepted reservation')
       });
     }
   }
@@ -224,13 +227,13 @@ export function useReservationCrudForOrg(orgId: number) {
       setStatus(itemId, reservationId, 'pending');
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to reject reservation')
+        title: tsrErrorMessage(res.body, gt('Failed to reject reservation'))
       });
     } else {
       remove(itemId, reservationId);
       toast.add({
         type: 'success',
-        title: 'Successfully reject reservation'
+        title: gt('Successfully reject reservation')
       });
     }
   }

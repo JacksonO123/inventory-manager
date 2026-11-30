@@ -12,6 +12,7 @@ import { useId } from 'react';
 import { ReservationRequestCard } from './ReservationRequestPreview';
 import { useReservationCrudForOrg } from '../../../../hooks/use-reservation-crud';
 import { useRequests } from '../../../../hooks/use-requests';
+import { useGT } from 'gt-next';
 
 type SuperAdminTabGroupProps = {
   org: Org;
@@ -21,6 +22,7 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
   const requests = useRequests();
   const { accept, reject } = useReservationCrudForOrg(org.id);
   const calendarId = useId();
+  const gt = useGT();
 
   const [tab, setTab] = useLocalStorage<string | null>({
     key: `calendar-and-items-tab-group-${org.path}-state`,
@@ -32,10 +34,10 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
     <div className="relative flex flex-col gap-4 h-full">
       <Tabs onTabChange={setTab} tab={tab}>
         <TabGroup className="absolute" ref={tabRef}>
-          <Tab value="calendar">Calendar</Tab>
-          <Tab value="items">Items</Tab>
+          <Tab value="calendar">{gt('Calendar')}</Tab>
+          <Tab value="items">{gt('Items')}</Tab>
           <Tab value="reservation-requests" className="flex gap-2 items-center">
-            Reservation Requests{' '}
+            {gt('Reservation Requests')}{' '}
             <div
               className={cn(
                 'text-[0.7rem] w-4 h-4 flex items-center justify-center rounded-full',
@@ -57,7 +59,7 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
               <div className="flex justify-between flex-wrap gap-4 w-full">
                 <div style={{ minWidth: `${tabWidth}px` }} className="h-8" />
                 <Button onClick={createItem}>
-                  Create Item <Plus />
+                  {gt('Create Item')} <Plus />
                 </Button>
               </div>
             )}

@@ -8,14 +8,16 @@ import { tsrFactory } from '../../server/tsr-factory';
 import { ErrorCardPage } from '../../components/ErrorCardPage';
 import { SuperAdminPage } from './components/super-admin/SuperAdminPage';
 import { redirect } from 'next/navigation';
+import { getGT } from 'gt-next/server';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Index() {
   const tsr = await tsrFactory();
-  const [session, adminStatusRes] = await Promise.all([
+  const [session, adminStatusRes, gt] = await Promise.all([
     auth.api.getSession({ headers: await headers() }),
-    tsr.user.getAdminStatus.query()
+    tsr.user.getAdminStatus.query(),
+    getGT()
   ]);
 
   if (session === null) {
@@ -25,7 +27,7 @@ export default async function Index() {
         <PageContentWrapper>
           <Card>
             <CardHeader>
-              <CardTitle>Sign in to get access to items and orgs</CardTitle>
+              <CardTitle>{gt('Sign in to get access to items and orgs')}</CardTitle>
             </CardHeader>
           </Card>
         </PageContentWrapper>
@@ -35,8 +37,8 @@ export default async function Index() {
 
   if (adminStatusRes.status !== 200) {
     return (
-      <ErrorCardPage title="Failed to fetch admin status">
-        There was a problem requesting your admin status
+      <ErrorCardPage title={gt('Failed to fetch admin status')}>
+        {gt('There was a problem requesting your admin status')}
       </ErrorCardPage>
     );
   }

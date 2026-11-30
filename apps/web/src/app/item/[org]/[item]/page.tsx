@@ -8,6 +8,7 @@ import { PageContentWrapper } from '../../../../components/PageContentWrapper';
 import { PageHeader } from '../../../../components/PageHeader';
 import { PageWrapper } from '../../../../components/PageWrapper';
 import { ErrorCardPage } from '../../../../components/ErrorCardPage';
+import { getGT } from 'gt-next/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +36,8 @@ export default async function OrgPage({ params, searchParams }: OrgPageProps) {
   const itemIdParseRes = idSchema.safeParse(+itemIdString);
 
   if (!itemIdParseRes.success) {
-    return <div>Invalid item id</div>;
+    const gt = await getGT();
+    return <div>{gt('Invalid item id')}</div>;
   }
 
   const session = await auth.api.getSession({ headers: await headers() });
@@ -52,7 +54,10 @@ export default async function OrgPage({ params, searchParams }: OrgPageProps) {
   ]);
 
   if (item.status !== 200 || org.status !== 200 || org.body.org === null) {
-    return <ErrorCardPage title="Item not found">That item could not be found</ErrorCardPage>;
+    const gt = await getGT();
+    return (
+      <ErrorCardPage title={gt('Item not found')}>{gt('That item could not be found')}</ErrorCardPage>
+    );
   }
 
   return (

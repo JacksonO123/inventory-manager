@@ -3,9 +3,11 @@ import { tsr } from '../server/tsr';
 import { ItemAndBasicUserBorrower, PartialItem } from '../types/types';
 import { tsrErrorMessage } from '../utils/utils';
 import { useItemsFor } from './use-items-for';
+import { useGT } from 'gt-next';
 
 export function useItemCrudFor(orgId: number) {
   const { setItems } = useItemsFor(orgId);
+  const gt = useGT();
 
   async function createItem(item: PartialItem) {
     const fullItem: ItemAndBasicUserBorrower = {
@@ -26,7 +28,7 @@ export function useItemCrudFor(orgId: number) {
       setItems((items) => items.filter((item) => item.id !== -1));
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to create item')
+        title: tsrErrorMessage(res.body, gt('Failed to create item'))
       });
     }
   }

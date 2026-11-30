@@ -8,6 +8,7 @@ import { SuperAdminPage } from './components/super-admin/SuperAdminPage';
 import { PageWrapper } from '../../../components/PageWrapper';
 import { SuperAdminSidebar } from './components/super-admin/SuperAdminSidebar';
 import { AdminSidebar } from './components/admin/AdminSidebar';
+import { getGT } from 'gt-next/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,29 +20,32 @@ export default async function OrgPage({ params }: OrgPageProps) {
   const { org: orgPath } = await params;
   const tsr = await tsrFactory();
 
-  const [org, adminStatus] = await Promise.all([
+  const [org, adminStatus, gt] = await Promise.all([
     tsr.organizations.getByPath.query({ params: { path: orgPath } }),
-    tsr.user.getAdminStatus.query()
+    tsr.user.getAdminStatus.query(),
+    getGT()
   ]);
 
   if (org.status !== 200) {
     return (
-      <ErrorCardPage title="Error fetching organization">
-        Failed fetch for org at <span className="font-mono">/org/{orgPath}</span>.
+      <ErrorCardPage title={gt('Error fetching organization')}>
+        {gt('Failed fetch for org at')}{' '}
+        <span className="font-mono">/org/{orgPath}</span>.
       </ErrorCardPage>
     );
   } else if (org.body.org === null) {
     return (
-      <ErrorCardPage title="Organization not found">
-        Organization does not exists at <span className="font-mono">/org/{orgPath}</span>.
+      <ErrorCardPage title={gt('Organization not found')}>
+        {gt('Organization does not exists at')}{' '}
+        <span className="font-mono">/org/{orgPath}</span>.
       </ErrorCardPage>
     );
   }
 
   if (adminStatus.status !== 200) {
     return (
-      <ErrorCardPage title="Error fetching admin status">
-        There was an error while fetching your admin status
+      <ErrorCardPage title={gt('Error fetching admin status')}>
+        {gt('There was an error while fetching your admin status')}
       </ErrorCardPage>
     );
   }

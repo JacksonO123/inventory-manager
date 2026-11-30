@@ -12,6 +12,8 @@ import {
   XIcon
 } from 'lucide-react';
 
+import { useGT } from 'gt-next';
+
 import { Button } from './button';
 
 const toast = ToastPrimitive.createToastManager();
@@ -118,10 +120,11 @@ function ToastClose({
   render = <Button variant="ghost" size="icon-sm" />,
   ...props
 }: ToastPrimitive.Close.Props) {
+  const gt = useGT();
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
-      aria-label="Close toast"
+      aria-label={gt('Close toast')}
       render={render}
       className={cn(
         "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",

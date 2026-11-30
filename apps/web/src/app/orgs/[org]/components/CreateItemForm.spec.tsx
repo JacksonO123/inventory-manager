@@ -1,6 +1,15 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { CreateItemForm } from './CreateItemForm';
 
+// CreateItemForm calls useGT() (gt-next), which requires a <GTProvider> at the
+// root of the tree. In this unit test we render it in isolation, so we stub
+// useGT to a passthrough (source strings are returned unchanged) while
+// preserving the rest of the gt-next module.
+jest.mock('gt-next', () => ({
+  ...jest.requireActual('gt-next'),
+  useGT: () => (message: string) => message
+}));
+
 describe('CreateItemForm', () => {
   it('saves an empty description as null', async () => {
     const onSave = jest.fn();

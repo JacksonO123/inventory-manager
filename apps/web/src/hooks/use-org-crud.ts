@@ -3,10 +3,12 @@ import { tsr } from '../server/tsr';
 import { useOrgPositions, useOrgs } from '../stores/orgs';
 import { Org, PartialOrg } from '../types/types';
 import { tsrErrorMessage } from '../utils/utils';
+import { useGT } from 'gt-next';
 
 export function useOrgCrud() {
   const { orgs, setOrgs } = useOrgs();
   const { positions, setPositions } = useOrgPositions();
+  const gt = useGT();
 
   async function createOrg(partialOrg: PartialOrg) {
     setOrgs((prev) => [{ ...partialOrg, id: -1 }, ...prev]);
@@ -19,14 +21,14 @@ export function useOrgCrud() {
       setPositions((prev) => prev.filter((item) => item !== -1));
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to add org')
+        title: tsrErrorMessage(res.body, gt('Failed to add org'))
       });
     } else {
       setOrgs((prev) => prev.map((item) => (item.id === -1 ? { ...item, id: res.body.id } : item)));
       setPositions((prev) => prev.map((item) => (item === -1 ? res.body.id : item)));
       toast.add({
         type: 'success',
-        title: 'Successfully added org'
+        title: gt('Successfully added org')
       });
     }
   }
@@ -42,12 +44,12 @@ export function useOrgCrud() {
       setPositions(prevOrder);
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to reorder orgs')
+        title: tsrErrorMessage(res.body, gt('Failed to reorder orgs'))
       });
     } else {
       toast.add({
         type: 'success',
-        title: 'Successfully reordered orgs'
+        title: gt('Successfully reordered orgs')
       });
     }
   }
@@ -61,12 +63,12 @@ export function useOrgCrud() {
       setOrgs(prevOrgs);
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to delete org')
+        title: tsrErrorMessage(res.body, gt('Failed to delete org'))
       });
     } else {
       toast.add({
         type: 'success',
-        title: 'Successfully deleted org'
+        title: gt('Successfully deleted org')
       });
     }
   }
@@ -82,12 +84,12 @@ export function useOrgCrud() {
       setOrgs((prev) => prev.map((org) => (org.id === prevOrg.id ? prevOrg : org)));
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to update org')
+        title: tsrErrorMessage(res.body, gt('Failed to update org'))
       });
     } else {
       toast.add({
         type: 'success',
-        title: 'Successfully updated org'
+        title: gt('Successfully updated org')
       });
     }
   }

@@ -9,6 +9,7 @@ import { Items } from '../components/Items';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../../components/ui/dialog';
 import { useItemCrudFor } from '../../../../hooks/use-item-crud';
 import { useItemsFor } from '../../../../hooks/use-items-for';
+import { useGT } from 'gt-next';
 
 type ItemsManagerProps = {
   org: Org;
@@ -20,13 +21,14 @@ export function ItemsManager({ org, customActionBarRenderFn }: ItemsManagerProps
   const [creatingItem, setCreatingItem] = useState(false);
   const { items } = useItemsFor(org.id);
   const { createItem } = useItemCrudFor(org.id);
+  const gt = useGT();
 
   return (
     <div className="flex flex-col items-center w-full">
       <Dialog open={creatingItem} onOpenChange={setCreatingItem}>
         <DialogContent className="pr-4">
           <DialogHeader>
-            <DialogTitle>Create new Item</DialogTitle>
+            <DialogTitle>{gt('Create new Item')}</DialogTitle>
           </DialogHeader>
           <CreateItemForm
             onSave={(item) => {
@@ -43,7 +45,7 @@ export function ItemsManager({ org, customActionBarRenderFn }: ItemsManagerProps
       ) : (
         <div className="w-full p-4 rounded-md border flex gap-4 justify-end">
           <Button className="w-fit" onClick={() => setCreatingItem(true)}>
-            Create Item <Plus />
+            {gt('Create Item')} <Plus />
           </Button>
         </div>
       )}

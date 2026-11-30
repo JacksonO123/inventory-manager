@@ -6,6 +6,7 @@ import { useId } from 'react';
 import { Textarea } from '../ui/textarea';
 import { Button } from '../ui/button';
 import { z } from 'zod';
+import { useGT } from 'gt-next';
 
 type CreateOrgFormProps = {
   defaultValues?: PartialOrg;
@@ -16,6 +17,7 @@ type CreateOrgFormProps = {
 
 export function CreateOrgForm({ defaultValues, onSubmit, onCancel }: CreateOrgFormProps) {
   const formId = useId();
+  const gt = useGT();
 
   const form = useForm({
     validators: {
@@ -67,10 +69,10 @@ export function CreateOrgForm({ defaultValues, onSubmit, onCancel }: CreateOrgFo
         {(field) => (
           <div className="w-full">
             <Field>
-              <FieldLabel htmlFor={`org-name-${formId}`}>Name</FieldLabel>
+              <FieldLabel htmlFor={`org-name-${formId}`}>{gt('Name')}</FieldLabel>
               <Input
                 id={`org-name-${formId}`}
-                placeholder="Name"
+                placeholder={gt('Name')}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
@@ -83,10 +85,10 @@ export function CreateOrgForm({ defaultValues, onSubmit, onCancel }: CreateOrgFo
         {(field) => (
           <div className="w-full">
             <Field>
-              <FieldLabel htmlFor={`org-description-${formId}`}>Description</FieldLabel>
+              <FieldLabel htmlFor={`org-description-${formId}`}>{gt('Description')}</FieldLabel>
               <Textarea
                 id={`org-description-${formId}`}
-                placeholder="Description"
+                placeholder={gt('Description')}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
@@ -99,7 +101,7 @@ export function CreateOrgForm({ defaultValues, onSubmit, onCancel }: CreateOrgFo
         {(field) => (
           <div className="w-full">
             <Field>
-              <FieldLabel htmlFor={`org-path-${formId}`}>Path (optional)</FieldLabel>
+              <FieldLabel htmlFor={`org-path-${formId}`}>{gt('Path (optional)')}</FieldLabel>
               <Input
                 id={`org-path-${formId}`}
                 placeholder={calculateDefaultPath(orgName)}
@@ -115,10 +117,10 @@ export function CreateOrgForm({ defaultValues, onSubmit, onCancel }: CreateOrgFo
         {(field) => (
           <div className="w-full">
             <Field>
-              <FieldLabel htmlFor={`org-svg-url-${formId}`}>Svg data url (optional)</FieldLabel>
+              <FieldLabel htmlFor={`org-svg-url-${formId}`}>{gt('Svg data url (optional)')}</FieldLabel>
               <Input
                 id={`org-svg-url-${formId}`}
-                placeholder="Svg data url"
+                placeholder={gt('Svg data url')}
                 value={field.state.value ?? ''}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
@@ -129,12 +131,12 @@ export function CreateOrgForm({ defaultValues, onSubmit, onCancel }: CreateOrgFo
       </form.Field>
       <div className="flex gap-4 justify-end">
         <Button variant="outline" onClick={onCancel}>
-          Cancel
+          {gt('Cancel')}
         </Button>
         <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
           {([canSubmit, isSubmitting]) => (
             <Button type="submit" disabled={!canSubmit}>
-              {isSubmitting ? 'Saving...' : 'Save'}
+              {isSubmitting ? gt('Saving...') : gt('Save')}
             </Button>
           )}
         </form.Subscribe>

@@ -16,6 +16,7 @@ import {
 } from './utils/adminActions';
 import { useElementSize, useLocalStorage } from '@mantine/hooks';
 import { BackLink } from '../../../components/BackLink';
+import { T, useGT } from 'gt-next';
 
 type ContentProps = {
   initialAdmins: PartialAdminAndEmail[];
@@ -23,6 +24,7 @@ type ContentProps = {
 };
 
 export default function Content({ initialAdmins, initialSuperAdmins }: ContentProps) {
+  const gt = useGT();
   const [superAdmins, setSuperAdmins] = useState(initialSuperAdmins);
   const [admins, setAdmins] = useState(initialAdmins);
   const [tab, setTab] = useLocalStorage<string | null>({
@@ -42,13 +44,15 @@ export default function Content({ initialAdmins, initialSuperAdmins }: ContentPr
   return (
     <div className="w-full flex flex-col gap-4">
       <div>
-        <BackLink href="/">Dashboard</BackLink>
+        <BackLink href="/">
+          <T>Dashboard</T>
+        </BackLink>
       </div>
       <div className="w-full p-4 rounded-md border">
         <Tabs tab={tab} onTabChange={setTab}>
           <TabGroup className="absolute" ref={ref}>
-            <Tab value="super-admin">Super Admin</Tab>
-            <Tab value="admin">Admin</Tab>
+            <Tab value="super-admin">{gt('Super Admin')}</Tab>
+            <Tab value="admin">{gt('Admin')}</Tab>
           </TabGroup>
           <div className="min-h-9">
             <TabContent tab="super-admin">

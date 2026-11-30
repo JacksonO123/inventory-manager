@@ -6,6 +6,7 @@ import { Textarea } from '../../../../components/ui/textarea';
 import { Button } from '../../../../components/ui/button';
 import { PartialItem } from '../../../../types/types';
 import { z } from 'zod';
+import { useGT } from 'gt-next';
 
 type CreateItemFormProps = {
   onSave: (item: PartialItem) => void;
@@ -14,6 +15,7 @@ type CreateItemFormProps = {
 
 export function CreateItemForm({ onSave, onCancel }: CreateItemFormProps) {
   const formId = useId();
+  const gt = useGT();
 
   const form = useForm({
     validators: {
@@ -44,10 +46,10 @@ export function CreateItemForm({ onSave, onCancel }: CreateItemFormProps) {
         {(field) => (
           <div className="w-full">
             <Field>
-              <FieldLabel htmlFor={`entry-name-${formId}`}>Name</FieldLabel>
+              <FieldLabel htmlFor={`entry-name-${formId}`}>{gt('Name')}</FieldLabel>
               <Input
                 id={`entry-name-${formId}`}
-                placeholder="Name"
+                placeholder={gt('Name')}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
@@ -61,11 +63,11 @@ export function CreateItemForm({ onSave, onCancel }: CreateItemFormProps) {
           <div className="w-full">
             <Field>
               <FieldLabel htmlFor={`entry-description-${formId}`}>
-                Description (optional)
+                {gt('Description (optional)')}
               </FieldLabel>
               <Textarea
                 id={`entry-description-${formId}`}
-                placeholder="Description"
+                placeholder={gt('Description')}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
@@ -76,12 +78,12 @@ export function CreateItemForm({ onSave, onCancel }: CreateItemFormProps) {
       </form.Field>
       <div className="flex gap-4 justify-end">
         <Button variant="outline" onClick={onCancel}>
-          Cancel
+          {gt('Cancel')}
         </Button>
         <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
           {([canSubmit, isSubmitting]) => (
             <Button type="submit" disabled={!canSubmit}>
-              {isSubmitting ? 'Saving...' : 'Save'}
+              {isSubmitting ? gt('Saving...') : gt('Save')}
             </Button>
           )}
         </form.Subscribe>

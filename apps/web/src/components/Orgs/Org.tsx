@@ -16,6 +16,7 @@ import {
 import Link from 'next/link';
 import { useState, type MouseEvent } from 'react';
 import { CreateOrgForm } from './CreateOrgForm';
+import { useGT } from 'gt-next';
 
 export type OrgProps = React.ComponentProps<typeof Card> & {
   org: OrgType;
@@ -42,6 +43,7 @@ export function OrgContent({
   ...others
 }: OrgProps) {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const gt = useGT();
 
   function handleDragStart(e: MouseEvent<HTMLDivElement>) {
     e.preventDefault();
@@ -112,15 +114,15 @@ export function OrgContent({
                 />
                 <DialogContent className="sm:max-w-sm">
                   <DialogHeader>
-                    <DialogTitle>Are you sure?</DialogTitle>
-                    <DialogDescription>Are you sure you want to delete this org?</DialogDescription>
+                    <DialogTitle>{gt('Are you sure?')}</DialogTitle>
+                    <DialogDescription>{gt('Are you sure you want to delete this org?')}</DialogDescription>
                   </DialogHeader>
                   <DialogFooter>
-                    <DialogClose render={<Button variant="outline">Cancel</Button>} />
+                    <DialogClose render={<Button variant="outline">{gt('Cancel')}</Button>} />
                     <DialogClose
                       render={
                         <Button onClick={onDelete} variant="destructive">
-                          Delete
+                          {gt('Delete')}
                         </Button>
                       }
                     />
