@@ -113,11 +113,11 @@ describe('Org.getInfoFromAdminUserId', () => {
   });
 });
 
-describe('Org.getOrgsForAdminUserId', () => {
+describe('Org.getOrgsForUserId', () => {
   it('maps each row to an Org instance', async () => {
     fakeDb.queue([{ org: orgRow }]);
 
-    const orgs = await Org.getOrgsForAdminUserId('u1');
+    const orgs = await Org.getOrgsForUserId('u1');
 
     expect(orgs).toHaveLength(1);
     expect(orgs[0]).toBeInstanceOf(Org);

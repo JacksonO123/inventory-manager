@@ -78,7 +78,7 @@ export class Org {
     }));
   }
 
-  static async getOrgsForAdminUserId(userId: string) {
+  static async getOrgsForUserId(userId: string) {
     const res = await db
       .select({ org: orgTable })
       .from(orgTable)

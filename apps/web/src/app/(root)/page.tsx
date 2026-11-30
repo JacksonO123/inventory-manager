@@ -41,7 +41,8 @@ export default async function Index() {
     );
   }
 
-  if (adminStatusRes.body.admin && !adminStatusRes.body.superAdmin) {
+  // Only super admins have a dashboard here; admins and regular members start on their org page
+  if (!adminStatusRes.body.superAdmin) {
     redirect('/orgs');
   }
 

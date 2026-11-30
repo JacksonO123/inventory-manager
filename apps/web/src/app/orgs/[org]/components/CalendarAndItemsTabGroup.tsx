@@ -19,7 +19,7 @@ type SuperAdminTabGroupProps = {
 
 export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
   const requests = useRequests();
-  const { accept, reject } = useReservationCrudForOrg(org.id);
+  const { accept, setCanceled } = useReservationCrudForOrg(org.id);
   const calendarId = useId();
 
   const [tab, setTab] = useLocalStorage<string | null>({
@@ -71,7 +71,7 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
               org={org}
               key={`reservation-request-${index}-${calendarId}`}
               onAccept={() => accept(req.itemId, req.id)}
-              onReject={() => reject(req.itemId, req.id)}
+              onReject={() => setCanceled(req)}
             />
           ))}
         </TabContent>

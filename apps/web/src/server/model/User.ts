@@ -54,4 +54,15 @@ export class User {
 
     return res.length > 0;
   }
+
+  static async isMemberOfOrgByPath(userId: string, orgPath: string) {
+    const res = await db
+      .select({ id: orgMemberTable.id })
+      .from(orgMemberTable)
+      .innerJoin(orgTable, eq(orgTable.id, orgMemberTable.orgId))
+      .where(and(eq(orgTable.path, orgPath), eq(orgMemberTable.userId, userId)))
+      .limit(1);
+
+    return res.length > 0;
+  }
 }
