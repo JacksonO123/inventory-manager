@@ -47,7 +47,12 @@ export const itemRouter = c.router(
       path: '/:id',
       method: 'PUT',
       pathParams: itemIdParamsSchema,
-      body: itemSchema.omit({ id: true }).partial(), // only what changed
+      body: itemSchema
+        .omit({ id: true, is_lent_out: true })
+        .partial()
+        .refine((edits) => Object.values(edits).some((value) => value !== undefined), {
+          message: 'No valid edits provided'
+        }),
       responses: {
         200: z.object({ id: z.number().gte(0) }),
         400: errorMsgSchema,
