@@ -4,10 +4,12 @@ import { ItemPageContents } from './content';
 import { tsrFactory } from '../../../../server/tsr-factory';
 import { headers } from 'next/headers';
 import { z } from 'zod';
-import { PageContentWrapper } from '../../../../components/PageContentWrapper';
 import { PageHeader } from '../../../../components/PageHeader';
 import { PageWrapper } from '../../../../components/PageWrapper';
 import { ErrorCardPage } from '../../../../components/ErrorCardPage';
+import { extractBodyOrDefault, groupItems } from '../../../../utils/utils';
+import { InitOrgs } from '../../../../stores/client-helpers/InitOrgs';
+import { Item, Org } from '../../../../types/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,23 +46,47 @@ export default async function OrgPage({ params, searchParams }: OrgPageProps) {
   }
 
   const tsr = await tsrFactory();
-  const [org, item] = await Promise.all([
+  const [org, item, adminStatus] = await Promise.all([
     tsr.organizations.getByPath.query({ params: { path: orgPath } }),
     tsr.item.getByIdAndOrgPath.query({
       params: { id: itemIdParseRes.data, orgPath }
-    })
+    }),
+    tsr.user.getAdminStatus.query()
   ]);
 
   if (item.status !== 200 || org.status !== 200 || org.body.org === null) {
     return <ErrorCardPage title="Item not found">That item could not be found</ErrorCardPage>;
   }
 
+  let orgs: Org[];
+  let itemsByOrg: Record<number, Item[]>;
+  if (adminStatus.status === 200 && adminStatus.body.superAdmin) {
+    const [orgsRes, itemsRes] = await Promise.all([
+      tsr.organizations.getAll.query(),
+      tsr.item.getAll.query()
+    ]);
+    orgs = extractBodyOrDefault(orgsRes, []);
+    itemsByOrg = groupItems(extractBodyOrDefault(itemsRes, []));
+  } else {
+    const infoRes = await tsr.organizations.getInfoForAdmin.query();
+    const info = extractBodyOrDefault(infoRes, []);
+    orgs = info.map((entry) => entry.org);
+    itemsByOrg = groupItems(info);
+  }
+
   return (
     <PageWrapper>
+      <InitOrgs orgs={orgs} />
+
       <PageHeader />
-      <PageContentWrapper>
-        <ItemPageContents item={item.body} org={org.body.org} initialDate={initialDate} />
-      </PageContentWrapper>
+      <div className="flex-1 min-h-0 flex relative">
+        <ItemPageContents
+          item={item.body}
+          org={org.body.org}
+          itemsByOrg={itemsByOrg}
+          initialDate={initialDate}
+        />
+      </div>
     </PageWrapper>
   );
 }
