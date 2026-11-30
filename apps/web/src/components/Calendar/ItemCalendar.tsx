@@ -402,8 +402,6 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
 
 type OrgItemCalendarSummaryProps = React.ComponentProps<'div'> & {
   org: Org;
-  /** Text shown on each event; defaults to "<borrower>'s reservation" */
-  eventTitle?: (reservation: ReservationWithOptionalBorrowerName) => string;
 };
 
 /**
@@ -416,11 +414,7 @@ function reservationTitle(reservation: Pick<ReservationWithOptionalBorrowerName,
     : 'Reserved';
 }
 
-export function OrgItemCalendarSummary({
-  org,
-  eventTitle = reservationTitle,
-  ...props
-}: OrgItemCalendarSummaryProps) {
+export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummaryProps) {
   const session = authClient.useSession();
   const { items } = useItemsFor(org.id);
   const { reservations } = useReservations();
@@ -467,7 +461,7 @@ export function OrgItemCalendarSummary({
     const withResourceId = {
       ...reservation,
       resourceId: reservation.itemId + '',
-      title: eventTitle(reservation)
+      title: reservationTitle(reservation)
     };
     return reservation.status === 'pending'
       ? { ...withResourceId, className: PENDING_CLASS_NAME }
@@ -525,7 +519,7 @@ export function OrgItemCalendarSummary({
           }}
         >
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-medium leading-tight">{eventTitle(selected.reservation)}</h3>
+            <h3 className="font-medium leading-tight">{reservationTitle(selected.reservation)}</h3>
             <button
               type="button"
               onClick={() => setSelected(null)}

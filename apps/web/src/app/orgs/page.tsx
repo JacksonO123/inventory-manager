@@ -20,7 +20,7 @@ export default async function OrgsPate() {
   }
 
   // Admins and regular members both land on the first org they belong to
-  const orgs = await tsr.organizations.getOrgsForAdmin.query();
+  const orgs = await tsr.organizations.getOrgsForUser.query();
   if (orgs.status !== 200) {
     return (
       <ErrorCardPage title="Failed to fetch orgs">

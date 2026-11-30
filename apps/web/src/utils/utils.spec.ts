@@ -142,7 +142,7 @@ describe('upcomingReservationsFor', () => {
     const mine = makeReservation({ id: '1' });
     const theirs = makeReservation({ id: '2', borrower: 'user-b' });
 
-    expect(upcomingReservationsFor([mine, theirs], 'user-a', now)).toEqual([mine]);
+    expect(upcomingReservationsFor([mine, theirs], 'user-a', 1, now)).toEqual([mine]);
   });
 
   it('drops reservations that have already ended', () => {
@@ -153,20 +153,20 @@ describe('upcomingReservationsFor', () => {
     });
     const ongoing = makeReservation({ id: '2' });
 
-    expect(upcomingReservationsFor([past, ongoing], 'user-a', now)).toEqual([ongoing]);
+    expect(upcomingReservationsFor([past, ongoing], 'user-a', 1, now)).toEqual([ongoing]);
   });
 
   it('drops a reservation that ends exactly now', () => {
     const endsNow = makeReservation({ end: now });
 
-    expect(upcomingReservationsFor([endsNow], 'user-a', now)).toEqual([]);
+    expect(upcomingReservationsFor([endsNow], 'user-a', 1, now)).toEqual([]);
   });
 
   it('drops canceled reservations but keeps pending ones', () => {
     const canceled = makeReservation({ id: '1', status: 'canceled' });
     const pending = makeReservation({ id: '2', status: 'pending' });
 
-    expect(upcomingReservationsFor([canceled, pending], 'user-a', now)).toEqual([pending]);
+    expect(upcomingReservationsFor([canceled, pending], 'user-a', 1, now)).toEqual([pending]);
   });
 
   it('sorts the result by start time, soonest first', () => {
@@ -181,7 +181,7 @@ describe('upcomingReservationsFor', () => {
       end: new Date('2026-12-02T12:00:00Z')
     });
 
-    expect(upcomingReservationsFor([later, sooner], 'user-a', now)).toEqual([sooner, later]);
+    expect(upcomingReservationsFor([later, sooner], 'user-a', 1, now)).toEqual([sooner, later]);
   });
 
   it('does not mutate the input array', () => {
@@ -197,13 +197,20 @@ describe('upcomingReservationsFor', () => {
     });
     const input = [later, sooner];
 
-    upcomingReservationsFor(input, 'user-a', now);
+    upcomingReservationsFor(input, 'user-a', 1, now);
 
     expect(input).toEqual([later, sooner]);
   });
 
+  it('keeps only reservations in the given org', () => {
+    const here = makeReservation({ id: '1', orgId: 1 });
+    const elsewhere = makeReservation({ id: '2', orgId: 2 });
+
+    expect(upcomingReservationsFor([here, elsewhere], 'user-a', 1, now)).toEqual([here]);
+  });
+
   it('returns an empty array when there are no reservations', () => {
-    expect(upcomingReservationsFor([], 'user-a', now)).toEqual([]);
+    expect(upcomingReservationsFor([], 'user-a', 1, now)).toEqual([]);
   });
 });
 

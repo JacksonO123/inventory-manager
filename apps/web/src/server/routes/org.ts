@@ -366,13 +366,13 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
       return errorResponse(err);
     }
   },
-  getOrgsForAdmin: async ({ req }) => {
+  getOrgsForUser: async ({ req }) => {
     try {
       const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
       if (session === null) return unauthorizedResponse;
 
       // Open to every signed-in user: the query only returns orgs the user is a member of
-      const orgs = await Org.getOrgsForAdminUserId(session.user.id);
+      const orgs = await Org.getOrgsForUserId(session.user.id);
 
       return { status: 200, body: orgs.map((org) => org.values) };
     } catch (err) {

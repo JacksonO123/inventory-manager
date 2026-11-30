@@ -50,17 +50,19 @@ export function dedupeReservations(reservations: Reservation[]) {
 }
 
 /**
- * Reservations borrowed by `userId` that have not ended yet, soonest first.
+ * Reservations in `orgId` borrowed by `userId` that have not ended yet, soonest first.
  * Canceled reservations are left out.
  */
 export function upcomingReservationsFor<T extends Reservation>(
   reservations: T[],
   userId: string,
+  orgId: number,
   now: Date = new Date()
 ): T[] {
   return reservations
     .filter(
       (reservation) =>
+        reservation.orgId === orgId &&
         reservation.borrower === userId &&
         reservation.status !== 'canceled' &&
         reservation.end > now

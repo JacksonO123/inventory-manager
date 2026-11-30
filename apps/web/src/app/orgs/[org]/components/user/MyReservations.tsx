@@ -11,7 +11,7 @@ import {
   DialogTitle,
   DialogTrigger
 } from '../../../../../components/ui/dialog';
-import { useCancelReservation } from '../../../../../hooks/use-my-reservations';
+import { useReservationCrudForOrg } from '../../../../../hooks/use-reservation-crud';
 import { Item, Org, ReservationWithOptionalBorrowerName } from '../../../../../types/types';
 import { ReservationCard } from '../ReservationRequestPreview';
 
@@ -23,7 +23,7 @@ type MyReservationsProps = {
 
 export function MyReservations({ org, reservations, items }: MyReservationsProps) {
   const listId = useId();
-  const cancel = useCancelReservation();
+  const { cancel } = useReservationCrudForOrg(org.id);
   const itemNames = useMemo(
     () => new Map(items.map((item) => [item.id, item.name] as const)),
     [items]
@@ -73,7 +73,7 @@ function StatusBadge({ status }: { status: ReservationWithOptionalBorrowerName['
     return <Badge variant="destructive">Canceled</Badge>;
   }
 
-  return <Badge variant="secondary">Confirmed</Badge>;
+  return <Badge className="bg-green-100 text-green-800">Confirmed</Badge>;
 }
 
 function CancelButton({ onConfirm }: { onConfirm: () => void }) {

@@ -20,7 +20,7 @@ jest.mock('../model/Org', () => ({
     deleteById: jest.fn(),
     getByPath: jest.fn(),
     getInfoFromAdminUserId: jest.fn(),
-    getOrgsForAdminUserId: jest.fn()
+    getOrgsForUserId: jest.fn()
   }
 }));
 jest.mock('../model/OrgPositions', () => ({
@@ -57,7 +57,7 @@ const mockedOrg = Org as unknown as {
   deleteById: jest.Mock;
   getByPath: jest.Mock;
   getInfoFromAdminUserId: jest.Mock;
-  getOrgsForAdminUserId: jest.Mock;
+  getOrgsForUserId: jest.Mock;
 };
 const mockedOrgPositions = OrgPositions as unknown as { getByUserId: jest.Mock; updateByUserId: jest.Mock };
 const mockedIsSuperAdmin = (SuperAdmin as unknown as { isSuperAdmin: jest.Mock }).isSuperAdmin;
@@ -95,7 +95,7 @@ type RouteName =
   | 'getAll'
   | 'getByPath'
   | 'getInfoForAdmin'
-  | 'getOrgsForAdmin'
+  | 'getOrgsForUser'
   | 'getPositions'
   | 'getUserMembers'
   | 'isValidNewAdminMember'
@@ -625,35 +625,35 @@ describe('getUserMembers', () => {
   });
 });
 
-describe('getOrgsForAdmin', () => {
+describe('getOrgsForUser', () => {
   it('returns 401 when there is no session', async () => {
     mockedGetSession.mockResolvedValue(null);
 
-    const result = await routes.getOrgsForAdmin({ req });
+    const result = await routes.getOrgsForUser({ req });
 
     expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
-    expect(mockedOrg.getOrgsForAdminUserId).not.toHaveBeenCalled();
+    expect(mockedOrg.getOrgsForUserId).not.toHaveBeenCalled();
   });
 
   it('returns the orgs a regular member belongs to', async () => {
     mockedIsSuperAdmin.mockResolvedValue(false);
     mockedAdmin.isAdmin.mockResolvedValue(false);
-    mockedOrg.getOrgsForAdminUserId.mockResolvedValue([{ values: { id: 1, path: 'org1' } }]);
+    mockedOrg.getOrgsForUserId.mockResolvedValue([{ values: { id: 1, path: 'org1' } }]);
 
-    const result = await routes.getOrgsForAdmin({ req });
+    const result = await routes.getOrgsForUser({ req });
 
     expect(result).toEqual({ status: 200, body: [{ id: 1, path: 'org1' }] });
   });
 
   it('returns the org values for the session user', async () => {
-    mockedOrg.getOrgsForAdminUserId.mockResolvedValue([
+    mockedOrg.getOrgsForUserId.mockResolvedValue([
       { values: { id: 1, path: 'org1' } },
       { values: { id: 2, path: 'org2' } }
     ]);
 
-    const result = await routes.getOrgsForAdmin({ req });
+    const result = await routes.getOrgsForUser({ req });
 
-    expect(mockedOrg.getOrgsForAdminUserId).toHaveBeenCalledWith('u1');
+    expect(mockedOrg.getOrgsForUserId).toHaveBeenCalledWith('u1');
     expect(result).toEqual({ status: 200, body: [{ id: 1, path: 'org1' }, { id: 2, path: 'org2' }] });
   });
 });

@@ -154,7 +154,7 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
 }
 
 export function useReservationCrudForOrg(orgId: number) {
-  const { setReservations, setStatus, remove } = useReservations();
+  const { setReservations, setReservationsFor, setStatus, remove } = useReservations();
 
   async function fetchReservationsBetweenDates(start: Date, end: Date) {
     const fetched = await tsr.reservation.getWithOrgIdBetweenDates.mutate({
@@ -235,5 +235,25 @@ export function useReservationCrudForOrg(orgId: number) {
     }
   }
 
-  return { fetchReservationsBetweenDates, accept, reject };
+  async function cancel(reservation: ReservationWithOptionalBorrowerName) {
+    remove(reservation.itemId, reservation.id);
+
+    const res = await tsr.reservation.deleteReservation.mutate({
+      body: { itemId: reservation.itemId, reservationId: Number(reservation.id) }
+    });
+
+    if (res.status !== 200) {
+      setReservationsFor(reservation.itemId, (current) => [...current, reservation]);
+      toast.add({
+        type: 'error',
+        title: tsrErrorMessage(res.body, 'Failed to cancel reservation')
+      });
+      return false;
+    }
+
+    toast.add({ type: 'success', title: 'Reservation canceled' });
+    return true;
+  }
+
+  return { fetchReservationsBetweenDates, accept, reject, cancel };
 }

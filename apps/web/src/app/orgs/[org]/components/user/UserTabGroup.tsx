@@ -7,7 +7,7 @@ import { Tab, TabContent, TabGroup, Tabs } from '../../../../../components/Tabs'
 import { authClient } from '../../../../../client/auth-client';
 import { useItemsFor } from '../../../../../hooks/use-items-for';
 import { useMyReservations } from '../../../../../hooks/use-my-reservations';
-import { Org, ReservationWithOptionalBorrowerName } from '../../../../../types/types';
+import { Org } from '../../../../../types/types';
 import { Items } from '../Items';
 import { MyReservations } from './MyReservations';
 
@@ -19,17 +19,12 @@ export function UserTabGroup({ org }: UserTabGroupProps) {
   const session = authClient.useSession();
   const userId = session.data?.user.id ?? null;
   const { items } = useItemsFor(org.id);
-  const myReservations = useMyReservations(userId);
+  const myReservations = useMyReservations(userId, org.id);
 
   const [tab, setTab] = useLocalStorage<string | null>({
     key: `user-tab-group-${org.path}-state`,
     defaultValue: null
   });
-
-  // Members see their own bookings by name and everyone else's only as taken
-  function eventTitle(reservation: ReservationWithOptionalBorrowerName) {
-    return reservation.borrower === userId ? 'Your reservation' : 'Reserved';
-  }
 
   return (
     <div className="relative flex flex-col gap-4 h-full">
@@ -58,7 +53,7 @@ export function UserTabGroup({ org }: UserTabGroupProps) {
           </div>
         </TabContent>
         <TabContent tab="calendar">
-          <OrgItemCalendarSummary className="h-full min-h-140" org={org} eventTitle={eventTitle} />
+          <OrgItemCalendarSummary className="h-full min-h-140" org={org} />
         </TabContent>
         <TabContent tab="my-reservations">
           <MyReservations org={org} reservations={myReservations} items={items} />
