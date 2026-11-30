@@ -23,7 +23,7 @@ type MyReservationsProps = {
 
 export function MyReservations({ org, reservations, items }: MyReservationsProps) {
   const listId = useId();
-  const { cancel } = useReservationCrudForOrg(org.id);
+  const { setCanceled } = useReservationCrudForOrg(org.id);
   const itemNames = useMemo(
     () => new Map(items.map((item) => [item.id, item.name] as const)),
     [items]
@@ -51,7 +51,7 @@ export function MyReservations({ org, reservations, items }: MyReservationsProps
           actions={
             <>
               <StatusBadge status={reservation.status} />
-              <CancelButton onConfirm={() => cancel(reservation)} />
+              <CancelButton onConfirm={() => setCanceled(reservation)} />
             </>
           }
         />

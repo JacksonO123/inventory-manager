@@ -98,16 +98,18 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
     const all: ReservationWithOptionalBorrowerName[] = tempReservation
       ? [...reservations, tempReservation]
       : reservations;
-    return all.map(({ status, ...res }) => {
-      const mine = admin || superAdmin || res.borrower === userId;
-      const event = {
-        ...res,
-        title: reservationTitle(res),
-        editable: mine,
-        ...(mine ? {} : { color: OTHER_RESERVATION_COLOR })
-      };
-      return status === 'pending' ? { ...event, className: PENDING_CLASS_NAME } : event;
-    });
+    return all
+      .filter((reservation) => reservation.status !== 'canceled')
+      .map(({ status, ...res }) => {
+        const mine = admin || superAdmin || res.borrower === userId;
+        const event = {
+          ...res,
+          title: reservationTitle(res),
+          editable: mine,
+          ...(mine ? {} : { color: OTHER_RESERVATION_COLOR })
+        };
+        return status === 'pending' ? { ...event, className: PENDING_CLASS_NAME } : event;
+      });
   }, [reservations, tempReservation, admin, superAdmin, userId]);
 
   const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
@@ -450,7 +452,13 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
     fetchReservationsBetweenDates(start, end);
   }, [session.data]);
 
-  const flatReservations = useMemo(() => Object.values(reservations).flat(), [reservations]);
+  const flatReservations = useMemo(
+    () =>
+      Object.values(reservations)
+        .flat()
+        .filter((reservation) => reservation.status !== 'canceled'),
+    [reservations]
+  );
 
   const resources = useMemo(
     () =>

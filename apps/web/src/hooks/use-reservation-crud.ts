@@ -154,7 +154,7 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
 }
 
 export function useReservationCrudForOrg(orgId: number) {
-  const { setReservations, setReservationsFor, setStatus, remove } = useReservations();
+  const { setReservations, setStatus } = useReservations();
 
   async function fetchReservationsBetweenDates(start: Date, end: Date) {
     const fetched = await tsr.reservation.getWithOrgIdBetweenDates.mutate({
@@ -210,40 +210,19 @@ export function useReservationCrudForOrg(orgId: number) {
     }
   }
 
-  async function reject(itemId: number, reservationId: string) {
-    setStatus(itemId, reservationId, 'canceled');
-
-    const res = await tsr.reservation.reject.mutate({
-      body: {
-        itemId,
-        reservationId: Number(reservationId)
-      }
-    });
-
-    if (res.status !== 200) {
-      setStatus(itemId, reservationId, 'pending');
-      toast.add({
-        type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to reject reservation')
-      });
-    } else {
-      remove(itemId, reservationId);
-      toast.add({
-        type: 'success',
-        title: 'Successfully reject reservation'
-      });
-    }
-  }
-
-  async function cancel(reservation: ReservationWithOptionalBorrowerName) {
-    remove(reservation.itemId, reservation.id);
+  // soft cancel (the row stays with status canceled), used for admin rejects and member cancels
+  async function setCanceled(
+    reservation: Pick<ReservationWithOptionalBorrowerName, 'itemId' | 'id' | 'status'>
+  ) {
+    const { itemId, id, status: prevStatus } = reservation;
+    setStatus(itemId, id, 'canceled');
 
     const res = await tsr.reservation.deleteReservation.mutate({
-      body: { itemId: reservation.itemId, reservationId: Number(reservation.id) }
+      body: { itemId, reservationId: Number(id) }
     });
 
     if (res.status !== 200) {
-      setReservationsFor(reservation.itemId, (current) => [...current, reservation]);
+      setStatus(itemId, id, prevStatus);
       toast.add({
         type: 'error',
         title: tsrErrorMessage(res.body, 'Failed to cancel reservation')
@@ -255,5 +234,5 @@ export function useReservationCrudForOrg(orgId: number) {
     return true;
   }
 
-  return { fetchReservationsBetweenDates, accept, reject, cancel };
+  return { fetchReservationsBetweenDates, accept, setCanceled };
 }
