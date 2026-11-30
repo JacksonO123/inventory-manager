@@ -1,21 +1,28 @@
 'use client';
 
-import { Calendar } from '../../../../components/Calendar';
-import { Item, Org, Reservation } from '../../../../types/types';
+import { ItemCalendar } from '../../../../components/Calendar';
+import { Item, Org } from '../../../../types/types';
+import { OrgSidebar } from '../../../../components/OrgSidebar';
+import { PageContentWrapper } from '../../../../components/PageContentWrapper';
 
 type ItemPageContentsProps = {
-  defaultReservations: Reservation[];
   item: Item;
   org: Org;
+  itemsByOrg: Record<number, Item[]>;
+  initialDate?: Date;
 };
 
-export function ItemPageContents({ item, org, defaultReservations }: ItemPageContentsProps) {
+export function ItemPageContents({ item, org, itemsByOrg, initialDate }: ItemPageContentsProps) {
   return (
-    <Calendar
-      className="h-full w-full"
-      item={item}
-      org={org}
-      defaultReservation={defaultReservations}
-    />
+    <>
+      <OrgSidebar
+        current={org.path}
+        itemsByOrg={itemsByOrg}
+        currentItem={{ orgPath: org.path, itemId: item.id }}
+      />
+      <PageContentWrapper>
+        <ItemCalendar className="h-full w-full" item={item} org={org} initialDate={initialDate} />
+      </PageContentWrapper>
+    </>
   );
 }

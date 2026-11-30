@@ -4,21 +4,35 @@ import { ItemPageContents } from './content';
 import { tsrFactory } from '../../../../server/tsr-factory';
 import { headers } from 'next/headers';
 import { z } from 'zod';
-import { PageContentWrapper } from '../../../../components/PageContentWrapper';
 import { PageHeader } from '../../../../components/PageHeader';
 import { PageWrapper } from '../../../../components/PageWrapper';
 import { ErrorCardPage } from '../../../../components/ErrorCardPage';
+import { extractBodyOrDefault, groupItems } from '../../../../utils/utils';
+import { InitOrgs } from '../../../../stores/client-helpers/InitOrgs';
+import { Item, Org } from '../../../../types/types';
 
 export const dynamic = 'force-dynamic';
 
 type OrgPageProps = {
   params: Promise<{ item: string; org: string }>;
+  searchParams: Promise<{ date?: string }>;
 };
 
 const idSchema = z.number().int().gte(0);
 
-export default async function OrgPage({ params }: OrgPageProps) {
-  const { item: itemIdString, org: orgPath } = await params;
+export default async function OrgPage({ params, searchParams }: OrgPageProps) {
+  const [{ item: itemIdString, org: orgPath }, { date }] = await Promise.all([
+    params,
+    searchParams
+  ]);
+
+  let initialDate: Date | undefined;
+  if (date !== undefined) {
+    const parsed = new Date(date);
+    if (!Number.isNaN(parsed.getTime())) {
+      initialDate = parsed;
+    }
+  }
 
   const itemIdParseRes = idSchema.safeParse(+itemIdString);
 
@@ -32,38 +46,47 @@ export default async function OrgPage({ params }: OrgPageProps) {
   }
 
   const tsr = await tsrFactory();
-  const [org, item, itemReservations] = await Promise.all([
+  const [org, item, adminStatus] = await Promise.all([
     tsr.organizations.getByPath.query({ params: { path: orgPath } }),
     tsr.item.getByIdAndOrgPath.query({
       params: { id: itemIdParseRes.data, orgPath }
     }),
-    tsr.reservation.getByItemIdAndOrgPath.query({
-      params: { orgPath, itemId: itemIdParseRes.data }
-    })
+    tsr.user.getAdminStatus.query()
   ]);
 
   if (item.status !== 200 || org.status !== 200 || org.body.org === null) {
     return <ErrorCardPage title="Item not found">That item could not be found</ErrorCardPage>;
   }
 
-  if (itemReservations.status !== 200) {
-    return (
-      <ErrorCardPage title="Failed fetching item reservations">
-        There was an error getting reservation for this item
-      </ErrorCardPage>
-    );
+  let orgs: Org[];
+  let itemsByOrg: Record<number, Item[]>;
+  if (adminStatus.status === 200 && adminStatus.body.superAdmin) {
+    const [orgsRes, itemsRes] = await Promise.all([
+      tsr.organizations.getAll.query(),
+      tsr.item.getAll.query()
+    ]);
+    orgs = extractBodyOrDefault(orgsRes, []);
+    itemsByOrg = groupItems(extractBodyOrDefault(itemsRes, []));
+  } else {
+    const infoRes = await tsr.organizations.getInfoForAdmin.query();
+    const info = extractBodyOrDefault(infoRes, []);
+    orgs = info.map((entry) => entry.org);
+    itemsByOrg = groupItems(info);
   }
 
   return (
     <PageWrapper>
+      <InitOrgs orgs={orgs} />
+
       <PageHeader />
-      <PageContentWrapper className="h-full">
+      <div className="flex-1 min-h-0 flex relative">
         <ItemPageContents
           item={item.body}
           org={org.body.org}
-          defaultReservations={itemReservations.body}
+          itemsByOrg={itemsByOrg}
+          initialDate={initialDate}
         />
-      </PageContentWrapper>
+      </div>
     </PageWrapper>
   );
 }

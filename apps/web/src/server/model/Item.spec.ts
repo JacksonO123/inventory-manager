@@ -3,197 +3,149 @@
  */
 import { ZodError } from 'zod';
 import { Item } from './Item';
-import { HttpError } from '../errors';
-import { db } from '../db';
-import { itemTable } from '@invm/inventory-db-utils';
+import { fakeDb } from './fake-db';
+import { itemTable, orgItemTable } from '@invm/inventory-db-utils';
 
-jest.mock('../db', () => ({
-  db: {
-    insert: jest.fn(),
-    select: jest.fn(),
-    delete: jest.fn(),
-    update: jest.fn(),
-    transaction: jest.fn()
-  }
-}));
+jest.mock('../db', () => ({ db: require('./fake-db').fakeDb.db }));
 
-jest.mock('@invm/inventory-db-utils', () => ({
-  itemTable: {},
-  checkoutTable: {}
-}));
-jest.mock('drizzle-orm', () => ({
-  and: jest.fn(),
-  eq: jest.fn(),
-  isNull: jest.fn()
-}));
+const itemRow = {
+  id: 1,
+  name: 'HDMI cable',
+  description: null,
+  is_available: true,
+  is_lent_out: false,
+  is_damaged: false
+};
 
-// fake transaction: each select / update call resolves with the next queued result
-function mockTransaction({
-  selects = [],
-  updates = []
-}: {
-  selects?: unknown[][];
-  updates?: unknown[][];
-}) {
-  const insertValues = jest.fn().mockResolvedValue(undefined);
-  const updateSet = jest.fn();
-  const tx = {
-    select: jest.fn(() => ({
-      from: () => ({ where: () => ({ limit: () => Promise.resolve(selects.shift() ?? []) }) })
-    })),
-    update: jest.fn(() => ({
-      set: (values: unknown) => {
-        updateSet(values);
-        return {
-          where: () => {
-            const result = updates.shift() ?? [];
-            return Object.assign(Promise.resolve(result), {
-              returning: () => Promise.resolve(result)
-            });
-          }
-        };
-      }
-    })),
-    insert: jest.fn(() => ({ values: insertValues }))
-  };
-  (db.transaction as jest.Mock).mockImplementation((cb: (t: typeof tx) => unknown) => cb(tx));
-  return { tx, insertValues, updateSet };
-}
+afterEach(() => {
+  jest.clearAllMocks();
+  fakeDb.clear();
+});
 
-describe('Item.return', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
+describe('Item.create', () => {
+  it('parses the values, inserts the item and the org link, and returns an Item', async () => {
+    fakeDb.queue([itemRow], [{ itemId: itemRow.id, orgId: 5 }]);
 
-  it('closes the checkout and makes the item available again', async () => {
-    const { updateSet } = mockTransaction({ updates: [[{ id: 3 }], []] });
+    const item = await Item.create({ name: 'HDMI cable', description: null, is_damaged: false }, 5);
 
-    await expect(Item.return(1)).resolves.toBeUndefined();
-    expect(updateSet).toHaveBeenNthCalledWith(1, { returnedAt: expect.any(Date) });
-    expect(updateSet).toHaveBeenNthCalledWith(2, { is_available: true, is_lent_out: false });
-  });
+    expect(item).toBeInstanceOf(Item);
+    expect(item.values).toEqual(itemRow);
 
-  it('throws 404 when there is no open checkout for the item', async () => {
-    const { tx } = mockTransaction({ updates: [[]] });
-
-    await expect(Item.return(1)).rejects.toMatchObject({
-      status: 404,
-      message: 'Item not found'
+    // Both inserts run on the transaction builder, in order.
+    const tx = fakeDb.builders[0]!;
+    expect(tx.insert).toHaveBeenNthCalledWith(1, itemTable);
+    expect(tx.insert).toHaveBeenNthCalledWith(2, orgItemTable);
+    expect(tx.values).toHaveBeenNthCalledWith(1, {
+      name: 'HDMI cable',
+      description: null,
+      is_damaged: false
     });
-    expect(tx.update).toHaveBeenCalledTimes(1);
+    expect(tx.values).toHaveBeenNthCalledWith(2, { itemId: 1, orgId: 5 });
+  });
+
+  it('rejects when the partial item fails schema validation', async () => {
+    // name is required (min 1 after trim); an empty name must be rejected before any db write.
+    await expect(
+      Item.create({ name: '   ', description: null, is_damaged: false }, 5)
+    ).rejects.toMatchObject({
+      name: 'ZodError'
+    });
+    // and no insert should have been attempted
+    expect(fakeDb.db.insert).not.toHaveBeenCalled();
   });
 });
 
-describe('Item.exists', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
+describe('Item.getByIdAndOrgPath', () => {
+  it('returns an Item when a row is found', async () => {
+    fakeDb.queue([itemRow]);
+
+    const item = await Item.getByIdAndOrgPath(1, 'org1');
+
+    expect(item).toBeInstanceOf(Item);
+    expect(item.values).toEqual(itemRow);
   });
 
-  it('uses the main db when no transaction is passed', async () => {
-    const limit = jest.fn().mockResolvedValue([{ id: 1 }]);
-    (db.select as jest.Mock).mockReturnValue({
-      from: () => ({ where: () => ({ limit }) })
-    });
+  it('throws a 404 HttpError when no row is found', async () => {
+    fakeDb.queue([]);
 
-    await expect(Item.exists(1)).resolves.toBe(true);
-    expect(db.select).toHaveBeenCalled();
+    await expect(Item.getByIdAndOrgPath(1, 'org1')).rejects.toMatchObject({ status: 404 });
   });
 });
 
-describe('Item.delete', () => {
-  beforeEach(() => {
-    jest.restoreAllMocks();
-    jest.clearAllMocks();
-  });
+describe('Item.getAllGroupByOrgs', () => {
+  it('returns the grouped rows', async () => {
+    const rows = [
+      { orgId: 1, items: [itemRow] },
+      { orgId: 2, items: [] }
+    ];
+    fakeDb.queue(rows);
 
-  function mockDelete(rows: unknown[]) {
-    const returning = jest.fn().mockResolvedValue(rows);
-    const where = jest.fn().mockReturnValue({ returning });
-    (db.delete as jest.Mock).mockReturnValue({ where });
-    return { where, returning };
-  }
-
-  it('deletes the item when it exists and is not lent out', async () => {
-    jest.spyOn(Item, 'exists').mockResolvedValue(true);
-    const { where, returning } = mockDelete([{ id: 1 }]);
-
-    await expect(Item.delete(1)).resolves.toBeUndefined();
-    expect(db.delete).toHaveBeenCalledWith(itemTable);
-    expect(where).toHaveBeenCalledTimes(1);
-    expect(returning).toHaveBeenCalledTimes(1);
-  });
-
-  it('throws 404 and does not delete when the item does not exist', async () => {
-    jest.spyOn(Item, 'exists').mockResolvedValue(false);
-
-    await expect(Item.delete(999)).rejects.toEqual(new HttpError(404, 'Item not found'));
-    expect(db.delete).not.toHaveBeenCalled();
-  });
-
-  it('throws 409 when the item exists but the delete removes nothing (lent out)', async () => {
-    jest.spyOn(Item, 'exists').mockResolvedValue(true);
-    mockDelete([]);
-
-    await expect(Item.delete(1)).rejects.toEqual(new HttpError(409, 'Item is currently lent out'));
+    await expect(Item.getAllGroupByOrgs()).resolves.toEqual(rows);
   });
 });
 
 describe('Item.edit', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
+  it('updates the item with the parsed values', async () => {
+    fakeDb.queue([{ id: 1 }]);
+
+    await expect(Item.edit(1, { name: '  USB cable  ' })).resolves.toBeUndefined();
+
+    expect(fakeDb.db.update).toHaveBeenCalledWith(itemTable);
+    // the schema trims the name before it is written
+    expect(fakeDb.lastBuilder.set).toHaveBeenCalledWith({ name: 'USB cable' });
   });
 
-  function mockUpdate(rows: unknown[]) {
-    const returning = jest.fn().mockResolvedValue(rows);
-    const where = jest.fn().mockReturnValue({ returning });
-    const set = jest.fn().mockReturnValue({ where });
-    (db.update as jest.Mock).mockReturnValue({ set });
-    return { set, where, returning };
-  }
+  it('throws a 404 HttpError when no row is updated', async () => {
+    fakeDb.queue([]);
 
-  it('updates only the provided fields', async () => {
-    const { set, where } = mockUpdate([{ id: 1 }]);
-
-    await expect(Item.edit(1, { is_damaged: true })).resolves.toBeUndefined();
-    expect(db.update).toHaveBeenCalledWith(itemTable);
-    expect(set).toHaveBeenCalledWith({ is_damaged: true });
-    expect(where).toHaveBeenCalledTimes(1);
+    await expect(Item.edit(1, { name: 'USB cable' })).rejects.toMatchObject({
+      status: 404,
+      message: 'Item not found'
+    });
   });
 
-  it('allows an admin to edit availability and lent-out fields', async () => {
-    const { set } = mockUpdate([{ id: 1 }]);
-
-    await Item.edit(1, { is_available: false, is_lent_out: false });
-    expect(set).toHaveBeenCalledWith({ is_available: false, is_lent_out: false });
+  it('throws a 400 HttpError when no edits are provided', async () => {
+    await expect(Item.edit(1, {})).rejects.toMatchObject({
+      status: 400,
+      message: 'No valid edits provided'
+    });
+    // and no update should have been attempted
+    expect(fakeDb.db.update).not.toHaveBeenCalled();
   });
 
-  it('strips id and unknown keys before updating', async () => {
-    const { set } = mockUpdate([{ id: 1 }]);
-
-    await Item.edit(1, { id: 99, name: 'HDMI cable', foo: 'bar' } as never);
-    expect(set).toHaveBeenCalledWith({ name: 'HDMI cable' });
-  });
-
-  it.each([[{}], [{ id: 5 }], [{ foo: 'bar' }]])(
-    'throws 400 and does not update when there are no valid edits (%j)',
-    async (values) => {
-      await expect(Item.edit(1, values as never)).rejects.toEqual(
-        new HttpError(400, 'No valid edits provided')
-      );
-      expect(db.update).not.toHaveBeenCalled();
-    }
-  );
-
-  it('rejects invalid values without updating', async () => {
+  it('rejects when the edit fails schema validation', async () => {
     await expect(Item.edit(1, { name: '   ' })).rejects.toBeInstanceOf(ZodError);
-    expect(db.update).not.toHaveBeenCalled();
+    expect(fakeDb.db.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('Item.delete', () => {
+  it('deletes the item without a follow-up lookup', async () => {
+    fakeDb.queue([{ id: 1 }]);
+
+    await expect(Item.delete(1)).resolves.toBeUndefined();
+
+    expect(fakeDb.db.delete).toHaveBeenCalledWith(itemTable);
+    expect(fakeDb.db.select).not.toHaveBeenCalled();
   });
 
-  it('throws 404 when no item matches the id', async () => {
-    mockUpdate([]);
+  it('throws a 404 HttpError when the item does not exist', async () => {
+    // the delete removes nothing, and the lookup finds nothing
+    fakeDb.queue([], []);
 
-    await expect(Item.edit(999, { name: 'HDMI cable' })).rejects.toEqual(
-      new HttpError(404, 'Item not found')
-    );
+    await expect(Item.delete(1)).rejects.toMatchObject({
+      status: 404,
+      message: 'Item not found'
+    });
+  });
+
+  it('throws a 409 HttpError when the item is lent out', async () => {
+    // the delete removes nothing, but the item still exists
+    fakeDb.queue([], [{ id: 1 }]);
+
+    await expect(Item.delete(1)).rejects.toMatchObject({
+      status: 409,
+      message: 'Item is currently lent out'
+    });
   });
 });
