@@ -1,5 +1,5 @@
 import { itemTable, orgItemTable, orgTable } from '@invm/inventory-db-utils';
-import { itemSchema, partialItemSchema } from '@invm/api-contracts/schemas';
+import { partialItemSchema } from '@invm/api-contracts/schemas';
 import { and, eq, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { HttpError } from '../errors';
@@ -45,11 +45,9 @@ export class Item {
   }
 
   static async edit(itemId: number, values: Partial<Omit<ItemType, 'id'>>) {
-    const parsed = itemSchema.omit({ id: true }).partial().parse(values);
-    if (Object.keys(parsed).length === 0) throw new HttpError(400, 'No valid edits provided');
     const [updated] = await db
       .update(itemTable)
-      .set(parsed)
+      .set(values)
       .where(eq(itemTable.id, itemId))
       .returning({ id: itemTable.id });
     if (!updated) throw new HttpError(404, 'Item not found');
