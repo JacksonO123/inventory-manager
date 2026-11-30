@@ -105,11 +105,13 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
       const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
       if (session === null) return unauthorizedResponse;
 
-      const [isAdmin, isSuperAdmin] = await Promise.all([
+      // Admins can look up any org; regular users only orgs they are a member of
+      const [isAdmin, isSuperAdmin, isMember] = await Promise.all([
         Admin.isAdmin(session.user.id),
-        SuperAdmin.isSuperAdmin(session.user.id)
+        SuperAdmin.isSuperAdmin(session.user.id),
+        User.isMemberOfOrgByPath(session.user.id, params.path)
       ]);
-      if (!isAdmin && !isSuperAdmin) return unauthorizedResponse;
+      if (!isAdmin && !isSuperAdmin && !isMember) return unauthorizedResponse;
 
       const org = await Org.getByPath(params.path);
 
@@ -369,15 +371,7 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
       const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
       if (session === null) return unauthorizedResponse;
 
-      const [isAdmin, isSuperAdmin] = await Promise.all([
-        Admin.isAdmin(session.user.id),
-        SuperAdmin.isSuperAdmin(session.user.id)
-      ]);
-
-      if (!isAdmin && !isSuperAdmin) {
-        return unauthorizedResponse;
-      }
-
+      // Open to every signed-in user: the query only returns orgs the user is a member of
       const orgs = await Org.getOrgsForAdminUserId(session.user.id);
 
       return { status: 200, body: orgs.map((org) => org.values) };

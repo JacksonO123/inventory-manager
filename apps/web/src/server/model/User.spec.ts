@@ -71,3 +71,15 @@ describe('User.isMemberOfOrgById', () => {
     await expect(User.isMemberOfOrgById('u1', 1)).resolves.toBe(false);
   });
 });
+
+describe('User.isMemberOfOrgByPath', () => {
+  it('returns true when a membership row exists for the org path', async () => {
+    fakeDb.queue([{ id: 3 }]);
+    await expect(User.isMemberOfOrgByPath('u1', 'org1')).resolves.toBe(true);
+  });
+
+  it('returns false when no membership row exists', async () => {
+    fakeDb.queue([]);
+    await expect(User.isMemberOfOrgByPath('u1', 'org1')).resolves.toBe(false);
+  });
+});

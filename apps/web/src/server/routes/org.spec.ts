@@ -41,7 +41,12 @@ jest.mock('../model/OrgMember', () => ({
   }
 }));
 jest.mock('../model/User', () => ({
-  User: { getByEmail: jest.fn(), getById: jest.fn(), getMembersOfOrgByPath: jest.fn() }
+  User: {
+    getByEmail: jest.fn(),
+    getById: jest.fn(),
+    getMembersOfOrgByPath: jest.fn(),
+    isMemberOfOrgByPath: jest.fn()
+  }
 }));
 
 const mockedGetSession = (auth as unknown as { api: { getSession: jest.Mock } }).api.getSession;
@@ -71,6 +76,7 @@ const mockedUser = User as unknown as {
   getByEmail: jest.Mock;
   getById: jest.Mock;
   getMembersOfOrgByPath: jest.Mock;
+  isMemberOfOrgByPath: jest.Mock;
 };
 
 const session = { user: { id: 'u1', email: 'a@b.com' } };
@@ -230,14 +236,28 @@ describe('delete', () => {
 });
 
 describe('getByPath', () => {
-  it('returns 401 when the user is neither an admin nor a super admin', async () => {
+  it('returns 401 when the user is not an admin, super admin or member of the org', async () => {
     mockedIsSuperAdmin.mockResolvedValue(false);
     mockedAdmin.isAdmin.mockResolvedValue(false);
+    mockedUser.isMemberOfOrgByPath.mockResolvedValue(false);
 
     const result = await routes.getByPath({ params: { path: 'org1' }, req });
 
+    expect(mockedUser.isMemberOfOrgByPath).toHaveBeenCalledWith('u1', 'org1');
     expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
     expect(mockedOrg.getByPath).not.toHaveBeenCalled();
+  });
+
+  it('returns the org values for regular members of the org', async () => {
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedAdmin.isAdmin.mockResolvedValue(false);
+    mockedUser.isMemberOfOrgByPath.mockResolvedValue(true);
+    const values = { id: 1, path: 'org1' };
+    mockedOrg.getByPath.mockResolvedValue({ values });
+
+    const result = await routes.getByPath({ params: { path: 'org1' }, req });
+
+    expect(result).toEqual({ status: 200, body: { org: values } });
   });
 
   it('returns the org values for admins', async () => {
@@ -606,14 +626,23 @@ describe('getUserMembers', () => {
 });
 
 describe('getOrgsForAdmin', () => {
-  it('returns 401 when the user is neither an admin nor a super admin', async () => {
-    mockedIsSuperAdmin.mockResolvedValue(false);
-    mockedAdmin.isAdmin.mockResolvedValue(false);
+  it('returns 401 when there is no session', async () => {
+    mockedGetSession.mockResolvedValue(null);
 
     const result = await routes.getOrgsForAdmin({ req });
 
     expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
     expect(mockedOrg.getOrgsForAdminUserId).not.toHaveBeenCalled();
+  });
+
+  it('returns the orgs a regular member belongs to', async () => {
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedAdmin.isAdmin.mockResolvedValue(false);
+    mockedOrg.getOrgsForAdminUserId.mockResolvedValue([{ values: { id: 1, path: 'org1' } }]);
+
+    const result = await routes.getOrgsForAdmin({ req });
+
+    expect(result).toEqual({ status: 200, body: [{ id: 1, path: 'org1' }] });
   });
 
   it('returns the org values for the session user', async () => {

@@ -90,6 +90,10 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
   const confirmDialogRef = useRef<HTMLDivElement>(null);
   const calendarRef = useRef<HTMLDivElement>(null);
   const suppressSelectAtRef = useRef<{ x: number; y: number } | null>(null);
+  const userId = session.data?.user.id ?? null;
+  // Admins manage every booking; regular members only their own (the server enforces the same)
+  const canModify = (reservation: ReservationWithOptionalBorrowerName) =>
+    admin || superAdmin || reservation.borrower === userId;
   const events = useMemo(() => {
     const all: ReservationWithOptionalBorrowerName[] = tempReservation
       ? [...reservations, tempReservation]
@@ -97,11 +101,12 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
     return all.map(({ status, ...res }) => {
       const event = {
         ...res,
-        title: `${res.borrowerName ?? 'Anonymous'}'s reservation`
+        title: reservationTitle(res),
+        editable: admin || superAdmin || res.borrower === userId
       };
       return status === 'pending' ? { ...event, className: PENDING_CLASS_NAME } : event;
     });
-  }, [reservations, tempReservation]);
+  }, [reservations, tempReservation, admin, superAdmin, userId]);
 
   const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
 
@@ -299,9 +304,7 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
           }}
         >
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-medium leading-tight">
-              {selected.reservation.borrowerName ?? 'Unknown'}&apos;s reservation
-            </h3>
+            <h3 className="font-medium leading-tight">{reservationTitle(selected.reservation)}</h3>
             <button
               type="button"
               onClick={() => setSelected(null)}
@@ -314,14 +317,16 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
           <p className="text-muted-foreground">{formatReservationRange(selected.reservation)}</p>
           <p className="text-muted-foreground">Status: {selected.reservation.status}</p>
           <div className="flex gap-4">
-            <Button
-              variant="destructive"
-              onClick={() => setConfirmDelete(true)}
-              className="flex-1"
-              disabled={deleting}
-            >
-              Delete
-            </Button>
+            {canModify(selected.reservation) && (
+              <Button
+                variant="destructive"
+                onClick={() => setConfirmDelete(true)}
+                className="flex-1"
+                disabled={deleting}
+              >
+                Delete
+              </Button>
+            )}
             <Button onClick={() => setSelected(null)} variant="outline" className="flex-1">
               Close
             </Button>
@@ -397,9 +402,25 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
 
 type OrgItemCalendarSummaryProps = React.ComponentProps<'div'> & {
   org: Org;
+  /** Text shown on each event; defaults to "<borrower>'s reservation" */
+  eventTitle?: (reservation: ReservationWithOptionalBorrowerName) => string;
 };
 
-export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummaryProps) {
+/**
+ * The server only sends a borrower's name to admins and to the borrower themselves, so a
+ * reservation without a name is someone else's booking seen by a regular member.
+ */
+function reservationTitle(reservation: Pick<ReservationWithOptionalBorrowerName, 'borrowerName'>) {
+  return reservation.borrowerName !== undefined
+    ? `${reservation.borrowerName}'s reservation`
+    : 'Reserved';
+}
+
+export function OrgItemCalendarSummary({
+  org,
+  eventTitle = reservationTitle,
+  ...props
+}: OrgItemCalendarSummaryProps) {
   const session = authClient.useSession();
   const { items } = useItemsFor(org.id);
   const { reservations } = useReservations();
@@ -446,7 +467,7 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
     const withResourceId = {
       ...reservation,
       resourceId: reservation.itemId + '',
-      title: `${reservation.borrowerName ?? 'Anonymous'}'s reservation`
+      title: eventTitle(reservation)
     };
     return reservation.status === 'pending'
       ? { ...withResourceId, className: PENDING_CLASS_NAME }
@@ -504,9 +525,7 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
           }}
         >
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-medium leading-tight">
-              {selected.reservation.borrowerName ?? 'Unknown'}&apos;s reservation
-            </h3>
+            <h3 className="font-medium leading-tight">{eventTitle(selected.reservation)}</h3>
             <button
               type="button"
               onClick={() => setSelected(null)}
