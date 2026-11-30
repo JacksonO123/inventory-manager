@@ -27,7 +27,7 @@ const FullCalendar = dynamic(() => import('@fullcalendar/react').then((mod) => m
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Button } from '../ui/button';
 import { MAX_FREE_RESERVE_HOURS } from '../../utils/constants';
-import { PENDING_CLASS_NAME } from './constants';
+import { OTHER_RESERVATION_COLOR, PENDING_CLASS_NAME } from './constants';
 import { hoursBetween, formatReservationRange } from '../../utils/date';
 import { toast } from '../ui/toast';
 import { BookingTargetForm } from './BookingTargetForm';
@@ -99,10 +99,12 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
       ? [...reservations, tempReservation]
       : reservations;
     return all.map(({ status, ...res }) => {
+      const mine = admin || superAdmin || res.borrower === userId;
       const event = {
         ...res,
         title: reservationTitle(res),
-        editable: admin || superAdmin || res.borrower === userId
+        editable: mine,
+        ...(mine ? {} : { color: OTHER_RESERVATION_COLOR })
       };
       return status === 'pending' ? { ...event, className: PENDING_CLASS_NAME } : event;
     });
@@ -419,6 +421,8 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
   const { items } = useItemsFor(org.id);
   const { reservations } = useReservations();
   const { fetchReservationsBetweenDates } = useReservationCrudForOrg(org.id);
+  const { admin, superAdmin } = useAdmin();
+  const userId = session.data?.user.id ?? null;
   const [selected, setSelected] = useState<{
     reservation: ReservationWithOptionalBorrowerName;
     x: number;
@@ -461,7 +465,10 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
     const withResourceId = {
       ...reservation,
       resourceId: reservation.itemId + '',
-      title: reservationTitle(reservation)
+      title: reservationTitle(reservation),
+      ...(admin || superAdmin || reservation.borrower === userId
+        ? {}
+        : { color: OTHER_RESERVATION_COLOR })
     };
     return reservation.status === 'pending'
       ? { ...withResourceId, className: PENDING_CLASS_NAME }
