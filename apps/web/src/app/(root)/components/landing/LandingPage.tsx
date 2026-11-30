@@ -39,12 +39,12 @@ const features = [
   {
     icon: Package,
     title: 'Item status at a glance',
-    body: 'Each item is marked available, booked or out of service, so nobody walks over for a broken projector.'
+    body: 'Each item is marked available, booked, or out of service.'
   },
   {
     icon: CalendarDays,
     title: 'Calendars per item',
-    body: 'See every reservation on a calendar and spot open slots before you ask.'
+    body: 'See every reservation on a calendar and spot open slots.'
   },
   {
     icon: ClipboardList,
@@ -54,12 +54,12 @@ const features = [
   {
     icon: Users,
     title: 'Member management',
-    body: 'Add members to an organization and give them positions, so the right people can borrow.'
+    body: 'Add members to an organization and give them positions, so only your residents and members can borrow.'
   },
   {
     icon: ShieldCheck,
-    title: 'Roles that fit a university',
-    body: 'Super admins create organizations and appoint admins; admins run their own organizations.'
+    title: 'Roles and permissions',
+    body: 'Super admins create organizations and appoint admins who run their own organizations.'
   }
 ];
 
@@ -70,9 +70,6 @@ export function LandingPage() {
       <HowItWorks />
       <Features />
       <ClosingCta />
-      <footer className="border-t py-8 text-center text-sm text-muted-foreground">
-        Inventory Manager · Lending for clubs and residence halls
-      </footer>
     </main>
   );
 }
