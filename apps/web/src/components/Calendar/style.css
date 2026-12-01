@@ -7,3 +7,29 @@
 .event-pending * {
   color: var(--fc-event-color) !important;
 }
+
+.event-draft {
+  outline: 2px dashed var(--fc-event-color);
+  outline-offset: 2px;
+  cursor: move;
+}
+
+/* grip so it is obvious the bottom edge can be dragged */
+.event-draft::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 28px;
+  height: 4px;
+  transform: translateX(-50%);
+  border-top: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* fullcalendar only shows the resize handle (the event's last child) on hover; keep it on for the draft */
+.event-draft > :last-child:not(:first-child) {
+  display: block !important;
+}
