@@ -29,7 +29,9 @@ export class Item {
         id: itemTable.id,
         name: itemTable.name,
         description: itemTable.description,
-        status: itemTable.status
+        is_available: itemTable.is_available,
+        is_lent_out: itemTable.is_lent_out,
+        is_damaged: itemTable.is_damaged
       })
       .from(itemTable)
       .innerJoin(orgItemTable, eq(orgItemTable.itemId, itemTable.id))
@@ -40,6 +42,46 @@ export class Item {
     }
 
     return new Item(item);
+  }
+
+  static async edit(itemId: number, values: Partial<Omit<ItemType, 'id'>>) {
+    const [updated] = await db
+      .update(itemTable)
+      .set(values)
+      .where(eq(itemTable.id, itemId))
+      .returning({ id: itemTable.id });
+    if (!updated) throw new HttpError(404, 'Item not found');
+  }
+
+  static async delete(itemId: number) {
+    const [deleted] = await db
+      .delete(itemTable)
+      .where(and(eq(itemTable.id, itemId), eq(itemTable.is_lent_out, false)))
+      .returning({ id: itemTable.id });
+
+    if (deleted) return;
+
+    const [existing] = await db
+      .select({ id: itemTable.id })
+      .from(itemTable)
+      .where(eq(itemTable.id, itemId))
+      .limit(1);
+
+    if (!existing) {
+      throw new HttpError(404, 'Item not found');
+    }
+
+    throw new HttpError(409, 'Item is currently lent out');
+  }
+  
+  static async isInOrg(itemId: number, orgId: number) {
+    const res = await db
+      .select({ id: orgItemTable.id })
+      .from(orgItemTable)
+      .where(and(eq(orgItemTable.itemId, itemId), eq(orgItemTable.orgId, orgId)))
+      .limit(1);
+
+    return res.length > 0;
   }
 
   static async getAllGroupByOrgs() {

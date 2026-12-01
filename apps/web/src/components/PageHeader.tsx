@@ -6,12 +6,14 @@ import { authClient } from '../client/auth-client';
 import { Button } from './ui/button';
 import { LoadingSpinner } from './LoadingSpinner';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useAdmin } from '../hooks/use-admin';
 import { Badge } from './ui/badge';
 
 export function PageHeader() {
   const session = authClient.useSession();
   const { admin, superAdmin } = useAdmin();
+  const router = useRouter();
 
   return (
     <header className="flex justify-between h-16 items-center border-b">
@@ -47,7 +49,20 @@ export function PageHeader() {
               }
             />
             <PopoverContent align="end">
-              <Button onClick={() => authClient.signOut()}>Sign out</Button>
+              <Button
+                onClick={() =>
+                  authClient.signOut({
+                    fetchOptions: {
+                      onSuccess: () => {
+                        router.push('/');
+                        router.refresh();
+                      }
+                    }
+                  })
+                }
+              >
+                Sign out
+              </Button>
             </PopoverContent>
           </Popover>
         ) : (

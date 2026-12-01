@@ -82,8 +82,8 @@ export const organizationRouter = c.router(
         500: errorMsgSchema
       }
     },
-    getOrgsForAdmin: {
-      path: '/get-orgs-for-admin',
+    getOrgsForUser: {
+      path: '/get-orgs-for-user',
       method: 'GET',
       responses: {
         200: z.array(orgSchema),

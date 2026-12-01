@@ -14,6 +14,8 @@ import { Reservation } from '../model/Reservation';
 import { SuperAdmin } from '../model/SuperAdmin';
 import { User } from '../model/User';
 import { Admin } from '../model/Admin';
+import { Item } from '../model/Item';
+import { redactBorrowerNames } from './utils/reservations';
 
 type ReservationAuthBody = { itemId: number; reservationId: number };
 
@@ -66,6 +68,27 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
       const isSelf = targetUser.values.id === session.user.id;
       if (!isSelf && !isAdmin && !isSuperAdmin) return unauthorizedResponse;
 
+      // The event's org and item are what gets stored, so they must match the outer ids
+      const { orgId, itemId } = body.event;
+      if (orgId !== body.orgId || itemId !== body.itemId) {
+        return { status: 400, body: { message: 'Org or item does not match the reservation' } };
+      }
+
+      const [requesterIsMember, borrowerIsMember, itemInOrg] = await Promise.all([
+        User.isMemberOfOrgById(session.user.id, orgId),
+        isSelf ? Promise.resolve(true) : User.isMemberOfOrgById(targetUser.values.id, orgId),
+        Item.isInOrg(itemId, orgId)
+      ]);
+
+      // Super admins can book in any org; everyone else only in orgs they belong to
+      if (!isSuperAdmin && !requesterIsMember) return unauthorizedResponse;
+      if (!isSelf && !borrowerIsMember) {
+        return { status: 400, body: { message: 'That user is not a member of this org' } };
+      }
+      if (!itemInOrg) {
+        return { status: 400, body: { message: 'Item does not belong to this org' } };
+      }
+
       const event = await Reservation.create(body.event, targetUser.values.id, body.event.status);
 
       if (event === null) {
@@ -95,8 +118,9 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
       const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
       if (session === null) return unauthorizedResponse;
 
-      const [isSuperAdmin, memberOfOrg] = await Promise.all([
+      const [isSuperAdmin, isAdmin, memberOfOrg] = await Promise.all([
         SuperAdmin.isSuperAdmin(session.user.id),
+        Admin.isAdmin(session.user.id),
         User.isMemberOfOrgById(session.user.id, params.orgId)
       ]);
 
@@ -113,7 +137,11 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
 
       return {
         status: 200,
-        body: reservations.map((reservation) => ({ ...reservation, id: reservation.id + '' }))
+        body: redactBorrowerNames(
+          reservations.map((reservation) => ({ ...reservation, id: reservation.id + '' })),
+          session.user.id,
+          isAdmin || isSuperAdmin
+        )
       };
     } catch (err) {
       return errorResponse(err);
@@ -124,8 +152,9 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
       const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
       if (session === null) return unauthorizedResponse;
 
-      const [isSuperAdmin, memberOfOrg] = await Promise.all([
+      const [isSuperAdmin, isAdmin, memberOfOrg] = await Promise.all([
         SuperAdmin.isSuperAdmin(session.user.id),
+        Admin.isAdmin(session.user.id),
         User.isMemberOfOrgById(session.user.id, params.orgId)
       ]);
 
@@ -141,7 +170,11 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
 
       return {
         status: 200,
-        body: reservations.map((reservation) => ({ ...reservation, id: reservation.id + '' }))
+        body: redactBorrowerNames(
+          reservations.map((reservation) => ({ ...reservation, id: reservation.id + '' })),
+          session.user.id,
+          isAdmin || isSuperAdmin
+        )
       };
     } catch (err) {
       return errorResponse(err);

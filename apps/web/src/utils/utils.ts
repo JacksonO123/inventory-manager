@@ -48,3 +48,37 @@ export function dedupeReservations(reservations: Reservation[]) {
     )
   );
 }
+
+/**
+ * Reservations in `orgId` borrowed by `userId` that have not ended yet, soonest first.
+ * Canceled reservations are left out.
+ */
+export function upcomingReservationsFor<T extends Reservation>(
+  reservations: T[],
+  userId: string,
+  orgId: number,
+  now: Date = new Date()
+): T[] {
+  return reservations
+    .filter(
+      (reservation) =>
+        reservation.orgId === orgId &&
+        reservation.borrower === userId &&
+        reservation.status !== 'canceled' &&
+        reservation.end > now
+    )
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
+}
+
+/** Groups reservations into a record keyed by item id, the shape the reservations store uses. */
+export function groupReservationsByItem<T extends Reservation>(
+  reservations: T[]
+): Record<number, T[]> {
+  return reservations.reduce(
+    (acc, curr) => {
+      (acc[curr.itemId] ??= []).push(curr);
+      return acc;
+    },
+    {} as Record<number, T[]>
+  );
+}

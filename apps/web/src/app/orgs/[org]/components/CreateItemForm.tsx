@@ -4,6 +4,7 @@ import { Input } from '../../../../components/ui/input';
 import { useId } from 'react';
 import { Textarea } from '../../../../components/ui/textarea';
 import { Button } from '../../../../components/ui/button';
+import { LabeledSwitch } from '../../../../components/LabeledSwitch';
 import { PartialItem } from '../../../../types/types';
 import { z } from 'zod';
 
@@ -19,15 +20,21 @@ export function CreateItemForm({ onSave, onCancel }: CreateItemFormProps) {
     validators: {
       onChange: z.object({
         name: z.string().trim().min(1),
-        description: z.string()
+        description: z.string(),
+        is_damaged: z.boolean()
       })
     },
     defaultValues: {
       name: '',
-      description: ''
+      description: '',
+      is_damaged: false
     },
     onSubmit: ({ value }) => {
-      onSave({ name: value.name.trim(), description: value.description.trim() || null });
+      onSave({
+        name: value.name.trim(),
+        description: value.description.trim() || null,
+        is_damaged: value.is_damaged
+      });
     }
   });
 
@@ -72,6 +79,15 @@ export function CreateItemForm({ onSave, onCancel }: CreateItemFormProps) {
               {field.state.meta.isTouched && <FieldError errors={field.state.meta.errors} />}
             </Field>
           </div>
+        )}
+      </form.Field>
+      <form.Field name="is_damaged">
+        {(field) => (
+          <LabeledSwitch
+            label="Damaged"
+            checked={field.state.value}
+            onCheckedChange={(checked) => field.handleChange(checked)}
+          />
         )}
       </form.Field>
       <div className="flex gap-4 justify-end">

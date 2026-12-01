@@ -1,4 +1,11 @@
-import { tsrErrorMessage, groupItems, extractBodyOrDefault, dedupeReservations } from './utils';
+import {
+  tsrErrorMessage,
+  groupItems,
+  extractBodyOrDefault,
+  dedupeReservations,
+  upcomingReservationsFor,
+  groupReservationsByItem
+} from './utils';
 import type { Item, Org, Reservation } from '../types/types';
 
 describe('tsrErrorMessage', () => {
@@ -28,8 +35,22 @@ describe('tsrErrorMessage', () => {
 });
 
 describe('groupItems', () => {
-  const itemA: Item = { id: 1, name: 'A', description: null, status: 'available' };
-  const itemB: Item = { id: 2, name: 'B', description: null, status: 'booked' };
+  const itemA: Item = {
+    id: 1,
+    name: 'A',
+    description: null,
+    is_available: true,
+    is_lent_out: false,
+    is_damaged: false
+  };
+  const itemB: Item = {
+    id: 2,
+    name: 'B',
+    description: null,
+    is_available: false,
+    is_lent_out: true,
+    is_damaged: false
+  };
 
   it('groups items by org object id', () => {
     const org1: Org = { id: 1, name: 'org1', description: 'd', svgDataUrl: null, path: 'org1' };
@@ -111,5 +132,112 @@ describe('dedupeReservations', () => {
     const result = dedupeReservations([reservation('r1'), reservation('r2'), reservation('r3')]);
 
     expect(result.map((r) => r.id)).toEqual(['r1', 'r2', 'r3']);
+  });
+});
+
+function makeReservation(overrides: Partial<Reservation> = {}): Reservation {
+  return {
+    id: '1',
+    orgId: 1,
+    itemId: 1,
+    status: 'accepted',
+    start: new Date('2026-12-01T10:00:00Z'),
+    end: new Date('2026-12-01T12:00:00Z'),
+    allDay: false,
+    borrower: 'user-a',
+    ...overrides
+  };
+}
+
+describe('upcomingReservationsFor', () => {
+  const now = new Date('2026-12-01T11:00:00Z');
+
+  it('keeps only reservations borrowed by the given user', () => {
+    const mine = makeReservation({ id: '1' });
+    const theirs = makeReservation({ id: '2', borrower: 'user-b' });
+
+    expect(upcomingReservationsFor([mine, theirs], 'user-a', 1, now)).toEqual([mine]);
+  });
+
+  it('drops reservations that have already ended', () => {
+    const past = makeReservation({
+      id: '1',
+      start: new Date('2026-11-30T10:00:00Z'),
+      end: new Date('2026-11-30T12:00:00Z')
+    });
+    const ongoing = makeReservation({ id: '2' });
+
+    expect(upcomingReservationsFor([past, ongoing], 'user-a', 1, now)).toEqual([ongoing]);
+  });
+
+  it('drops a reservation that ends exactly now', () => {
+    const endsNow = makeReservation({ end: now });
+
+    expect(upcomingReservationsFor([endsNow], 'user-a', 1, now)).toEqual([]);
+  });
+
+  it('drops canceled reservations but keeps pending ones', () => {
+    const canceled = makeReservation({ id: '1', status: 'canceled' });
+    const pending = makeReservation({ id: '2', status: 'pending' });
+
+    expect(upcomingReservationsFor([canceled, pending], 'user-a', 1, now)).toEqual([pending]);
+  });
+
+  it('sorts the result by start time, soonest first', () => {
+    const later = makeReservation({
+      id: '1',
+      start: new Date('2026-12-03T10:00:00Z'),
+      end: new Date('2026-12-03T12:00:00Z')
+    });
+    const sooner = makeReservation({
+      id: '2',
+      start: new Date('2026-12-02T10:00:00Z'),
+      end: new Date('2026-12-02T12:00:00Z')
+    });
+
+    expect(upcomingReservationsFor([later, sooner], 'user-a', 1, now)).toEqual([sooner, later]);
+  });
+
+  it('does not mutate the input array', () => {
+    const later = makeReservation({
+      id: '1',
+      start: new Date('2026-12-03T10:00:00Z'),
+      end: new Date('2026-12-03T12:00:00Z')
+    });
+    const sooner = makeReservation({
+      id: '2',
+      start: new Date('2026-12-02T10:00:00Z'),
+      end: new Date('2026-12-02T12:00:00Z')
+    });
+    const input = [later, sooner];
+
+    upcomingReservationsFor(input, 'user-a', 1, now);
+
+    expect(input).toEqual([later, sooner]);
+  });
+
+  it('keeps only reservations in the given org', () => {
+    const here = makeReservation({ id: '1', orgId: 1 });
+    const elsewhere = makeReservation({ id: '2', orgId: 2 });
+
+    expect(upcomingReservationsFor([here, elsewhere], 'user-a', 1, now)).toEqual([here]);
+  });
+
+  it('returns an empty array when there are no reservations', () => {
+    expect(upcomingReservationsFor([], 'user-a', 1, now)).toEqual([]);
+  });
+});
+
+describe('groupReservationsByItem', () => {
+  it('groups reservations under their item id', () => {
+    const a1 = makeReservation({ id: '1', itemId: 1 });
+    const a2 = makeReservation({ id: '2', itemId: 1 });
+    const b1 = makeReservation({ id: '3', itemId: 2 });
+
+    expect(groupReservationsByItem([a1, b1, a2])).toEqual({ 1: [a1, a2], 2: [b1] });
+  });
+
+  it('returns an empty record for no reservations', () => {
+    expect(groupReservationsByItem([])).toEqual({});
   });
 });
