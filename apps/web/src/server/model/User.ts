@@ -31,9 +31,9 @@ export class User {
   static async getMembersOfOrgByPath(orgPath: string) {
     const res = await db
       .select({ user: user })
-      .from(user)
-      .innerJoin(orgTable, eq(orgTable.path, orgPath))
+      .from(orgTable)
       .innerJoin(orgMemberTable, eq(orgMemberTable.orgId, orgTable.id))
+      .innerJoin(user, eq(user.id, orgMemberTable.userId))
       .leftJoin(adminTable, eq(adminTable.userId, user.id))
       .leftJoin(superAdminTable, eq(superAdminTable.userId, user.id))
       .where(
