@@ -19,7 +19,7 @@ jobs:
       - name: Install flyctl
         run: |
           curl -Ls https://fly.io/install.sh | sh
-          sudo mv flyctl /usr/local/bin/
+          sudo mv "$HOME/.fly/bin/flyctl" /usr/local/bin/
 
       - name: Deploy to Fly.io
         env:
