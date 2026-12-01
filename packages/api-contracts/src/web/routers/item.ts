@@ -61,6 +61,19 @@ export const itemRouter = c.router(
         500: errorMsgSchema
       }
     },
+    setLentOut: {
+      path: '/:id/lent-out',
+      method: 'PUT',
+      pathParams: itemIdParamsSchema,
+      body: z.object({ is_lent_out: z.boolean() }),
+      responses: {
+        200: z.object({ id: z.number().gte(0) }),
+        400: errorMsgSchema,
+        401: errorMsgSchema,
+        404: errorMsgSchema,
+        500: errorMsgSchema
+      }
+    },
     deleteItem: {
       path: '/:id',
       method: 'DELETE',

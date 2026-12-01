@@ -89,7 +89,7 @@ export function Tab({ value, className, ...props }: TabProps) {
     <button
       ref={ref}
       className={cn(
-        'z-20 px-2 py-0.5 cursor-pointer text-foreground hover:text-foreground duration-150',
+        'z-20 px-2 py-0.5 cursor-pointer text-foreground hover:text-foreground duration-150 whitespace-nowrap',
         active !== value && 'text-muted-foreground',
         className
       )}

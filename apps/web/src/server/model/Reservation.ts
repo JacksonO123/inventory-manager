@@ -53,6 +53,20 @@ export class Reservation {
     return new Reservation(newEvent);
   }
 
+  static async getById(reservationId: number) {
+    const [res] = await db
+      .select()
+      .from(reservationTable)
+      .where(eq(reservationTable.id, reservationId));
+
+    if (res === undefined) {
+      return null;
+    }
+
+    const { id, ...others } = res;
+    return new Reservation({ ...others, id: id + '' });
+  }
+
   static async getByIdAndItem(itemId: number, reservationId: number) {
     const [res] = await db
       .select()

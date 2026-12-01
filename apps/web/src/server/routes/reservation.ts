@@ -1,10 +1,14 @@
 import type { IncomingHttpHeaders } from 'http';
 import { rootWebRouter } from '@invm/api-contracts/web';
+import { signStreamToken, STREAM_TOKEN_TTL_MS } from '@invm/push-service';
 import { createNextRoute } from '@ts-rest/next';
-import { unauthorizedResponse } from './utils/constants';
+import { unauthorizedResponse, forbiddenResponse } from './utils/constants';
 import { incomingHeadersToHeaders } from './utils/headers';
+import { buildReservationEvent, publishReservationEvent } from './utils/publish';
 import { auth } from '../auth';
+import { env } from '../../env';
 import { errorResponse } from './utils/errors';
+import { HttpError } from '../errors';
 import { hoursBetween } from '../../utils/date';
 import { MAX_FREE_RESERVE_HOURS } from '../../utils/constants';
 import { Reservation } from '../model/Reservation';
@@ -91,6 +95,13 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
       if (event === null) {
         return { status: 409, body: { message: 'Reservation overlaps' } };
       }
+
+      await publishReservationEvent(
+        buildReservationEvent('created', body.orgId, body.itemId, {
+          ...event.values,
+          borrowerName: targetUser.values.name
+        })
+      );
 
       return {
         status: 200,
@@ -194,6 +205,10 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
         return { status: 409, body: { message: 'Reservation overlaps' } };
       }
 
+      await publishReservationEvent(
+        buildReservationEvent('updated', existing.values.orgId, body.itemId, event.values)
+      );
+
       return { status: 200, body: { id: event.values.id } };
     } catch (err) {
       return errorResponse(err);
@@ -204,7 +219,12 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
       const authz = await authorizeReservation(req.headers, body);
       if (authz.status !== 200) return authz;
 
+      const existing = authz.body.reservation;
       await Reservation.cancel(body.itemId, body.reservationId);
+
+      await publishReservationEvent(
+        buildReservationEvent('deleted', existing.values.orgId, body.itemId, existing.values)
+      );
 
       return { status: 200, body: {} };
     } catch (err) {
@@ -225,7 +245,19 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
         return unauthorizedResponse;
       }
 
+      const existing = await Reservation.getByIdAndItem(body.itemId, body.reservationId);
+      if (existing === null) {
+        return { status: 404, body: { message: 'Reservation not found' } } as const;
+      }
+
       await Reservation.accept(body.itemId, body.reservationId);
+
+      await publishReservationEvent(
+        buildReservationEvent('status-changed', existing.values.orgId, body.itemId, {
+          ...existing.values,
+          status: 'accepted'
+        })
+      );
 
       return { status: 200, body: {} };
     } catch (err) {
@@ -246,7 +278,74 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
         return unauthorizedResponse;
       }
 
+      const existing = await Reservation.getByIdAndItem(body.itemId, body.reservationId);
+      if (existing === null) {
+        return { status: 404, body: { message: 'Reservation not found' } } as const;
+      }
+
       await Reservation.reject(body.itemId, body.reservationId);
+
+      await publishReservationEvent(
+        buildReservationEvent('deleted', existing.values.orgId, body.itemId, existing.values)
+      );
+
+      return { status: 200, body: {} };
+    } catch (err) {
+      return errorResponse(err);
+    }
+  },
+  getStreamToken: async ({ req, params }) => {
+    try {
+      const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
+      if (session === null) return unauthorizedResponse;
+
+      const [isSuperAdmin, memberOfOrg] = await Promise.all([
+        SuperAdmin.isSuperAdmin(session.user.id),
+        User.isMemberOfOrgById(session.user.id, params.orgId)
+      ]);
+
+      if (!isSuperAdmin && !memberOfOrg) {
+        return unauthorizedResponse;
+      }
+
+      const token = signStreamToken(
+        { userId: session.user.id, orgId: params.orgId },
+        env.BETTER_AUTH_SECRET
+      );
+
+      return { status: 200, body: { token, expiresInMs: STREAM_TOKEN_TTL_MS } };
+    } catch (err) {
+      return errorResponse(err);
+    }
+  },
+  checkOut: async ({ body, req }) => {
+    try {
+      const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
+      if (session === null) return unauthorizedResponse;
+
+      const reservation = await Reservation.getById(body.reservationId);
+      if (reservation === null) {
+        throw new HttpError(404, 'Reservation not found');
+      }
+
+      if (reservation.values.borrower !== session.user.id) {
+        const [isAdmin, isSuperAdmin] = await Promise.all([
+          Admin.isAdmin(session.user.id),
+          SuperAdmin.isSuperAdmin(session.user.id)
+        ]);
+
+        if (isAdmin || isSuperAdmin) {
+          return unauthorizedResponse;
+        }
+
+        return forbiddenResponse;
+      }
+
+      if (reservation.values.status !== 'accepted') {
+        throw new HttpError(400, 'This reservation is not accepted');
+      }
+
+      await Item.edit(reservation.values.itemId, { is_lent_out: true });
 
       return { status: 200, body: {} };
     } catch (err) {

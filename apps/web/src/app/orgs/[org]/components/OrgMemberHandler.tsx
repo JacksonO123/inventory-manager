@@ -150,7 +150,7 @@ export function OrgMemberHandler({
   return (
     <div className="flex flex-wrap gap-4">
       <OrgMembers
-        className="flex-1"
+        className="flex-1 min-w-xs"
         members={adminMembers}
         title="Admins"
         addFormOpen={addAdminMemberOpen}
@@ -161,7 +161,7 @@ export function OrgMemberHandler({
         validateNewMember={validateNewAdminMember}
       />
       <OrgMembers
-        className="flex-1"
+        className="flex-1 min-w-xs"
         members={userMembers}
         title="Users"
         addFormOpen={addUserMemberOpen}
