@@ -4,7 +4,7 @@ import { Input } from '../../../../components/ui/input';
 import { useId } from 'react';
 import { Textarea } from '../../../../components/ui/textarea';
 import { Button } from '../../../../components/ui/button';
-import { LabeledSwitch } from './labeled-switch';
+import { LabeledSwitch } from '../../../../components/LabeledSwitch';
 import { PartialItem } from '../../../../types/types';
 import { z } from 'zod';
 
