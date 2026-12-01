@@ -1,3 +1,4 @@
+import { useRouter } from 'next/navigation';
 import { toast } from '../components/ui/toast';
 import { tsr } from '../server/tsr';
 import { Item, ItemAndBasicUserBorrower, PartialItem } from '../types/types';
@@ -6,6 +7,11 @@ import { useItemsFor } from './use-items-for';
 
 export function useItemCrudFor(orgId: number) {
   const { items, setItems } = useItemsFor(orgId);
+  const router = useRouter();
+
+  // pages seed the item store from server data, and back/forward replays the cached copy of
+  // that data, so refresh it after every change or the old item list comes back
+  const refreshServerData = () => router.refresh();
 
   async function createItem(item: PartialItem) {
     const fullItem: ItemAndBasicUserBorrower = {
@@ -23,6 +29,7 @@ export function useItemCrudFor(orgId: number) {
           item.id === -1 ? { ...item, id: res.body.id, is_damaged: res.body.is_damaged } : item
         );
       });
+      refreshServerData();
     } else {
       setItems((items) => items.filter((item) => item.id !== -1));
       toast.add({
@@ -52,6 +59,7 @@ export function useItemCrudFor(orgId: number) {
       });
     } else {
       toast.add({ type: 'success', title: 'Successfully updated item' });
+      refreshServerData();
     }
   }
 
@@ -71,6 +79,7 @@ export function useItemCrudFor(orgId: number) {
       });
     } else {
       toast.add({ type: 'success', title: 'Successfully deleted item' });
+      refreshServerData();
     }
   }
 
@@ -95,6 +104,7 @@ export function useItemCrudFor(orgId: number) {
     }
 
     toast.add({ type: 'success', title: 'Item updated' });
+    refreshServerData();
     return true;
   }
 
@@ -124,6 +134,7 @@ export function useItemCrudFor(orgId: number) {
       type: 'success',
       title: isLentOut ? 'Item checked out' : 'Item returned'
     });
+    refreshServerData();
     return true;
   }
 

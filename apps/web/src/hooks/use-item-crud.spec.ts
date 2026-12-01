@@ -19,6 +19,11 @@ jest.mock('../components/ui/toast', () => ({
   toast: { add: jest.fn() }
 }));
 
+const mockedRefresh = jest.fn();
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: mockedRefresh })
+}));
+
 const mockedCreate = (tsr as any).item.createItem.mutate;
 const mockedEdit = (tsr as any).item.editItem.mutate;
 const mockedDelete = (tsr as any).item.deleteItem.mutate;
@@ -69,6 +74,7 @@ describe('createItem', () => {
     ]);
     // createItem only toasts when it fails
     expect(mockedToastAdd).not.toHaveBeenCalled();
+    expect(mockedRefresh).toHaveBeenCalledTimes(1);
   });
 
   it('removes the temporary item and toasts the server message on failure', async () => {
@@ -92,6 +98,7 @@ describe('createItem', () => {
     ]);
     expect(storedItems()).toEqual(items);
     expect(mockedToastAdd).toHaveBeenCalledWith({ type: 'error', title: 'Database error' });
+    expect(mockedRefresh).not.toHaveBeenCalled();
   });
 });
 
@@ -154,6 +161,7 @@ describe('deleteItem', () => {
       type: 'success',
       title: 'Successfully deleted item'
     });
+    expect(mockedRefresh).toHaveBeenCalledTimes(1);
   });
 
   it('puts the item back at the front of the list and toasts the server message on failure', async () => {
@@ -175,5 +183,6 @@ describe('deleteItem', () => {
       type: 'error',
       title: 'Item is currently lent out'
     });
+    expect(mockedRefresh).not.toHaveBeenCalled();
   });
 });
