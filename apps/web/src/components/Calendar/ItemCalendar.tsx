@@ -56,9 +56,9 @@ const DETAIL_PANEL_GAP = 12;
 const DETAIL_VIEWPORT_MARGIN = 8;
 const DETAIL_PANEL_ESTIMATED_HEIGHT = 200;
 const CLICK_DRAG_THRESHOLD_PX = 5;
-// a plain click selects one 15 min slot, so stretch it to something more useful
-const CLICK_BOOKING_MINUTES = 60;
-const SLOT_MINUTES = 15;
+// a click can wobble across a slot edge and select two slots, so treat small moves as a click
+const CLICK_JITTER_PX = 10;
+const CLICK_BOOKING_MINUTES = 15;
 
 function positionDetailPanel(x: number, y: number, panelHeight: number) {
   const left = Math.min(
@@ -117,6 +117,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
   const confirmDialogRef = useRef<HTMLDivElement>(null);
   const calendarRef = useRef<HTMLDivElement>(null);
   const suppressSelectAtRef = useRef<{ x: number; y: number } | null>(null);
+  const pointerDownAtRef = useRef<{ x: number; y: number } | null>(null);
   const userId = session.data?.user.id ?? null;
 
   // Admins manage every booking; regular members only their own (the server enforces the same)
@@ -168,7 +169,13 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
 
     const eventId = crypto.randomUUID();
     const start = info.start;
-    const isClick = !info.allDay && (info.end.getTime() - start.getTime()) / 60_000 <= SLOT_MINUTES;
+    const pressedAt = pointerDownAtRef.current;
+    const isClick =
+      !info.allDay &&
+      pressedAt !== null &&
+      info.jsEvent !== null &&
+      Math.abs(info.jsEvent.clientX - pressedAt.x) + Math.abs(info.jsEvent.clientY - pressedAt.y) <=
+        CLICK_JITTER_PX;
     const end = isClick ? new Date(start.getTime() + CLICK_BOOKING_MINUTES * 60_000) : info.end;
     const numHours = hoursBetween(start, end);
 
@@ -450,7 +457,14 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
         </DialogContent>
       </Dialog>
 
-      <div {...props} ref={calendarRef} className={cn('flex flex-col gap-2', props.className)}>
+      <div
+        {...props}
+        ref={calendarRef}
+        className={cn('flex flex-col gap-2', props.className)}
+        onPointerDownCapture={(event) => {
+          pointerDownAtRef.current = { x: event.clientX, y: event.clientY };
+        }}
+      >
         {tempReservation === null ? (
           <p className="text-sm text-muted-foreground">
             Click a time to start a reservation, or drag across the times you want.
