@@ -1,6 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { CreateItemForm } from './CreateItemForm';
 
+// jsdom has no PointerEvent, which Base UI's Switch needs when clicked
+beforeAll(() => {
+  window.PointerEvent ??= MouseEvent as typeof PointerEvent;
+});
+
 describe('CreateItemForm', () => {
   it('saves an empty description as null', async () => {
     const onSave = jest.fn();
@@ -17,12 +22,12 @@ describe('CreateItemForm', () => {
       })
     );
   });
-  it('sends is_damaged as true when the Damaged button is toggled', async () => {
+  it('sends is_damaged as true when the Damaged switch is toggled', async () => {
     const onSave = jest.fn();
     render(<CreateItemForm onSave={onSave} onCancel={jest.fn()} />);
 
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'HDMI cable' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Damaged' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Damaged' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() =>

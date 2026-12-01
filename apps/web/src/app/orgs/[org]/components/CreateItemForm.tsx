@@ -4,6 +4,7 @@ import { Input } from '../../../../components/ui/input';
 import { useId } from 'react';
 import { Textarea } from '../../../../components/ui/textarea';
 import { Button } from '../../../../components/ui/button';
+import { LabeledSwitch } from './labeled-switch';
 import { PartialItem } from '../../../../types/types';
 import { z } from 'zod';
 
@@ -82,15 +83,11 @@ export function CreateItemForm({ onSave, onCancel }: CreateItemFormProps) {
       </form.Field>
       <form.Field name="is_damaged">
         {(field) => (
-          <Button
-            type="button"
-            size="sm"
-            variant={field.state.value ? 'default' : 'outline'}
-            aria-pressed={field.state.value}
-            onClick={() => field.handleChange(!field.state.value)}
-          >
-            Damaged
-          </Button>
+          <LabeledSwitch
+            label="Damaged"
+            checked={field.state.value}
+            onCheckedChange={(checked) => field.handleChange(checked)}
+          />
         )}
       </form.Field>
       <div className="flex gap-4 justify-end">

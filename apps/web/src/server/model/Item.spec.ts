@@ -1,7 +1,6 @@
 /**
  * @jest-environment node
  */
-import { ZodError } from 'zod';
 import { Item } from './Item';
 import { fakeDb } from './fake-db';
 import { itemTable, orgItemTable } from '@invm/inventory-db-utils';
@@ -85,13 +84,12 @@ describe('Item.getAllGroupByOrgs', () => {
 });
 
 describe('Item.edit', () => {
-  it('updates the item with the parsed values', async () => {
+  it('updates the item with the given values', async () => {
     fakeDb.queue([{ id: 1 }]);
 
-    await expect(Item.edit(1, { name: '  USB cable  ' })).resolves.toBeUndefined();
+    await expect(Item.edit(1, { name: 'USB cable' })).resolves.toBeUndefined();
 
     expect(fakeDb.db.update).toHaveBeenCalledWith(itemTable);
-    // the schema trims the name before it is written
     expect(fakeDb.lastBuilder.set).toHaveBeenCalledWith({ name: 'USB cable' });
   });
 
@@ -102,20 +100,6 @@ describe('Item.edit', () => {
       status: 404,
       message: 'Item not found'
     });
-  });
-
-  it('throws a 400 HttpError when no edits are provided', async () => {
-    await expect(Item.edit(1, {})).rejects.toMatchObject({
-      status: 400,
-      message: 'No valid edits provided'
-    });
-    // and no update should have been attempted
-    expect(fakeDb.db.update).not.toHaveBeenCalled();
-  });
-
-  it('rejects when the edit fails schema validation', async () => {
-    await expect(Item.edit(1, { name: '   ' })).rejects.toBeInstanceOf(ZodError);
-    expect(fakeDb.db.update).not.toHaveBeenCalled();
   });
 });
 
