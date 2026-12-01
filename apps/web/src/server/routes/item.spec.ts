@@ -60,6 +60,7 @@ const routes = nextItemRoute as unknown as {
   getByIdAndOrgPath: (input: { params: unknown; req: Request }) => Promise<RouteResult>;
   getAll: (input: { req: Request }) => Promise<RouteResult>;
   editItem: (input: { params: unknown; body: unknown; req: Request }) => Promise<RouteResult>;
+  setLentOut: (input: { params: unknown; body: unknown; req: Request }) => Promise<RouteResult>;
   deleteItem: (input: { params: unknown; req: Request }) => Promise<RouteResult>;
 };
 
@@ -292,6 +293,75 @@ describe('editItem', () => {
 
     expect(result).toEqual({ status: 200, body: { id: 7 } });
     expect(mockedItem.edit).toHaveBeenCalledWith(7, { name: 'USB cable' });
+  });
+});
+
+describe('setLentOut', () => {
+  const input = { params: { id: 7 }, body: { is_lent_out: true }, req };
+
+  beforeEach(() => {
+    mockedIsAdmin.mockResolvedValue(true);
+  });
+
+  it('returns 401 when there is no session', async () => {
+    mockedGetSession.mockResolvedValue(null);
+
+    const result = await routes.setLentOut(input);
+
+    expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
+    expect(mockedItem.edit).not.toHaveBeenCalled();
+  });
+
+  it('returns 401 for a session that is not an admin or super admin', async () => {
+    mockedIsAdmin.mockResolvedValue(false);
+    mockedIsSuperAdmin.mockResolvedValue(false);
+
+    const result = await routes.setLentOut(input);
+
+    expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
+    expect(mockedItem.edit).not.toHaveBeenCalled();
+  });
+
+  it('sets the lent-out flag and returns the item id', async () => {
+    const result = await routes.setLentOut(input);
+
+    expect(mockedIsAdmin).toHaveBeenCalledWith('u1');
+    expect(mockedIsSuperAdmin).toHaveBeenCalledWith('u1');
+    expect(mockedItem.edit).toHaveBeenCalledWith(7, { is_lent_out: true });
+    expect(result).toEqual({ status: 200, body: { id: 7 } });
+  });
+
+  it('clears the lent-out flag on return', async () => {
+    const result = await routes.setLentOut({ ...input, body: { is_lent_out: false } });
+
+    expect(mockedItem.edit).toHaveBeenCalledWith(7, { is_lent_out: false });
+    expect(result).toEqual({ status: 200, body: { id: 7 } });
+  });
+
+  it('maps a 404 HttpError to its status', async () => {
+    mockedItem.edit.mockRejectedValue(new HttpError(404, 'Item not found'));
+
+    const result = await routes.setLentOut(input);
+
+    expect(result).toEqual({ status: 404, body: { message: 'Item not found' } });
+  });
+
+  it('maps a plain Error to a 500', async () => {
+    mockedItem.edit.mockRejectedValue(new Error('db down'));
+
+    const result = await routes.setLentOut(input);
+
+    expect(result).toEqual({ status: 500, body: { message: 'db down' } });
+  });
+
+  it('allows a super admin who is not an admin', async () => {
+    mockedIsAdmin.mockResolvedValue(false);
+    mockedIsSuperAdmin.mockResolvedValue(true);
+
+    const result = await routes.setLentOut(input);
+
+    expect(result).toEqual({ status: 200, body: { id: 7 } });
+    expect(mockedItem.edit).toHaveBeenCalledWith(7, { is_lent_out: true });
   });
 });
 
