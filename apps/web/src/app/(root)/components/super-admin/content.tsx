@@ -1,9 +1,8 @@
 'use client';
 
-import { Pencil, UserRoundShield, X } from 'lucide-react';
+import { Pencil, X } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import { useState } from 'react';
-import Link from 'next/link';
 import { CreateOrgButton } from '../../../../components/CreateOrgButton';
 import { Orgs } from '../../../../components/Orgs';
 import { useOrgCrud } from '../../../../hooks/use-org-crud';
