@@ -14,24 +14,17 @@ export function SuperAdminContent() {
 
   return (
     <div className="h-full flex flex-col gap-8">
-      <div className="flex justify-between gap-4 p-3 rounded-md border">
+      <div className="flex justify-between gap-4 p-3 rounded-md border flex-wrap">
         <CreateOrgButton onCreate={createOrg} />
-        <div className="flex gap-4">
-          {editing ? (
-            <Button variant="outline" onClick={() => setEditing(false)}>
-              <X /> Cancel
-            </Button>
-          ) : (
-            <Button variant="outline" onClick={() => setEditing(true)}>
-              <Pencil /> Edit orgs
-            </Button>
-          )}
-          <Link href="/super-admin/manage">
-            <Button variant="outline">
-              <UserRoundShield /> Manage Admins
-            </Button>
-          </Link>
-        </div>
+        {editing ? (
+          <Button variant="outline" onClick={() => setEditing(false)}>
+            <X /> Cancel
+          </Button>
+        ) : (
+          <Button variant="outline" onClick={() => setEditing(true)}>
+            <Pencil /> Edit orgs
+          </Button>
+        )}
       </div>
       <Orgs
         managing={editing}
