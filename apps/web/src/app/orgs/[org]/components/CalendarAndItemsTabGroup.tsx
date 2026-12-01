@@ -47,7 +47,7 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
           </Tab>
         </TabGroup>
         <TabContent tab="calendar">
-          <div className="h-8" />
+          <div className="h-8 shrink-0" />
           <OrgItemCalendarSummary className="h-full min-h-140" org={org} />
         </TabContent>
         <TabContent tab="items">
@@ -64,7 +64,7 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
           />
         </TabContent>
         <TabContent tab="reservation-requests">
-          <div className="h-8" />
+          <div className="h-8 shrink-0" />
           {requests.map((req, index) => (
             <ReservationRequestCard
               req={req}
