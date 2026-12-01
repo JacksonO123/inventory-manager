@@ -35,8 +35,22 @@ describe('tsrErrorMessage', () => {
 });
 
 describe('groupItems', () => {
-  const itemA: Item = { id: 1, name: 'A', description: null, status: 'available' };
-  const itemB: Item = { id: 2, name: 'B', description: null, status: 'booked' };
+  const itemA: Item = {
+    id: 1,
+    name: 'A',
+    description: null,
+    is_available: true,
+    is_lent_out: false,
+    is_damaged: false
+  };
+  const itemB: Item = {
+    id: 2,
+    name: 'B',
+    description: null,
+    is_available: false,
+    is_lent_out: true,
+    is_damaged: false
+  };
 
   it('groups items by org object id', () => {
     const org1: Org = { id: 1, name: 'org1', description: 'd', svgDataUrl: null, path: 'org1' };
