@@ -1,0 +1,36 @@
+# Fly.io configuration for the push-service.
+#
+# First deploy:  fly launch   (creates the app, picks a region)
+# After that:    fly deploy
+# Secrets:       fly secrets set ENVIRONMENT=production INVENTORY_DB_USERNAME=... INVENTORY_DB_PASSWORD=... INVENTORY_DB_HOST=... INVENTORY_DB_PORT=5432 INVENTORY_DB_NAME=... BETTER_AUTH_SECRET=...
+#
+# The machine must stay running: it holds the Postgres LISTEN socket and the
+# open WebSocket connections. auto_stop_machines is off and min_machines_running is 1.
+#
+# Browsers connect to the WebSocket directly at wss://<app>/ws?token=...
+# (the token is minted by the web app after checking the session).
+
+app = "inventory-push-service"
+primary_region = "dfw"
+
+[build]
+  dockerfile = "apps/push-server/Dockerfile"
+
+[http_service]
+  internal_port = 4000
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "connections"
+    limit = 1000
+    grace_period = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  size_memory = "256mb"
+
+[env]
+  PORT = "4000"
