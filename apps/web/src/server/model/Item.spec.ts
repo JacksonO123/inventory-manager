@@ -131,5 +131,14 @@ describe('Item.delete', () => {
       status: 409,
       message: 'Item is currently lent out'
     });
+describe('Item.isInOrg', () => {
+  it('returns true when the item is linked to the org', async () => {
+    fakeDb.queue([{ id: 1 }]);
+    await expect(Item.isInOrg(10, 1)).resolves.toBe(true);
+  });
+
+  it('returns false when the item is not linked to the org', async () => {
+    fakeDb.queue([]);
+    await expect(Item.isInOrg(10, 1)).resolves.toBe(false);
   });
 });

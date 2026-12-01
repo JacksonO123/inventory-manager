@@ -5,6 +5,7 @@ import { nextItemRoute } from './item';
 import { auth } from '../auth';
 import { Item } from '../model/Item';
 import { SuperAdmin } from '../model/SuperAdmin';
+import { User } from '../model/User';
 import { HttpError } from '../errors';
 import { Admin } from '../model/Admin';
 
@@ -27,6 +28,7 @@ jest.mock('../model/Admin', () => ({
 jest.mock('../model/SuperAdmin', () => ({
   SuperAdmin: { isSuperAdmin: jest.fn() }
 }));
+jest.mock('../model/User', () => ({ User: { isMemberOfOrgByPath: jest.fn() } }));
 
 const mockedGetSession = (auth as unknown as { api: { getSession: jest.Mock } }).api.getSession;
 const mockedItem = Item as unknown as {
@@ -38,6 +40,8 @@ const mockedItem = Item as unknown as {
 };
 const mockedIsAdmin = Admin.isAdmin as jest.Mock;
 const mockedIsSuperAdmin = (SuperAdmin as unknown as { isSuperAdmin: jest.Mock }).isSuperAdmin;
+const mockedIsMemberOfOrgByPath = (User as unknown as { isMemberOfOrgByPath: jest.Mock })
+  .isMemberOfOrgByPath;
 
 const session = { user: { id: 'u1', email: 'a@b.com' } };
 const req = { headers: {} } as unknown as Request;
@@ -131,6 +135,31 @@ describe('createItem', () => {
 });
 
 describe('getByIdAndOrgPath', () => {
+  beforeEach(() => {
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedIsMemberOfOrgByPath.mockResolvedValue(true);
+  });
+
+  it('returns 401 when the user is not a member of the org', async () => {
+    mockedIsMemberOfOrgByPath.mockResolvedValue(false);
+
+    const result = await routes.getByIdAndOrgPath({ params: { id: 1, orgPath: 'org1' }, req });
+
+    expect(mockedIsMemberOfOrgByPath).toHaveBeenCalledWith('u1', 'org1');
+    expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
+    expect(mockedItem.getByIdAndOrgPath).not.toHaveBeenCalled();
+  });
+
+  it('lets a super admin read items in orgs they are not a member of', async () => {
+    mockedIsSuperAdmin.mockResolvedValue(true);
+    mockedIsMemberOfOrgByPath.mockResolvedValue(false);
+    mockedItem.getByIdAndOrgPath.mockResolvedValue({ values: itemValues });
+
+    const result = await routes.getByIdAndOrgPath({ params: { id: 1, orgPath: 'org1' }, req });
+
+    expect(result).toEqual({ status: 200, body: itemValues });
+  });
+
   it('returns 401 when there is no session', async () => {
     mockedGetSession.mockResolvedValue(null);
 

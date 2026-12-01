@@ -73,6 +73,16 @@ export class Item {
 
     throw new HttpError(409, 'Item is currently lent out');
   }
+  
+  static async isInOrg(itemId: number, orgId: number) {
+    const res = await db
+      .select({ id: orgItemTable.id })
+      .from(orgItemTable)
+      .where(and(eq(orgItemTable.itemId, itemId), eq(orgItemTable.orgId, orgId)))
+      .limit(1);
+
+    return res.length > 0;
+  }
 
   static async getAllGroupByOrgs() {
     return await db

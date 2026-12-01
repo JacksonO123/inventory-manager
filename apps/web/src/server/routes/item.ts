@@ -7,6 +7,7 @@ import { incomingHeadersToHeaders } from './utils/headers';
 import { unauthorizedResponse } from './utils/constants';
 import { Admin } from '../model/Admin';
 import { SuperAdmin } from '../model/SuperAdmin';
+import { User } from '../model/User';
 
 export const nextItemRoute = createNextRoute(rootWebRouter.item, {
   createItem: async ({ body, req }) => {
@@ -38,6 +39,13 @@ export const nextItemRoute = createNextRoute(rootWebRouter.item, {
     try {
       const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
       if (session === null) return unauthorizedResponse;
+
+      // Admins are org members too, so membership covers everyone except super admins
+      const [isSuperAdmin, isMember] = await Promise.all([
+        SuperAdmin.isSuperAdmin(session.user.id),
+        User.isMemberOfOrgByPath(session.user.id, params.orgPath)
+      ]);
+      if (!isSuperAdmin && !isMember) return unauthorizedResponse;
 
       const item = await Item.getByIdAndOrgPath(params.id, params.orgPath);
 

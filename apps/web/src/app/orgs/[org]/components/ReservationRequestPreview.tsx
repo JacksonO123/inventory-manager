@@ -1,6 +1,6 @@
 import { ArrowRight, CalendarDays, Clock } from 'lucide-react';
 import Link from 'next/link';
-import { Org, ReservationWithOptionalBorrowerName } from '../../../../types/types';
+import { Org, Reservation, ReservationWithOptionalBorrowerName } from '../../../../types/types';
 import { Button } from '../../../../components/ui/button';
 import {
   formatDay,
@@ -23,6 +23,39 @@ export function ReservationRequestCard({
   onAccept,
   onReject
 }: ReservationRequestCardProps) {
+  return (
+    <ReservationCard
+      reservation={req}
+      title={req.borrowerName ?? 'Unknown'}
+      actions={
+        <>
+          <Link
+            href={`/item/${org.path}/${req.itemId}?date=${encodeURIComponent(req.start.toISOString())}`}
+          >
+            <Button variant="ghost">
+              <CalendarDays className="h-4 w-4" />
+              View
+            </Button>
+          </Link>
+          <Button variant="destructive" onClick={onReject}>
+            Reject
+          </Button>
+          <Button onClick={onAccept}>Accept</Button>
+        </>
+      }
+    />
+  );
+}
+
+type ReservationCardProps = {
+  reservation: Reservation;
+  title: React.ReactNode;
+  /** Rendered at the right of the title row, e.g. buttons or a status badge */
+  actions?: React.ReactNode;
+};
+
+/** Date tile, title and time range for one reservation; shared by admin and member views */
+export function ReservationCard({ reservation: req, title, actions }: ReservationCardProps) {
   const single = sameDay(req.start, req.end);
 
   return (
@@ -34,21 +67,8 @@ export function ReservationRequestCard({
 
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="truncate font-medium">{req.borrowerName ?? 'Unknown'}</h3>
-          <div className="flex gap-2">
-            <Link
-              href={`/item/${org.path}/${req.itemId}?date=${encodeURIComponent(req.start.toISOString())}`}
-            >
-              <Button variant="ghost">
-                <CalendarDays className="h-4 w-4" />
-                View
-              </Button>
-            </Link>
-            <Button variant="destructive" onClick={onReject}>
-              Reject
-            </Button>
-            <Button onClick={onAccept}>Accept</Button>
-          </div>
+          <h3 className="truncate font-medium">{title}</h3>
+          {actions !== undefined && <div className="flex gap-2 items-center">{actions}</div>}
         </div>
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">

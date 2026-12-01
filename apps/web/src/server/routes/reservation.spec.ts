@@ -7,6 +7,7 @@ import { Reservation } from '../model/Reservation';
 import { SuperAdmin } from '../model/SuperAdmin';
 import { User } from '../model/User';
 import { Admin } from '../model/Admin';
+import { Item } from '../model/Item';
 import { HttpError } from '../errors';
 
 jest.mock('@ts-rest/next', () => ({
@@ -31,6 +32,7 @@ jest.mock('../model/User', () => ({
   User: { isMemberOfOrgById: jest.fn(), getByEmail: jest.fn(), getById: jest.fn() }
 }));
 jest.mock('../model/Admin', () => ({ Admin: { isAdmin: jest.fn() } }));
+jest.mock('../model/Item', () => ({ Item: { isInOrg: jest.fn() } }));
 
 const mockedGetSession = (auth as unknown as { api: { getSession: jest.Mock } }).api.getSession;
 const mockedReservation = Reservation as unknown as {
@@ -49,6 +51,7 @@ const mockedIsMemberOfOrgById = (User as unknown as { isMemberOfOrgById: jest.Mo
   .isMemberOfOrgById;
 const mockedIsAdmin = (Admin as unknown as { isAdmin: jest.Mock }).isAdmin;
 const mockedGetByEmail = (User as unknown as { getByEmail: jest.Mock }).getByEmail;
+const mockedIsInOrg = (Item as unknown as { isInOrg: jest.Mock }).isInOrg;
 
 const session = { user: { id: 'u1', email: 'a@b.com' } };
 const req = { headers: {} } as unknown as Request;
@@ -82,13 +85,19 @@ beforeEach(() => {
 
 describe('addReservation', () => {
   const event = { start, end, allDay: false, itemId: 1, orgId: 5, status: 'accepted' };
+  const ids = { orgId: 5, itemId: 1 };
   const selfUser = { values: { id: 'u1', name: 'Alice' } };
+
+  beforeEach(() => {
+    mockedIsMemberOfOrgById.mockResolvedValue(true);
+    mockedIsInOrg.mockResolvedValue(true);
+  });
 
   it('returns 401 when there is no session', async () => {
     mockedGetSession.mockResolvedValue(null);
 
     const result = await routes.addReservation({
-      body: { event, borrowerEmail: 'a@b.com' },
+      body: { ...ids, event, borrowerEmail: 'a@b.com' },
       req
     });
 
@@ -98,7 +107,7 @@ describe('addReservation', () => {
 
   it('rejects when the end date is not after the start date', async () => {
     const result = await routes.addReservation({
-      body: { event: { ...event, end: start }, borrowerEmail: 'a@b.com' },
+      body: { ...ids, event: { ...event, end: start }, borrowerEmail: 'a@b.com' },
       req
     });
 
@@ -113,7 +122,7 @@ describe('addReservation', () => {
     const longEnd = new Date('2026-01-01T05:00:00Z'); // 5h > 4h free limit
 
     const result = await routes.addReservation({
-      body: { event: { ...event, end: longEnd }, borrowerEmail: 'a@b.com' },
+      body: { ...ids, event: { ...event, end: longEnd }, borrowerEmail: 'a@b.com' },
       req
     });
 
@@ -130,7 +139,7 @@ describe('addReservation', () => {
     mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
 
     const result = await routes.addReservation({
-      body: { event: { ...event, end: longEnd, status: 'pending' }, borrowerEmail: 'a@b.com' },
+      body: { ...ids, event: { ...event, end: longEnd, status: 'pending' }, borrowerEmail: 'a@b.com' },
       req
     });
 
@@ -147,7 +156,7 @@ describe('addReservation', () => {
     mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
 
     const result = await routes.addReservation({
-      body: { event, borrowerEmail: 'a@b.com' },
+      body: { ...ids, event, borrowerEmail: 'a@b.com' },
       req
     });
 
@@ -161,7 +170,7 @@ describe('addReservation', () => {
     mockedReservation.create.mockResolvedValue(null);
 
     const result = await routes.addReservation({
-      body: { event, borrowerEmail: 'a@b.com' },
+      body: { ...ids, event, borrowerEmail: 'a@b.com' },
       req
     });
 
@@ -173,7 +182,7 @@ describe('addReservation', () => {
     mockedReservation.create.mockRejectedValue(new Error('boom'));
 
     const result = await routes.addReservation({
-      body: { event, borrowerEmail: 'a@b.com' },
+      body: { ...ids, event, borrowerEmail: 'a@b.com' },
       req
     });
 
@@ -189,7 +198,7 @@ describe('addReservation', () => {
       mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
 
       const result = await routes.addReservation({
-        body: { event, borrowerEmail: 'a@b.com' },
+        body: { ...ids, event, borrowerEmail: 'a@b.com' },
         req
       });
 
@@ -204,7 +213,7 @@ describe('addReservation', () => {
       mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
 
       const result = await routes.addReservation({
-        body: { event, borrowerEmail: 'other@b.com' },
+        body: { ...ids, event, borrowerEmail: 'other@b.com' },
         req
       });
 
@@ -220,7 +229,7 @@ describe('addReservation', () => {
       mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
 
       const result = await routes.addReservation({
-        body: { event, borrowerEmail: 'other@b.com' },
+        body: { ...ids, event, borrowerEmail: 'other@b.com' },
         req
       });
 
@@ -234,7 +243,7 @@ describe('addReservation', () => {
       mockedGetByEmail.mockResolvedValue({ values: { id: 'u2' } });
 
       const result = await routes.addReservation({
-        body: { event, borrowerEmail: 'other@b.com' },
+        body: { ...ids, event, borrowerEmail: 'other@b.com' },
         req
       });
 
@@ -247,11 +256,89 @@ describe('addReservation', () => {
       mockedGetByEmail.mockResolvedValue(undefined);
 
       const result = await routes.addReservation({
-        body: { event, borrowerEmail: 'nobody@b.com' },
+        body: { ...ids, event, borrowerEmail: 'nobody@b.com' },
         req
       });
 
       expect(result).toEqual({ status: 400, body: { message: 'No user found with that email' } });
+      expect(mockedReservation.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('org membership', () => {
+    it('returns 401 when the session user is not a member of the org', async () => {
+      mockedIsSuperAdmin.mockResolvedValue(false);
+      mockedGetByEmail.mockResolvedValue(selfUser);
+      mockedIsMemberOfOrgById.mockResolvedValue(false);
+
+      const result = await routes.addReservation({
+        body: { ...ids, event, borrowerEmail: 'a@b.com' },
+        req
+      });
+
+      expect(mockedIsMemberOfOrgById).toHaveBeenCalledWith('u1', 5);
+      expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
+      expect(mockedReservation.create).not.toHaveBeenCalled();
+    });
+
+    it('lets a super admin book in an org they are not a member of', async () => {
+      mockedIsSuperAdmin.mockResolvedValue(true);
+      mockedGetByEmail.mockResolvedValue(selfUser);
+      mockedIsMemberOfOrgById.mockResolvedValue(false);
+      mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
+
+      const result = await routes.addReservation({
+        body: { ...ids, event, borrowerEmail: 'a@b.com' },
+        req
+      });
+
+      expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Alice' } });
+    });
+
+    it('returns 400 when an admin books for a user outside the org', async () => {
+      mockedIsAdmin.mockResolvedValue(true);
+      mockedGetByEmail.mockResolvedValue({ values: { id: 'u2', name: 'Bob' } });
+      mockedIsMemberOfOrgById.mockImplementation(async (userId: string) => userId === 'u1');
+
+      const result = await routes.addReservation({
+        body: { ...ids, event, borrowerEmail: 'other@b.com' },
+        req
+      });
+
+      expect(mockedIsMemberOfOrgById).toHaveBeenCalledWith('u2', 5);
+      expect(result).toEqual({
+        status: 400,
+        body: { message: 'That user is not a member of this org' }
+      });
+      expect(mockedReservation.create).not.toHaveBeenCalled();
+    });
+
+    it('returns 400 when the item does not belong to the org', async () => {
+      mockedGetByEmail.mockResolvedValue(selfUser);
+      mockedIsInOrg.mockResolvedValue(false);
+
+      const result = await routes.addReservation({
+        body: { ...ids, event, borrowerEmail: 'a@b.com' },
+        req
+      });
+
+      expect(mockedIsInOrg).toHaveBeenCalledWith(1, 5);
+      expect(result).toEqual({ status: 400, body: { message: 'Item does not belong to this org' } });
+      expect(mockedReservation.create).not.toHaveBeenCalled();
+    });
+
+    it('returns 400 when the outer ids do not match the event', async () => {
+      mockedGetByEmail.mockResolvedValue(selfUser);
+
+      const result = await routes.addReservation({
+        body: { orgId: 6, itemId: 1, event, borrowerEmail: 'a@b.com' },
+        req
+      });
+
+      expect(result).toEqual({
+        status: 400,
+        body: { message: 'Org or item does not match the reservation' }
+      });
       expect(mockedReservation.create).not.toHaveBeenCalled();
     });
   });
@@ -350,6 +437,64 @@ describe('getWithOrgIdBetweenDates', () => {
 
     expect(mockedReservation.getByOrgIdBetweenDates).toHaveBeenCalledWith(5, start, end);
     expect(result).toEqual({ status: 200, body: [{ ...row, id: '7' }] });
+  });
+
+  describe('borrower names', () => {
+    const mine = { id: 1, itemId: 1, borrower: 'u1', borrowerName: 'Alice' };
+    const theirs = { id: 2, itemId: 1, borrower: 'u2', borrowerName: 'Bob' };
+
+    it('hides other borrowers\' names from regular members', async () => {
+      mockedIsSuperAdmin.mockResolvedValue(false);
+      mockedIsAdmin.mockResolvedValue(false);
+      mockedIsMemberOfOrgById.mockResolvedValue(true);
+      mockedReservation.getByOrgIdBetweenDates.mockResolvedValue([mine, theirs]);
+
+      const result = (await routes.getWithOrgIdBetweenDates({
+        body: { start, end },
+        params: { orgId: 5 },
+        req
+      })) as { status: number; body: { borrowerName?: string }[] };
+
+      expect(result.status).toBe(200);
+      expect(result.body[0]!.borrowerName).toBe('Alice');
+      expect(result.body[1]!.borrowerName).toBeUndefined();
+    });
+
+    it('shows every borrower name to admins', async () => {
+      mockedIsSuperAdmin.mockResolvedValue(false);
+      mockedIsAdmin.mockResolvedValue(true);
+      mockedIsMemberOfOrgById.mockResolvedValue(true);
+      mockedReservation.getByOrgIdBetweenDates.mockResolvedValue([mine, theirs]);
+
+      const result = await routes.getWithOrgIdBetweenDates({
+        body: { start, end },
+        params: { orgId: 5 },
+        req
+      });
+
+      expect(result).toEqual({
+        status: 200,
+        body: [
+          { ...mine, id: '1' },
+          { ...theirs, id: '2' }
+        ]
+      });
+    });
+
+    it('hides other borrowers\' names on the per-item endpoint too', async () => {
+      mockedIsSuperAdmin.mockResolvedValue(false);
+      mockedIsAdmin.mockResolvedValue(false);
+      mockedIsMemberOfOrgById.mockResolvedValue(true);
+      mockedReservation.getByItemIdAndOrgIdBetweenDates.mockResolvedValue([theirs]);
+
+      const result = (await routes.getByItemIdAndOrgPathBetweenDates({
+        body: { start, end },
+        params: { orgId: 5, itemId: 1 },
+        req
+      })) as { status: number; body: { borrowerName?: string }[] };
+
+      expect(result.body[0]!.borrowerName).toBeUndefined();
+    });
   });
 });
 
