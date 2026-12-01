@@ -9,11 +9,12 @@ import { PartialItem } from '../../../../types/types';
 import { z } from 'zod';
 
 type CreateItemFormProps = {
+  defaultValues?: PartialItem;
   onSave: (item: PartialItem) => void;
   onCancel: () => void;
 };
 
-export function CreateItemForm({ onSave, onCancel }: CreateItemFormProps) {
+export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProps) {
   const formId = useId();
 
   const form = useForm({
@@ -21,18 +22,21 @@ export function CreateItemForm({ onSave, onCancel }: CreateItemFormProps) {
       onChange: z.object({
         name: z.string().trim().min(1),
         description: z.string(),
+        is_available: z.boolean(),
         is_damaged: z.boolean()
       })
     },
     defaultValues: {
-      name: '',
-      description: '',
-      is_damaged: false
+      name: defaultValues?.name ?? '',
+      description: defaultValues?.description ?? '',
+      is_available: defaultValues?.is_available ?? true,
+      is_damaged: defaultValues?.is_damaged ?? false
     },
     onSubmit: ({ value }) => {
       onSave({
         name: value.name.trim(),
         description: value.description.trim() || null,
+        is_available: value.is_available,
         is_damaged: value.is_damaged
       });
     }
@@ -79,6 +83,15 @@ export function CreateItemForm({ onSave, onCancel }: CreateItemFormProps) {
               {field.state.meta.isTouched && <FieldError errors={field.state.meta.errors} />}
             </Field>
           </div>
+        )}
+      </form.Field>
+      <form.Field name="is_available">
+        {(field) => (
+          <LabeledSwitch
+            label="Available"
+            checked={field.state.value}
+            onCheckedChange={(checked) => field.handleChange(checked)}
+          />
         )}
       </form.Field>
       <form.Field name="is_damaged">

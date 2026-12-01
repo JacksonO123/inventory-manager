@@ -11,7 +11,6 @@ export const itemSchema = z.object({
 
 export const partialItemSchema = itemSchema.omit({
   id: true,
-  is_available: true,
   is_lent_out: true
 });
 

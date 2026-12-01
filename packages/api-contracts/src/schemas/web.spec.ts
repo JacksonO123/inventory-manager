@@ -55,15 +55,25 @@ describe('itemSchema', () => {
 });
 
 describe('partialItemSchema', () => {
-  it('parses without id, is_available, or is_lent_out', () => {
-    const partialItem = { name: 'HDMI cable', description: null, is_damaged: false };
+  it('parses without id or is_lent_out', () => {
+    const partialItem = {
+      name: 'HDMI cable',
+      description: null,
+      is_available: true,
+      is_damaged: false
+    };
 
     expect(partialItemSchema.parse(partialItem)).toEqual(partialItem);
   });
 
   it('still rejects a blank name', () => {
     expect(
-      partialItemSchema.safeParse({ name: '', description: null, is_damaged: false }).success
+      partialItemSchema.safeParse({
+        name: '',
+        description: null,
+        is_available: true,
+        is_damaged: false
+      }).success
     ).toBe(false);
   });
 });

@@ -83,12 +83,18 @@ describe('createItem', () => {
     mockedItem.create.mockResolvedValue({ values: itemValues });
 
     const result = await routes.createItem({
-      body: { orgId: 5, name: 'HDMI cable', description: null, is_damaged: false },
+      body: {
+        orgId: 5,
+        name: 'HDMI cable',
+        description: null,
+        is_available: true,
+        is_damaged: false
+      },
       req
     });
 
     expect(mockedItem.create).toHaveBeenCalledWith(
-      { name: 'HDMI cable', description: null, is_damaged: false },
+      { name: 'HDMI cable', description: null, is_available: true, is_damaged: false },
       5
     );
     expect(result).toEqual({
@@ -102,7 +108,7 @@ describe('createItem', () => {
     mockedItem.create.mockRejectedValue(new Error('boom'));
 
     const result = await routes.createItem({
-      body: { orgId: 5, name: 'x', description: null, is_damaged: false },
+      body: { orgId: 5, name: 'x', description: null, is_available: true, is_damaged: false },
       req
     });
 
@@ -115,7 +121,13 @@ describe('createItem', () => {
     mockedItem.create.mockResolvedValue({ values: itemValues });
 
     const result = await routes.createItem({
-      body: { orgId: 5, name: 'HDMI cable', description: null, is_damaged: false },
+      body: {
+        orgId: 5,
+        name: 'HDMI cable',
+        description: null,
+        is_available: true,
+        is_damaged: false
+      },
       req
     });
 
