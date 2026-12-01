@@ -6,32 +6,48 @@ import { authClient } from '../client/auth-client';
 import { Button } from './ui/button';
 import { LoadingSpinner } from './LoadingSpinner';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAdmin } from '../hooks/use-admin';
 import { Badge } from './ui/badge';
+import { SquareArrowUpRightExit } from 'lucide-react';
 
 export function PageHeader() {
   const session = authClient.useSession();
   const { admin, superAdmin } = useAdmin();
   const router = useRouter();
+  const pathname = usePathname();
+
+  const dontShowManageAdminLinkPathnames = ['/', '/super-admin/manage'];
 
   return (
     <header className="flex justify-between h-16 items-center border-b">
-      <div className="h-full flex gap-2 items-center">
-        <Link href="/" className="h-full flex items-center px-4">
-          <h1 className="text-lg text-nowrap">Inventory Manager</h1>
-        </Link>
-        {superAdmin ? (
-          <Badge className="p-2" variant="outline">
-            Super Admin
-          </Badge>
-        ) : admin ? (
-          <Badge className="p-2" variant="outline">
-            Admin
-          </Badge>
-        ) : (
-          <></>
-        )}
+      <div className="h-full flex gap-4 justify-between items-center flex-1">
+        <div className="flex gap-2 items-center">
+          <Link href="/" className="h-full flex items-center px-4">
+            <h1 className="text-lg text-nowrap">Inventory Manager</h1>
+          </Link>
+          {superAdmin ? (
+            <Badge className="p-2" variant="outline">
+              Super Admin
+            </Badge>
+          ) : admin ? (
+            <Badge className="p-2" variant="outline">
+              Admin
+            </Badge>
+          ) : (
+            <></>
+          )}
+        </div>
+        {superAdmin &&
+          pathname !== null &&
+          !dontShowManageAdminLinkPathnames.includes(pathname) && (
+            <Link href="/super-admin/manage">
+              <Button className="underline" size="sm" variant="ghost">
+                Manage Admins
+                <SquareArrowUpRightExit />
+              </Button>
+            </Link>
+          )}
       </div>
       <div className="flex gap-6 items-center text-md p-4">
         {session.isPending ? (
