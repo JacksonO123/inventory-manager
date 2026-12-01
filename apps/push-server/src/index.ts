@@ -1,13 +1,13 @@
 import http from 'http';
 import { WebSocketServer } from 'ws';
 import { env } from './env';
-import { ReservationListener } from './listen';
+import { PushListener } from './listen';
 import { WsHub } from './ws';
 import { verifyStreamToken } from '@invm/push-service';
 import { sendJson } from './util';
 
 const hub = new WsHub();
-const listener = new ReservationListener();
+const listener = new PushListener();
 listener.on('event', (event) => hub.fanout(event));
 
 const server = http.createServer((req, res) => {
@@ -30,7 +30,7 @@ wss.on('connection', (socket, req) => {
     return;
   }
 
-  hub.addSocket(payload.orgId, socket);
+  hub.addSocket(payload.userId, payload.scopes, socket);
 });
 
 server.listen(env.PORT, () => {

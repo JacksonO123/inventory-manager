@@ -64,5 +64,5 @@ export function verifyStreamToken(token: string, secret: string): StreamTokenPay
   if (!parsed.success) return null;
   if (parsed.data.exp <= Date.now()) return null;
 
-  return { userId: parsed.data.userId, orgId: parsed.data.orgId };
+  return { userId: parsed.data.userId, scopes: parsed.data.scopes };
 }

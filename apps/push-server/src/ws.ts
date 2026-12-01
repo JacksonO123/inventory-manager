@@ -1,15 +1,26 @@
 import { WebSocket } from 'ws';
-import type { ReservationEvent } from '@invm/api-contracts/schemas';
+import { type PushEvent } from '@invm/api-contracts/schemas';
+import { toClientFrame } from './util';
 
 const DEFAULT_PING_INTERVAL_MS = 25000;
+
+const ORGS_SCOPE = 'orgs';
+const ITEMS_SCOPE = 'items';
+const orgScope = (orgId: number) => `org:${orgId}`;
 
 type TrackedSocket = {
   socket: WebSocket;
   alive: boolean;
 };
 
+type SocketEntry = {
+  userId: string;
+  scopes: Set<string>;
+  tracked: TrackedSocket;
+};
+
 export class WsHub {
-  private sockets = new Map<number, Set<TrackedSocket>>();
+  private sockets = new Map<WebSocket, SocketEntry>();
   private pingIntervalMs: number;
   private pingTimer: NodeJS.Timeout | null = null;
 
@@ -17,39 +28,41 @@ export class WsHub {
     this.pingIntervalMs = options?.pingIntervalMs ?? DEFAULT_PING_INTERVAL_MS;
   }
 
-  addSocket(orgId: number, socket: WebSocket) {
+  addSocket(userId: string, scopes: string[], socket: WebSocket) {
     const tracked: TrackedSocket = { socket, alive: true };
-
-    let set = this.sockets.get(orgId);
-    if (set === undefined) {
-      set = new Set();
-      this.sockets.set(orgId, set);
-    }
-    set.add(tracked);
+    this.sockets.set(socket, { userId, scopes: new Set(scopes), tracked });
 
     socket.on('pong', () => {
       tracked.alive = true;
     });
-    socket.on('close', () => this.removeSocket(orgId, tracked));
+    socket.on('close', () => this.sockets.delete(socket));
 
     this.ensurePing();
   }
 
-  removeSocket(orgId: number, tracked: TrackedSocket) {
-    const set = this.sockets.get(orgId);
-    if (set === undefined) return;
-    set.delete(tracked);
-    if (set.size === 0) this.sockets.delete(orgId);
-  }
+  fanout(event: PushEvent) {
+    const matches = (entry: SocketEntry): boolean => {
+      if (event.kind === 'org') {
+        return entry.scopes.has(ORGS_SCOPE) && event.recipientUserIds.includes(entry.userId);
+      }
 
-  fanout(event: ReservationEvent) {
-    const set = this.sockets.get(event.orgId);
-    if (set === undefined) return;
+      const scope = orgScope(event.orgId);
+      if (event.kind === 'reservation') {
+        return entry.scopes.has(scope);
+      }
 
-    const frame = JSON.stringify(event);
-    for (const { socket } of set) {
-      if (socket.readyState === WebSocket.OPEN) {
-        socket.send(frame);
+      if (event.kind === 'org-member') {
+        return entry.scopes.has(scope);
+      }
+
+      return entry.scopes.has(scope) || entry.scopes.has(ITEMS_SCOPE);
+    };
+
+    const frame = JSON.stringify(toClientFrame(event));
+    for (const entry of this.sockets.values()) {
+      if (!matches(entry)) continue;
+      if (entry.tracked.socket.readyState === WebSocket.OPEN) {
+        entry.tracked.socket.send(frame);
       }
     }
   }
@@ -60,10 +73,8 @@ export class WsHub {
       this.pingTimer = null;
     }
 
-    for (const set of this.sockets.values()) {
-      for (const { socket } of set) {
-        socket.close();
-      }
+    for (const { tracked } of this.sockets.values()) {
+      tracked.socket.close();
     }
 
     this.sockets.clear();
@@ -73,17 +84,15 @@ export class WsHub {
     if (this.pingTimer !== null) return;
 
     this.pingTimer = setInterval(() => {
-      for (const set of this.sockets.values()) {
-        for (const tracked of set) {
-          if (tracked.alive === false) {
-            tracked.socket.terminate();
-            continue;
-          }
+      for (const { tracked } of this.sockets.values()) {
+        if (tracked.alive === false) {
+          tracked.socket.terminate();
+          continue;
+        }
 
-          tracked.alive = false;
-          if (tracked.socket.readyState === WebSocket.OPEN) {
-            tracked.socket.ping();
-          }
+        tracked.alive = false;
+        if (tracked.socket.readyState === WebSocket.OPEN) {
+          tracked.socket.ping();
         }
       }
     }, this.pingIntervalMs);

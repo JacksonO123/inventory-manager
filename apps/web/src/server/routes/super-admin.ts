@@ -6,6 +6,7 @@ import { unauthorizedResponse } from './utils/constants';
 import { User } from '../model/User';
 import { incomingHeadersToHeaders } from './utils/headers';
 import { Admin } from '../model/Admin';
+import { OrgMember } from '../model/OrgMember';
 
 export const superAdminRoute = createNextRoute(rootWebRouter.superAdmin, {
   isSuperAdmin: async ({ body, req }) => {
@@ -93,6 +94,8 @@ export const superAdminRoute = createNextRoute(rootWebRouter.superAdmin, {
       if (admin === undefined) {
         return { status: 500, body: { message: 'Failed to create admin' } };
       }
+
+      await OrgMember.removeAllForUser(queriedUser.values.id);
 
       return { status: 200, body: { userId: admin.values.userId, id: admin.values.id } };
     } catch (err) {

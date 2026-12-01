@@ -7,10 +7,7 @@
     "tsc": {
       "executor": "nx:run-commands",
       "options": {
-        "commands": [
-          "tsc --noEmit -p tsconfig.json",
-          "tsc --noEmit -p tsconfig.spec.json"
-        ],
+        "commands": ["tsc --noEmit -p tsconfig.json", "tsc --noEmit -p tsconfig.spec.json"],
         "cwd": "{projectRoot}"
       }
     },
@@ -18,9 +15,7 @@
       "executor": "nx:run-commands",
       "cache": true,
       "options": {
-        "commands": [
-          "oxlint {projectRoot}"
-        ],
+        "commands": ["oxlint {projectRoot}"],
         "cwd": "{workspaceRoot}"
       }
     },
@@ -28,17 +23,13 @@
       "executor": "nx:run-commands",
       "cache": true,
       "options": {
-        "commands": [
-          "oxfmt {projectRoot} --write"
-        ],
+        "commands": ["oxfmt {projectRoot} --write"],
         "cwd": "{workspaceRoot}"
       }
     },
     "test": {
       "executor": "nx:run-commands",
-      "outputs": [
-        "{workspaceRoot}/coverage/{projectRoot}"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
         "command": "jest"
       }

@@ -17,11 +17,12 @@ export function useItemCrudFor(orgId: number) {
     setItems((prev) => [...prev, fullItem]);
     const res = await tsr.item.createItem.mutate({ body: { ...item, orgId: orgId } });
     if (res.status === 200) {
-      setItems((items) =>
-        items.map((item) =>
+      setItems((items) => {
+        const withoutReal = items.filter((item) => item.id !== res.body.id);
+        return withoutReal.map((item) =>
           item.id === -1 ? { ...item, id: res.body.id, is_damaged: res.body.is_damaged } : item
-        )
-      );
+        );
+      });
     } else {
       setItems((items) => items.filter((item) => item.id !== -1));
       toast.add({

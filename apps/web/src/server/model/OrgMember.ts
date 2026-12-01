@@ -35,6 +35,8 @@ export class OrgMember {
     await db
       .delete(orgMemberTable)
       .where(and(eq(orgMemberTable.userId, userId), eq(orgMemberTable.orgId, orgIdRes.orgId)));
+
+    return orgIdRes.orgId;
   }
 
   static async getBelongsToPaths(userId: string) {
@@ -44,5 +46,13 @@ export class OrgMember {
       .innerJoin(orgTable, eq(orgTable.id, orgMemberTable.orgId))
       .where(eq(orgMemberTable.userId, userId));
     return res.map((entry) => entry.path);
+  }
+
+  static async removeAllForUser(userId: string) {
+    const res = await db
+      .delete(orgMemberTable)
+      .where(eq(orgMemberTable.userId, userId))
+      .returning();
+    return res.length;
   }
 }

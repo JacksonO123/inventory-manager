@@ -2,7 +2,7 @@ import { createHmac } from 'crypto';
 import { STREAM_TOKEN_TTL_MS, signStreamToken, verifyStreamToken } from './stream-token';
 
 const SECRET = 'test-secret';
-const PAYLOAD = { userId: 'user-1', orgId: 7 };
+const PAYLOAD = { userId: 'user-1', scopes: ['org:7'] };
 
 function b64Url(input: Buffer): string {
   return input.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -23,7 +23,10 @@ describe('signStreamToken / verifyStreamToken', () => {
     const token = signStreamToken(PAYLOAD, SECRET);
     const [, signature] = token.split('.');
     const tamperedBody = b64Url(
-      Buffer.from(JSON.stringify({ ...PAYLOAD, orgId: 8, iat: 0, exp: Date.now() + 1000 }), 'utf8')
+      Buffer.from(
+        JSON.stringify({ ...PAYLOAD, scopes: ['org:8'], iat: 0, exp: Date.now() + 1000 }),
+        'utf8'
+      )
     );
     expect(verifyStreamToken(`${tamperedBody}.${signature}`, SECRET)).toBeNull();
   });
@@ -31,7 +34,12 @@ describe('signStreamToken / verifyStreamToken', () => {
   it('rejects a validly-signed payload that fails validation', () => {
     const body = b64Url(
       Buffer.from(
-        JSON.stringify({ userId: 'user-1', orgId: 'not-a-number', iat: 0, exp: Date.now() + 1000 }),
+        JSON.stringify({
+          userId: 'user-1',
+          scopes: 'not-an-array',
+          iat: 0,
+          exp: Date.now() + 1000
+        }),
         'utf8'
       )
     );

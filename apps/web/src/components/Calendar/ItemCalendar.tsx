@@ -40,7 +40,7 @@ import {
   useReservationCrudForItem,
   useReservationCrudForOrg
 } from '../../hooks/use-reservation-crud';
-import { useReservationStream } from '../../hooks/use-reservation-stream';
+import { usePushStream } from '../../hooks/use-push-stream';
 import { useReservationsFor } from '../../hooks/use-reservations-for';
 import { useReservations } from '../../stores/reservations';
 import { useItemsFor } from '../../hooks/use-items-for';
@@ -137,7 +137,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
 
   const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
 
-  useReservationStream(org.id, () => {
+  usePushStream([`org:${org.id}`, 'orgs'], () => {
     const range = visibleRangeRef.current;
     if (range !== null) fetchReservationsBetweenDates(range.start, range.end);
   });
@@ -461,6 +461,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
 
 type OrgItemCalendarSummaryProps = React.ComponentProps<'div'> & {
   org: Org;
+  visibleRangeRef: React.RefObject<{ start: Date; end: Date } | null>;
 };
 
 /**
@@ -473,7 +474,11 @@ function reservationTitle(reservation: Pick<ReservationWithOptionalBorrowerName,
     : 'Reserved';
 }
 
-export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummaryProps) {
+export function OrgItemCalendarSummary({
+  org,
+  visibleRangeRef,
+  ...props
+}: OrgItemCalendarSummaryProps) {
   const session = authClient.useSession();
   const { items } = useItemsFor(org.id);
   const { editItemFields, setLentOut } = useItemCrudFor(org.id);
@@ -503,13 +508,6 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
   );
   const liveItem =
     selected !== null ? items.find((i) => i.id === selected.reservation.itemId) : undefined;
-
-  const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
-
-  useReservationStream(org.id, () => {
-    const range = visibleRangeRef.current;
-    if (range !== null) fetchReservationsBetweenDates(range.start, range.end);
-  });
 
   useEffect(() => {
     if (session.data === null) return;

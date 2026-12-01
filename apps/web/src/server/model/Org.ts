@@ -1,4 +1,10 @@
-import { itemTable, orgItemTable, orgMemberTable, orgTable } from '@invm/inventory-db-utils';
+import {
+  itemTable,
+  orgItemTable,
+  orgMemberTable,
+  orgTable,
+  superAdminTable
+} from '@invm/inventory-db-utils';
 import { Org as OrgType, PartialOrg, Item as ItemType } from '../../types/types';
 import { db } from '../db';
 import { and, eq, sql } from 'drizzle-orm';
@@ -31,13 +37,27 @@ export class Org {
   }
 
   static async deleteById(id: number) {
-    const [org] = await db
-      .delete(orgTable)
-      .where(eq(orgTable.id, id))
-      .returning({ id: orgTable.id });
+    const [org] = await db.delete(orgTable).where(eq(orgTable.id, id)).returning();
     if (org === undefined) {
       throw new Error('Failed to delete org');
     }
+    return new Org(org);
+  }
+
+  static async getRecipientUserIds(orgId: number) {
+    const [memberRows, superAdminRows] = await Promise.all([
+      db
+        .select({ userId: orgMemberTable.userId })
+        .from(orgMemberTable)
+        .where(eq(orgMemberTable.orgId, orgId)),
+      db.select({ userId: superAdminTable.userId }).from(superAdminTable)
+    ]);
+    return [
+      ...new Set([
+        ...memberRows.map((row) => row.userId),
+        ...superAdminRows.map((row) => row.userId)
+      ])
+    ];
   }
 
   static async getByPath(path: string) {

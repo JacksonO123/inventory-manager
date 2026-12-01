@@ -234,7 +234,15 @@ function ClosingCta() {
   );
 }
 
-function SectionHeading({ eyebrow, title, body }: { eyebrow: string; title: string; body?: string }) {
+function SectionHeading({
+  eyebrow,
+  title,
+  body
+}: {
+  eyebrow: string;
+  title: string;
+  body?: string;
+}) {
   return (
     <div className="flex max-w-2xl flex-col gap-3">
       <span className="text-sm font-medium text-primary">{eyebrow}</span>

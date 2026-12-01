@@ -8,9 +8,14 @@ import { SuperAdmin } from '../model/SuperAdmin';
 import { User } from '../model/User';
 import { HttpError } from '../errors';
 import { Admin } from '../model/Admin';
+import { buildItemEvent, publishItemEvent } from './utils/publish';
 
 jest.mock('@ts-rest/next', () => ({
   createNextRoute: (_router: unknown, handlers: unknown) => handlers
+}));
+jest.mock('./utils/publish', () => ({
+  buildItemEvent: jest.fn(),
+  publishItemEvent: jest.fn()
 }));
 jest.mock('../auth', () => ({ auth: { api: { getSession: jest.fn() } } }));
 jest.mock('../model/Item', () => ({
@@ -19,7 +24,8 @@ jest.mock('../model/Item', () => ({
     getByIdAndOrgPath: jest.fn(),
     getAllGroupByOrgs: jest.fn(),
     edit: jest.fn(),
-    delete: jest.fn()
+    delete: jest.fn(),
+    getOrgId: jest.fn()
   }
 }));
 jest.mock('../model/Admin', () => ({
@@ -37,6 +43,7 @@ const mockedItem = Item as unknown as {
   getAllGroupByOrgs: jest.Mock;
   edit: jest.Mock;
   delete: jest.Mock;
+  getOrgId: jest.Mock;
 };
 const mockedIsAdmin = Admin.isAdmin as jest.Mock;
 const mockedIsSuperAdmin = (SuperAdmin as unknown as { isSuperAdmin: jest.Mock }).isSuperAdmin;
@@ -98,6 +105,8 @@ describe('createItem', () => {
       { name: 'HDMI cable', description: null, is_available: true, is_damaged: false },
       5
     );
+    expect(buildItemEvent).toHaveBeenCalledWith('created', 5, itemValues);
+    expect(publishItemEvent).toHaveBeenCalledTimes(1);
     expect(result).toEqual({
       status: 200,
       body: { id: 7, is_available: true, is_lent_out: false, is_damaged: false }
@@ -265,11 +274,17 @@ describe('editItem', () => {
   });
 
   it('edits the item and returns its id', async () => {
+    mockedItem.edit.mockResolvedValue({ values: itemValues });
+    mockedItem.getOrgId.mockResolvedValue(5);
+
     const result = await routes.editItem(input);
 
     expect(mockedIsAdmin).toHaveBeenCalledWith('u1');
     expect(mockedIsSuperAdmin).toHaveBeenCalledWith('u1');
     expect(mockedItem.edit).toHaveBeenCalledWith(7, { name: 'USB cable' });
+    expect(mockedItem.getOrgId).toHaveBeenCalledWith(7);
+    expect(buildItemEvent).toHaveBeenCalledWith('updated', 5, itemValues);
+    expect(publishItemEvent).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ status: 200, body: { id: 7 } });
   });
 
@@ -335,11 +350,17 @@ describe('setLentOut', () => {
   });
 
   it('sets the lent-out flag and returns the item id', async () => {
+    mockedItem.edit.mockResolvedValue({ values: itemValues });
+    mockedItem.getOrgId.mockResolvedValue(5);
+
     const result = await routes.setLentOut(input);
 
     expect(mockedIsAdmin).toHaveBeenCalledWith('u1');
     expect(mockedIsSuperAdmin).toHaveBeenCalledWith('u1');
     expect(mockedItem.edit).toHaveBeenCalledWith(7, { is_lent_out: true });
+    expect(mockedItem.getOrgId).toHaveBeenCalledWith(7);
+    expect(buildItemEvent).toHaveBeenCalledWith('updated', 5, itemValues);
+    expect(publishItemEvent).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ status: 200, body: { id: 7 } });
   });
 
@@ -403,11 +424,17 @@ describe('deleteItem', () => {
   });
 
   it('deletes the item and returns its id', async () => {
+    mockedItem.delete.mockResolvedValue({ values: itemValues });
+    mockedItem.getOrgId.mockResolvedValue(5);
+
     const result = await routes.deleteItem(input);
 
     expect(mockedIsAdmin).toHaveBeenCalledWith('u1');
     expect(mockedIsSuperAdmin).toHaveBeenCalledWith('u1');
+    expect(mockedItem.getOrgId).toHaveBeenCalledWith(7);
     expect(mockedItem.delete).toHaveBeenCalledWith(7);
+    expect(buildItemEvent).toHaveBeenCalledWith('deleted', 5, itemValues);
+    expect(publishItemEvent).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ status: 200, body: { id: 7 } });
   });
 

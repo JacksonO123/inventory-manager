@@ -12,12 +12,7 @@ type QrCodeDialogProps = {
   verifyUrl: string;
 };
 
-export function QrCodeDialog({
-  open,
-  onOpenChange,
-  reservation,
-  verifyUrl
-}: QrCodeDialogProps) {
+export function QrCodeDialog({ open, onOpenChange, reservation, verifyUrl }: QrCodeDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-6">
