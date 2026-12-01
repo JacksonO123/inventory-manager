@@ -22,8 +22,8 @@ export function PageHeader() {
   return (
     <header className="flex justify-between h-16 items-center border-b">
       <div className="h-full flex gap-4 justify-between items-center flex-1">
-        <div className="flex gap-2 items-center">
-          <Link href="/" className="h-full flex items-center px-4">
+        <div className="h-full flex gap-2 items-center max-md:flex-col max-md:items-start max-md:justify-center max-md:gap-0.5 max-md:pl-2">
+          <Link href="/" className="h-full max-md:h-auto flex items-center px-4 max-md:px-0">
             <h1 className="text-lg text-nowrap">Inventory Manager</h1>
           </Link>
           {superAdmin ? (

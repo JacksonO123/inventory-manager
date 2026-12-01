@@ -28,13 +28,15 @@ export function ItemsManager({ org, customActionBarRenderFn }: ItemsManagerProps
           <DialogHeader>
             <DialogTitle>Create new Item</DialogTitle>
           </DialogHeader>
-          <CreateItemForm
-            onSave={(item) => {
-              createItem(item);
-              setCreatingItem(false);
-            }}
-            onCancel={() => setCreatingItem(false)}
-          />
+          <div className="w-full max-w-full">
+            <CreateItemForm
+              onSave={(item) => {
+                createItem(item);
+                setCreatingItem(false);
+              }}
+              onCancel={() => setCreatingItem(false)}
+            />
+          </div>
         </DialogContent>
       </Dialog>
 

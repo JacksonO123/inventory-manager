@@ -45,7 +45,7 @@ export function CreateItemForm({ onSave, onCancel }: CreateItemFormProps) {
         e.stopPropagation();
         form.handleSubmit();
       }}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-4 max-w-full"
     >
       <form.Field name="name">
         {(field) => (
@@ -75,6 +75,7 @@ export function CreateItemForm({ onSave, onCancel }: CreateItemFormProps) {
                 placeholder="Description"
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
+                className="max-w-full"
               />
               {field.state.meta.isTouched && <FieldError errors={field.state.meta.errors} />}
             </Field>

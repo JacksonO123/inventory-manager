@@ -3,6 +3,7 @@ import { ErrorCardPage } from '../../../../../components/ErrorCardPage';
 import { PageContentWrapper } from '../../../../../components/PageContentWrapper';
 import { PageHeader } from '../../../../../components/PageHeader';
 import { PageWrapper } from '../../../../../components/PageWrapper';
+import { ResponsiveSidebar } from '../../../../../components/ResponsiveSidebar';
 import { OrgSidebar } from '../../../../../components/OrgSidebar';
 import { UserPage } from './UserPage';
 
@@ -41,12 +42,11 @@ export async function MemberOrgPage({ orgPath }: MemberOrgPageProps) {
   return (
     <PageWrapper>
       <PageHeader />
-      <div className="flex-1 min-h-0 flex relative">
-        <OrgSidebar current={orgPath} />
+      <ResponsiveSidebar sidebar={<OrgSidebar current={orgPath} />}>
         <PageContentWrapper>
           <UserPage org={current.org} memberOrgs={memberOrgs} />
         </PageContentWrapper>
-      </div>
+      </ResponsiveSidebar>
     </PageWrapper>
   );
 }
