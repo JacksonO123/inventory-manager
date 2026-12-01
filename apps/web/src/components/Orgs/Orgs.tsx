@@ -26,22 +26,27 @@ export function Orgs({ managing, onUpdate, onDelete, onReorder }: DraggableLinkE
   );
 
   return (
-    <DraggableItems
-      positions={positions}
-      dragGhost={<OrgDragGhost orgs={orgs} />}
-      onReorder={onReorder}
-    >
-      {sortedEntries.map((org, index) => (
-        <DraggableOrg
-          org={org}
-          editable={managing}
-          index={index}
-          onDelete={() => onDelete(org.id)}
-          onUpdate={onUpdate}
-          key={`org-${dragId}-${index}`}
-        />
-      ))}
-    </DraggableItems>
+    <>
+      {sortedEntries.length === 0 && (
+        <div className="w-full text-center text-muted-foreground pt-8">No orgs yet</div>
+      )}
+      <DraggableItems
+        positions={positions}
+        dragGhost={<OrgDragGhost orgs={orgs} />}
+        onReorder={onReorder}
+      >
+        {sortedEntries.map((org, index) => (
+          <DraggableOrg
+            org={org}
+            editable={managing}
+            index={index}
+            onDelete={() => onDelete(org.id)}
+            onUpdate={onUpdate}
+            key={`org-${dragId}-${index}`}
+          />
+        ))}
+      </DraggableItems>
+    </>
   );
 }
 
