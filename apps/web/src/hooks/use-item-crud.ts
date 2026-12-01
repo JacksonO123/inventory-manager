@@ -11,7 +11,6 @@ export function useItemCrudFor(orgId: number) {
     const fullItem: ItemAndBasicUserBorrower = {
       ...item,
       id: -1,
-      is_available: true,
       is_lent_out: false,
       borrower: null
     };
@@ -29,6 +28,48 @@ export function useItemCrudFor(orgId: number) {
         type: 'error',
         title: tsrErrorMessage(res.body, 'Failed to create item')
       });
+    }
+  }
+
+  async function editItem(updatedItem: Item) {
+    const prevItem = items.find((item) => item.id === updatedItem.id);
+    if (!prevItem) return;
+
+    setItems((prev) => prev.map((item) => (item.id === updatedItem.id ? updatedItem : item)));
+
+    const { name, description, is_available, is_damaged } = updatedItem;
+    const res = await tsr.item.editItem.mutate({
+      params: { id: updatedItem.id },
+      body: { name, description, is_available, is_damaged }
+    });
+
+    if (res.status !== 200) {
+      setItems((prev) => prev.map((item) => (item.id === prevItem.id ? prevItem : item)));
+      toast.add({
+        type: 'error',
+        title: tsrErrorMessage(res.body, 'Failed to update item')
+      });
+    } else {
+      toast.add({ type: 'success', title: 'Successfully updated item' });
+    }
+  }
+
+  async function deleteItem(id: number) {
+    const prevItem = items.find((item) => item.id === id);
+    if (!prevItem) return;
+
+    setItems((prev) => prev.filter((item) => item.id !== id));
+
+    const res = await tsr.item.deleteItem.mutate({ params: { id } });
+
+    if (res.status !== 200) {
+      setItems((prev) => [prevItem, ...prev]);
+      toast.add({
+        type: 'error',
+        title: tsrErrorMessage(res.body, 'Failed to delete item')
+      });
+    } else {
+      toast.add({ type: 'success', title: 'Successfully deleted item' });
     }
   }
 
@@ -85,5 +126,5 @@ export function useItemCrudFor(orgId: number) {
     return true;
   }
 
-  return { createItem, editItemFields, setLentOut };
+  return { createItem, editItemFields, setLentOut, editItem, deleteItem };
 }

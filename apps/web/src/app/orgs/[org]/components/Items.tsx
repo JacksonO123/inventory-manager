@@ -6,16 +6,24 @@ import { Item as ItemType } from '../../../../types/types';
 type ItemsProps = {
   items: ItemType[];
   org: Org;
+  onEditSubmit?: (item: ItemType) => void;
+  onDelete?: (id: number) => void;
 };
 
-export function Items({ items, org }: ItemsProps) {
+export function Items({ items, org, onEditSubmit, onDelete }: ItemsProps) {
   const listId = useId();
 
   return (
     <div className="flex gap-6 flex-wrap">
       {items.length === 0 && <span className="text-muted-foreground mt-8">No Items</span>}
       {items.map((item, index) => (
-        <Item item={item} org={org} key={`item-${index}-${listId}`} />
+        <Item
+          item={item}
+          org={org}
+          onEditSubmit={onEditSubmit}
+          onDelete={onDelete}
+          key={`item-${index}-${listId}`}
+        />
       ))}
     </div>
   );
