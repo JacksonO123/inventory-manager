@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import type { Org } from '../../../../types/types';
 import { useState } from 'react';
-import { CreateItemForm } from '../components/CreateItemForm';
+import { ItemForm } from './ItemForm';
 import { Items } from '../components/Items';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../../components/ui/dialog';
 import { useItemCrudFor } from '../../../../hooks/use-item-crud';
@@ -19,7 +19,7 @@ type ItemsManagerProps = {
 export function ItemsManager({ org, customActionBarRenderFn }: ItemsManagerProps) {
   const [creatingItem, setCreatingItem] = useState(false);
   const { items } = useItemsFor(org.id);
-  const { createItem } = useItemCrudFor(org.id);
+  const { createItem, editItem, deleteItem } = useItemCrudFor(org.id);
 
   return (
     <div className="flex flex-col items-center w-full">
@@ -29,7 +29,7 @@ export function ItemsManager({ org, customActionBarRenderFn }: ItemsManagerProps
             <DialogTitle>Create new Item</DialogTitle>
           </DialogHeader>
           <div className="w-full max-w-full">
-            <CreateItemForm
+            <ItemForm
               onSave={(item) => {
                 createItem(item);
                 setCreatingItem(false);
@@ -50,7 +50,7 @@ export function ItemsManager({ org, customActionBarRenderFn }: ItemsManagerProps
         </div>
       )}
       <div className="w-full pt-8 flex justify-center">
-        <Items items={items} org={org} />
+        <Items items={items} org={org} onEditSubmit={editItem} onDelete={deleteItem} />
       </div>
     </div>
   );

@@ -25,7 +25,10 @@ describe('Item.create', () => {
   it('parses the values, inserts the item and the org link, and returns an Item', async () => {
     fakeDb.queue([itemRow], [{ itemId: itemRow.id, orgId: 5 }]);
 
-    const item = await Item.create({ name: 'HDMI cable', description: null, is_damaged: false }, 5);
+    const item = await Item.create(
+      { name: 'HDMI cable', description: null, is_available: true, is_damaged: false },
+      5
+    );
 
     expect(item).toBeInstanceOf(Item);
     expect(item.values).toEqual(itemRow);
@@ -37,6 +40,7 @@ describe('Item.create', () => {
     expect(tx.values).toHaveBeenNthCalledWith(1, {
       name: 'HDMI cable',
       description: null,
+      is_available: true,
       is_damaged: false
     });
     expect(tx.values).toHaveBeenNthCalledWith(2, { itemId: 1, orgId: 5 });
@@ -45,7 +49,7 @@ describe('Item.create', () => {
   it('rejects when the partial item fails schema validation', async () => {
     // name is required (min 1 after trim); an empty name must be rejected before any db write.
     await expect(
-      Item.create({ name: '   ', description: null, is_damaged: false }, 5)
+      Item.create({ name: '   ', description: null, is_available: true, is_damaged: false }, 5)
     ).rejects.toMatchObject({
       name: 'ZodError'
     });

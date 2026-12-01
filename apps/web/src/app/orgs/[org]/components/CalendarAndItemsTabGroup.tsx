@@ -54,7 +54,7 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
           </Tab>
         </TabGroup>
         <TabContent tab="calendar">
-          <div className="h-8" />
+          <div className="h-8 shrink-0" />
           <OrgItemCalendarSummary
             className="h-full min-h-140"
             org={org}
@@ -75,7 +75,7 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
           />
         </TabContent>
         <TabContent tab="reservation-requests">
-          <div className="h-8" />
+          <div className="h-8 shrink-0" />
           {requests.length === 0 && (
             <div className="w-full text-center text-muted-foreground pt-8">
               No reservation requests yet

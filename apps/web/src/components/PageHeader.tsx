@@ -17,7 +17,7 @@ export function PageHeader() {
   const router = useRouter();
   const pathname = usePathname();
 
-  const dontShowManageAdminLinkPathnames = ['/', '/super-admin/manage'];
+  const dontShowManageAdminLinkPathnames = ['/super-admin/manage'];
 
   return (
     <header className="flex justify-between h-16 items-center border-b">
