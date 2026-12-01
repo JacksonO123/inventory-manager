@@ -40,6 +40,7 @@ import {
   useReservationCrudForItem,
   useReservationCrudForOrg
 } from '../../hooks/use-reservation-crud';
+import { useReservationStream } from '../../hooks/use-reservation-stream';
 import { useReservationsFor } from '../../hooks/use-reservations-for';
 import { useReservations } from '../../stores/reservations';
 import { useItemsFor } from '../../hooks/use-items-for';
@@ -135,6 +136,11 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
   }, [reservations, tempReservation, admin, superAdmin, userId]);
 
   const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
+
+  useReservationStream(org.id, () => {
+    const range = visibleRangeRef.current;
+    if (range !== null) fetchReservationsBetweenDates(range.start, range.end);
+  });
 
   const handleSelectEvent = (info: DateSelectInfo) => {
     if (session.data === null) return;
@@ -499,6 +505,11 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
     selected !== null ? items.find((i) => i.id === selected.reservation.itemId) : undefined;
 
   const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
+
+  useReservationStream(org.id, () => {
+    const range = visibleRangeRef.current;
+    if (range !== null) fetchReservationsBetweenDates(range.start, range.end);
+  });
 
   useEffect(() => {
     if (session.data === null) return;

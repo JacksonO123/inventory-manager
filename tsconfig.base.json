@@ -23,6 +23,7 @@
       "@invm/inventory-db-utils/schema": ["./packages/inventory-db-utils/src/schema.ts"],
       "@invm/environments": ["./packages/environments/src/index.ts"],
       "@invm/api-contracts/web": ["./packages/api-contracts/src/web/index.ts"],
+      "@invm/push-service": ["./packages/push-service/src/index.ts"],
       "@invm/environments/db": ["./packages/environments/src/apps/db/index.ts"],
       "@invm/api-contracts/schemas": ["./packages/api-contracts/src/schemas/index.ts"]
     }

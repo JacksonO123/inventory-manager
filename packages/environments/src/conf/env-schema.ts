@@ -15,6 +15,7 @@ export const envSchema = z.object({
     betterAuthSecret: z.string().min(1),
     googleClientId: z.string().min(1),
     googleClientSecret: z.string().min(1),
-    baseUrl: z.url()
+    baseUrl: z.url(),
+    pushServerUrl: z.url()
   })
 });
