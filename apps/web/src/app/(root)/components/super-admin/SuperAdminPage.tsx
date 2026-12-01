@@ -1,5 +1,6 @@
 import { PageContentWrapper } from '../../../../components/PageContentWrapper';
 import { RenderClientErrors } from '../../../../components/RenderClientErrors';
+import { PushStreamMount } from '../../../../components/PushStreamMount';
 import { tsrFactory } from '../../../../server/tsr-factory';
 import { SuperAdminContent } from './content';
 import { groupItems, tsrErrorMessage } from '../../../../utils/utils';
@@ -38,6 +39,7 @@ export async function SuperAdminPage() {
       <InitOrgs orgs={orgs} />
       <InitOrgPositions positions={positions} />
       <InitItems items={groupedItems} />
+      <PushStreamMount scopes={['orgs', 'items']} />
 
       <SuperAdminContent />
       <RenderClientErrors errors={errors} />

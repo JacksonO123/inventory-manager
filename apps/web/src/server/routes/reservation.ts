@@ -4,7 +4,12 @@ import { signStreamToken, STREAM_TOKEN_TTL_MS } from '@invm/push-service';
 import { createNextRoute } from '@ts-rest/next';
 import { unauthorizedResponse, forbiddenResponse } from './utils/constants';
 import { incomingHeadersToHeaders } from './utils/headers';
-import { buildReservationEvent, publishReservationEvent } from './utils/publish';
+import {
+  buildItemEvent,
+  buildReservationEvent,
+  publishItemEvent,
+  publishReservationEvent
+} from './utils/publish';
 import { auth } from '../auth';
 import { env } from '../../env';
 import { errorResponse } from './utils/errors';
@@ -294,22 +299,36 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
       return errorResponse(err);
     }
   },
-  getStreamToken: async ({ req, params }) => {
+  getStreamToken: async ({ req, body }) => {
     try {
       const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
       if (session === null) return unauthorizedResponse;
 
-      const [isSuperAdmin, memberOfOrg] = await Promise.all([
-        SuperAdmin.isSuperAdmin(session.user.id),
-        User.isMemberOfOrgById(session.user.id, params.orgId)
-      ]);
+      const isSuperAdmin = await SuperAdmin.isSuperAdmin(session.user.id);
+      const grantedScopes: string[] = [];
 
-      if (!isSuperAdmin && !memberOfOrg) {
-        return unauthorizedResponse;
+      for (const scope of body.scopes) {
+        if (scope === 'orgs') {
+          grantedScopes.push(scope);
+          continue;
+        }
+
+        if (scope === 'items') {
+          if (isSuperAdmin) grantedScopes.push(scope);
+          continue;
+        }
+
+        const orgMatch = /^org:(\d+)$/.exec(scope);
+        if (orgMatch !== null) {
+          const orgId = Number(orgMatch[1]);
+          if (isSuperAdmin || (await User.isMemberOfOrgById(session.user.id, orgId))) {
+            grantedScopes.push(scope);
+          }
+        }
       }
 
       const token = signStreamToken(
-        { userId: session.user.id, orgId: params.orgId },
+        { userId: session.user.id, scopes: grantedScopes },
         env.BETTER_AUTH_SECRET
       );
 
@@ -345,7 +364,13 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
         throw new HttpError(400, 'This reservation is not accepted');
       }
 
-      await Item.edit(reservation.values.itemId, { is_lent_out: true });
+      const [updatedItem, orgId] = await Promise.all([
+        Item.edit(reservation.values.itemId, { is_lent_out: true }),
+        Item.getOrgId(reservation.values.itemId)
+      ]);
+      if (orgId !== undefined) {
+        await publishItemEvent(buildItemEvent('updated', orgId, updatedItem.values));
+      }
 
       return { status: 200, body: {} };
     } catch (err) {

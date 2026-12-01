@@ -9,8 +9,15 @@ import { SuperAdmin } from '../model/SuperAdmin';
 import { Admin, AdminWithEmail } from '../model/Admin';
 import { OrgMember } from '../model/OrgMember';
 import { User } from '../model/User';
+import { buildOrgEvent, publishOrgEvent } from './utils/publish';
 
-jest.mock('@ts-rest/next', () => ({ createNextRoute: (_router: unknown, handlers: unknown) => handlers }));
+jest.mock('@ts-rest/next', () => ({
+  createNextRoute: (_router: unknown, handlers: unknown) => handlers
+}));
+jest.mock('./utils/publish', () => ({
+  buildOrgEvent: jest.fn(),
+  publishOrgEvent: jest.fn()
+}));
 jest.mock('../auth', () => ({ auth: { api: { getSession: jest.fn() } } }));
 jest.mock('../model/Org', () => ({
   Org: {
@@ -20,7 +27,8 @@ jest.mock('../model/Org', () => ({
     deleteById: jest.fn(),
     getByPath: jest.fn(),
     getInfoFromAdminUserId: jest.fn(),
-    getOrgsForUserId: jest.fn()
+    getOrgsForUserId: jest.fn(),
+    getRecipientUserIds: jest.fn()
   }
 }));
 jest.mock('../model/OrgPositions', () => ({
@@ -58,8 +66,12 @@ const mockedOrg = Org as unknown as {
   getByPath: jest.Mock;
   getInfoFromAdminUserId: jest.Mock;
   getOrgsForUserId: jest.Mock;
+  getRecipientUserIds: jest.Mock;
 };
-const mockedOrgPositions = OrgPositions as unknown as { getByUserId: jest.Mock; updateByUserId: jest.Mock };
+const mockedOrgPositions = OrgPositions as unknown as {
+  getByUserId: jest.Mock;
+  updateByUserId: jest.Mock;
+};
 const mockedIsSuperAdmin = (SuperAdmin as unknown as { isSuperAdmin: jest.Mock }).isSuperAdmin;
 const mockedAdmin = Admin as unknown as {
   isAdmin: jest.Mock;
@@ -144,13 +156,18 @@ describe('create', () => {
     expect(mockedOrg.create).not.toHaveBeenCalled();
   });
 
-  it('creates the org and returns its id', async () => {
+  it('creates the org, returns its id and publishes a created event to the resolved recipients', async () => {
     const body = { name: 'org1', description: null, svgDataUrl: null, path: 'org1' };
-    mockedOrg.create.mockResolvedValue({ values: { id: 1 } });
+    const values = { id: 1, ...body };
+    mockedOrg.create.mockResolvedValue({ values });
+    mockedOrg.getRecipientUserIds.mockResolvedValue(['sa1', 'sa2']);
 
     const result = await routes.create({ body, req });
 
     expect(mockedOrg.create).toHaveBeenCalledWith(body);
+    expect(mockedOrg.getRecipientUserIds).toHaveBeenCalledWith(1);
+    expect(buildOrgEvent).toHaveBeenCalledWith('created', values, ['sa1', 'sa2']);
+    expect(publishOrgEvent).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ status: 200, body: { id: 1 } });
   });
 });
@@ -204,13 +221,17 @@ describe('update', () => {
     expect(mockedOrg.update).not.toHaveBeenCalled();
   });
 
-  it('updates the org from the body', async () => {
+  it('updates the org from the body and publishes an updated event', async () => {
     const body = { id: 1, name: 'renamed' };
     mockedOrg.update.mockResolvedValue({ values: body });
+    mockedOrg.getRecipientUserIds.mockResolvedValue(['u1', 'u2']);
 
     const result = await routes.update({ body, req });
 
     expect(mockedOrg.update).toHaveBeenCalledWith(body);
+    expect(mockedOrg.getRecipientUserIds).toHaveBeenCalledWith(1);
+    expect(buildOrgEvent).toHaveBeenCalledWith('updated', body, ['u1', 'u2']);
+    expect(publishOrgEvent).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ status: 200, body: undefined });
   });
 });
@@ -225,12 +246,17 @@ describe('delete', () => {
     expect(mockedOrg.deleteById).not.toHaveBeenCalled();
   });
 
-  it('deletes the org by id', async () => {
-    mockedOrg.deleteById.mockResolvedValue(undefined);
+  it('deletes the org by id and publishes a deleted event to the pre-resolved recipients', async () => {
+    const values = { id: 1, name: 'org1' };
+    mockedOrg.getRecipientUserIds.mockResolvedValue(['u1', 'u2']);
+    mockedOrg.deleteById.mockResolvedValue({ values });
 
     const result = await routes.delete({ body: { id: 1 }, req });
 
+    expect(mockedOrg.getRecipientUserIds).toHaveBeenCalledWith(1);
     expect(mockedOrg.deleteById).toHaveBeenCalledWith(1);
+    expect(buildOrgEvent).toHaveBeenCalledWith('deleted', values, ['u1', 'u2']);
+    expect(publishOrgEvent).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ status: 200, body: undefined });
   });
 });
@@ -284,7 +310,10 @@ describe('getInfoForAdmin', () => {
     const orgValues = { id: 1, path: 'org1' };
     const itemValues = { id: 10, name: 'A' };
     mockedOrg.getInfoFromAdminUserId.mockResolvedValue([
-      { org: { values: orgValues }, items: [{ values: itemValues }, { values: { id: 11, name: 'B' } }] }
+      {
+        org: { values: orgValues },
+        items: [{ values: itemValues }, { values: { id: 11, name: 'B' } }]
+      }
     ]);
 
     const result = await routes.getInfoForAdmin({ req });
@@ -323,7 +352,11 @@ describe('addAdminMember', () => {
   it('returns 401 when the session is not a super admin', async () => {
     mockedIsSuperAdmin.mockResolvedValue(false);
 
-    const result = await routes.addAdminMember({ params: { orgPath: 'org1' }, body: { email: 'u2@b.com' }, req });
+    const result = await routes.addAdminMember({
+      params: { orgPath: 'org1' },
+      body: { email: 'u2@b.com' },
+      req
+    });
 
     expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
   });
@@ -332,7 +365,11 @@ describe('addAdminMember', () => {
     mockedUser.getByEmail.mockResolvedValue(undefined);
     mockedAdmin.isAdminByEmail.mockResolvedValue(true);
 
-    const result = await routes.addAdminMember({ params: { orgPath: 'org1' }, body: { email: 'missing@b.com' }, req });
+    const result = await routes.addAdminMember({
+      params: { orgPath: 'org1' },
+      body: { email: 'missing@b.com' },
+      req
+    });
 
     expect(result).toEqual({ status: 404, body: { message: 'User not found' } });
     expect(mockedOrgMember.createWithOrgPathAndEmail).not.toHaveBeenCalled();
@@ -342,7 +379,11 @@ describe('addAdminMember', () => {
     mockedUser.getByEmail.mockResolvedValue({ values: { id: 'u2' } });
     mockedAdmin.isAdminByEmail.mockResolvedValue(false);
 
-    const result = await routes.addAdminMember({ params: { orgPath: 'org1' }, body: { email: 'u2@b.com' }, req });
+    const result = await routes.addAdminMember({
+      params: { orgPath: 'org1' },
+      body: { email: 'u2@b.com' },
+      req
+    });
 
     expect(result).toEqual({ status: 500, body: { message: 'User to add is not an admin' } });
     expect(mockedOrgMember.createWithOrgPathAndEmail).not.toHaveBeenCalled();
@@ -353,7 +394,11 @@ describe('addAdminMember', () => {
     mockedAdmin.isAdminByEmail.mockResolvedValue(true);
     mockedOrgMember.createWithOrgPathAndEmail.mockResolvedValue({ values: { userId: 'u2' } });
 
-    const result = await routes.addAdminMember({ params: { orgPath: 'org1' }, body: { email: 'u2@b.com' }, req });
+    const result = await routes.addAdminMember({
+      params: { orgPath: 'org1' },
+      body: { email: 'u2@b.com' },
+      req
+    });
 
     expect(mockedOrgMember.createWithOrgPathAndEmail).toHaveBeenCalledWith('org1', 'u2@b.com');
     expect(result).toEqual({ status: 200, body: { userId: 'u2' } });
@@ -364,7 +409,11 @@ describe('removeAdminMember', () => {
   it('returns 401 when the session is not a super admin', async () => {
     mockedIsSuperAdmin.mockResolvedValue(false);
 
-    const result = await routes.removeAdminMember({ params: { orgPath: 'org1' }, body: { userId: 'u2' }, req });
+    const result = await routes.removeAdminMember({
+      params: { orgPath: 'org1' },
+      body: { userId: 'u2' },
+      req
+    });
 
     expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
   });
@@ -373,7 +422,11 @@ describe('removeAdminMember', () => {
     mockedUser.getById.mockResolvedValue(undefined);
     mockedAdmin.isAdmin.mockResolvedValue(true);
 
-    const result = await routes.removeAdminMember({ params: { orgPath: 'org1' }, body: { userId: 'missing' }, req });
+    const result = await routes.removeAdminMember({
+      params: { orgPath: 'org1' },
+      body: { userId: 'missing' },
+      req
+    });
 
     expect(result).toEqual({ status: 404, body: { message: 'User not found' } });
     expect(mockedOrgMember.removeByIdFromOrgByPath).not.toHaveBeenCalled();
@@ -383,9 +436,16 @@ describe('removeAdminMember', () => {
     mockedUser.getById.mockResolvedValue({ values: { id: 'u2' } });
     mockedAdmin.isAdmin.mockResolvedValue(false);
 
-    const result = await routes.removeAdminMember({ params: { orgPath: 'org1' }, body: { userId: 'u2' }, req });
+    const result = await routes.removeAdminMember({
+      params: { orgPath: 'org1' },
+      body: { userId: 'u2' },
+      req
+    });
 
-    expect(result).toEqual({ status: 500, body: { message: 'Cannot remove member as admin, they are not admin' } });
+    expect(result).toEqual({
+      status: 500,
+      body: { message: 'Cannot remove member as admin, they are not admin' }
+    });
     expect(mockedOrgMember.removeByIdFromOrgByPath).not.toHaveBeenCalled();
   });
 
@@ -394,7 +454,11 @@ describe('removeAdminMember', () => {
     mockedAdmin.isAdmin.mockResolvedValue(true);
     mockedOrgMember.removeByIdFromOrgByPath.mockResolvedValue(undefined);
 
-    const result = await routes.removeAdminMember({ params: { orgPath: 'org1' }, body: { userId: 'u2' }, req });
+    const result = await routes.removeAdminMember({
+      params: { orgPath: 'org1' },
+      body: { userId: 'u2' },
+      req
+    });
 
     expect(mockedOrgMember.removeByIdFromOrgByPath).toHaveBeenCalledWith('org1', 'u2');
     expect(result).toEqual({ status: 200, body: undefined });
@@ -405,7 +469,10 @@ describe('isValidNewAdminMember', () => {
   it('returns 401 when the session is not a super admin', async () => {
     mockedIsSuperAdmin.mockResolvedValue(false);
 
-    const result = await routes.isValidNewAdminMember({ body: { email: 'u2@b.com', orgPath: 'org1' }, req });
+    const result = await routes.isValidNewAdminMember({
+      body: { email: 'u2@b.com', orgPath: 'org1' },
+      req
+    });
 
     expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
   });
@@ -414,7 +481,10 @@ describe('isValidNewAdminMember', () => {
     mockedUser.getByEmail.mockResolvedValue(undefined);
     mockedAdmin.getByUserEmail.mockResolvedValue({ values: { userId: 'u2' } });
 
-    const result = await routes.isValidNewAdminMember({ body: { email: 'missing@b.com', orgPath: 'org1' }, req });
+    const result = await routes.isValidNewAdminMember({
+      body: { email: 'missing@b.com', orgPath: 'org1' },
+      req
+    });
 
     expect(result).toEqual({ status: 200, body: { valid: false, error: 'User does not exist' } });
   });
@@ -423,7 +493,10 @@ describe('isValidNewAdminMember', () => {
     mockedUser.getByEmail.mockResolvedValue({ values: { id: 'u2' } });
     mockedAdmin.getByUserEmail.mockResolvedValue(undefined);
 
-    const result = await routes.isValidNewAdminMember({ body: { email: 'u2@b.com', orgPath: 'org1' }, req });
+    const result = await routes.isValidNewAdminMember({
+      body: { email: 'u2@b.com', orgPath: 'org1' },
+      req
+    });
 
     expect(result).toEqual({ status: 200, body: { valid: false, error: 'User is not admin' } });
   });
@@ -433,10 +506,16 @@ describe('isValidNewAdminMember', () => {
     mockedAdmin.getByUserEmail.mockResolvedValue({ values: { userId: 'u2' } });
     mockedOrgMember.getBelongsToPaths.mockResolvedValue(['org1', 'other']);
 
-    const result = await routes.isValidNewAdminMember({ body: { email: 'u2@b.com', orgPath: 'org1' }, req });
+    const result = await routes.isValidNewAdminMember({
+      body: { email: 'u2@b.com', orgPath: 'org1' },
+      req
+    });
 
     expect(mockedOrgMember.getBelongsToPaths).toHaveBeenCalledWith('u2');
-    expect(result).toEqual({ status: 200, body: { valid: false, error: 'User already belongs to org' } });
+    expect(result).toEqual({
+      status: 200,
+      body: { valid: false, error: 'User already belongs to org' }
+    });
   });
 
   it('reports a valid member', async () => {
@@ -444,7 +523,10 @@ describe('isValidNewAdminMember', () => {
     mockedAdmin.getByUserEmail.mockResolvedValue({ values: { userId: 'u2' } });
     mockedOrgMember.getBelongsToPaths.mockResolvedValue(['other']);
 
-    const result = await routes.isValidNewAdminMember({ body: { email: 'u2@b.com', orgPath: 'org1' }, req });
+    const result = await routes.isValidNewAdminMember({
+      body: { email: 'u2@b.com', orgPath: 'org1' },
+      req
+    });
 
     expect(result).toEqual({ status: 200, body: { valid: true } });
   });
@@ -455,7 +537,11 @@ describe('addUserMember', () => {
     mockedIsSuperAdmin.mockResolvedValue(false);
     mockedAdmin.isAdmin.mockResolvedValue(false);
 
-    const result = await routes.addUserMember({ params: { orgPath: 'org1' }, body: { email: 'u2@b.com' }, req });
+    const result = await routes.addUserMember({
+      params: { orgPath: 'org1' },
+      body: { email: 'u2@b.com' },
+      req
+    });
 
     expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
   });
@@ -465,7 +551,11 @@ describe('addUserMember', () => {
     mockedAdmin.isAdminByEmail.mockResolvedValue(false);
     mockedIsSuperAdmin.mockResolvedValue(false);
 
-    const result = await routes.addUserMember({ params: { orgPath: 'org1' }, body: { email: 'missing@b.com' }, req });
+    const result = await routes.addUserMember({
+      params: { orgPath: 'org1' },
+      body: { email: 'missing@b.com' },
+      req
+    });
 
     expect(result).toEqual({ status: 404, body: { message: 'User not found' } });
   });
@@ -475,7 +565,11 @@ describe('addUserMember', () => {
     mockedAdmin.isAdminByEmail.mockResolvedValue(true);
     mockedIsSuperAdmin.mockResolvedValue(false);
 
-    const result = await routes.addUserMember({ params: { orgPath: 'org1' }, body: { email: 'u2@b.com' }, req });
+    const result = await routes.addUserMember({
+      params: { orgPath: 'org1' },
+      body: { email: 'u2@b.com' },
+      req
+    });
 
     expect(result).toEqual({ status: 500, body: { message: 'Cannot add admin as user member' } });
     expect(mockedOrgMember.createWithOrgPathAndEmail).not.toHaveBeenCalled();
@@ -486,9 +580,15 @@ describe('addUserMember', () => {
     mockedAdmin.isAdminByEmail.mockResolvedValue(false);
     mockedIsSuperAdmin.mockResolvedValue(false);
     // isSuperAdminByEmail is a separate static on the mocked SuperAdmin.
-    (SuperAdmin as unknown as { isSuperAdminByEmail: jest.Mock }).isSuperAdminByEmail.mockResolvedValue(true);
+    (
+      SuperAdmin as unknown as { isSuperAdminByEmail: jest.Mock }
+    ).isSuperAdminByEmail.mockResolvedValue(true);
 
-    const result = await routes.addUserMember({ params: { orgPath: 'org1' }, body: { email: 'u2@b.com' }, req });
+    const result = await routes.addUserMember({
+      params: { orgPath: 'org1' },
+      body: { email: 'u2@b.com' },
+      req
+    });
 
     expect(result).toEqual({ status: 500, body: { message: 'Cannot add admin as user member' } });
   });
@@ -497,10 +597,16 @@ describe('addUserMember', () => {
     mockedUser.getByEmail.mockResolvedValue({ values: { id: 'u2' } });
     mockedAdmin.isAdminByEmail.mockResolvedValue(false);
     mockedIsSuperAdmin.mockResolvedValue(false);
-    (SuperAdmin as unknown as { isSuperAdminByEmail: jest.Mock }).isSuperAdminByEmail.mockResolvedValue(false);
+    (
+      SuperAdmin as unknown as { isSuperAdminByEmail: jest.Mock }
+    ).isSuperAdminByEmail.mockResolvedValue(false);
     mockedOrgMember.createWithOrgPathAndEmail.mockResolvedValue({ values: { userId: 'u2' } });
 
-    const result = await routes.addUserMember({ params: { orgPath: 'org1' }, body: { email: 'u2@b.com' }, req });
+    const result = await routes.addUserMember({
+      params: { orgPath: 'org1' },
+      body: { email: 'u2@b.com' },
+      req
+    });
 
     expect(mockedOrgMember.createWithOrgPathAndEmail).toHaveBeenCalledWith('org1', 'u2@b.com');
     expect(result).toEqual({ status: 200, body: { userId: 'u2' } });
@@ -512,7 +618,11 @@ describe('removeUserMember', () => {
     mockedIsSuperAdmin.mockResolvedValue(false);
     mockedAdmin.isAdmin.mockResolvedValue(false);
 
-    const result = await routes.removeUserMember({ params: { orgPath: 'org1' }, body: { userId: 'u2' }, req });
+    const result = await routes.removeUserMember({
+      params: { orgPath: 'org1' },
+      body: { userId: 'u2' },
+      req
+    });
 
     expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
   });
@@ -523,7 +633,11 @@ describe('removeUserMember', () => {
     mockedUser.getById.mockResolvedValue(undefined);
     mockedAdmin.isAdmin.mockResolvedValueOnce(true).mockResolvedValue(false);
 
-    const result = await routes.removeUserMember({ params: { orgPath: 'org1' }, body: { userId: 'missing' }, req });
+    const result = await routes.removeUserMember({
+      params: { orgPath: 'org1' },
+      body: { userId: 'missing' },
+      req
+    });
 
     expect(result).toEqual({ status: 404, body: { message: 'User not found' } });
   });
@@ -533,9 +647,16 @@ describe('removeUserMember', () => {
     mockedAdmin.isAdmin.mockResolvedValueOnce(true).mockResolvedValue(true);
     mockedIsSuperAdmin.mockResolvedValue(false);
 
-    const result = await routes.removeUserMember({ params: { orgPath: 'org1' }, body: { userId: 'u2' }, req });
+    const result = await routes.removeUserMember({
+      params: { orgPath: 'org1' },
+      body: { userId: 'u2' },
+      req
+    });
 
-    expect(result).toEqual({ status: 500, body: { message: 'Cannot remove admin as user member' } });
+    expect(result).toEqual({
+      status: 500,
+      body: { message: 'Cannot remove admin as user member' }
+    });
     expect(mockedOrgMember.removeByIdFromOrgByPath).not.toHaveBeenCalled();
   });
 
@@ -546,7 +667,11 @@ describe('removeUserMember', () => {
     mockedIsSuperAdmin.mockResolvedValue(false);
     mockedOrgMember.removeByIdFromOrgByPath.mockResolvedValue(undefined);
 
-    const result = await routes.removeUserMember({ params: { orgPath: 'org1' }, body: { userId: 'u2' }, req });
+    const result = await routes.removeUserMember({
+      params: { orgPath: 'org1' },
+      body: { userId: 'u2' },
+      req
+    });
 
     expect(mockedOrgMember.removeByIdFromOrgByPath).toHaveBeenCalledWith('org1', 'u2');
     expect(result).toEqual({ status: 200, body: undefined });
@@ -587,7 +712,9 @@ describe('isValidNewUserMember', () => {
     mockedUser.getByEmail.mockResolvedValue({ values: { id: 'u2' } });
     mockedAdmin.isAdminByEmail.mockResolvedValue(false);
     mockedIsSuperAdmin.mockResolvedValue(false);
-    (SuperAdmin as unknown as { isSuperAdminByEmail: jest.Mock }).isSuperAdminByEmail.mockResolvedValue(false);
+    (
+      SuperAdmin as unknown as { isSuperAdminByEmail: jest.Mock }
+    ).isSuperAdminByEmail.mockResolvedValue(false);
 
     const result = await routes.isValidNewUserMember({ body: { email: 'u2@b.com' }, req });
 
@@ -654,6 +781,12 @@ describe('getOrgsForUser', () => {
     const result = await routes.getOrgsForUser({ req });
 
     expect(mockedOrg.getOrgsForUserId).toHaveBeenCalledWith('u1');
-    expect(result).toEqual({ status: 200, body: [{ id: 1, path: 'org1' }, { id: 2, path: 'org2' }] });
+    expect(result).toEqual({
+      status: 200,
+      body: [
+        { id: 1, path: 'org1' },
+        { id: 2, path: 'org2' }
+      ]
+    });
   });
 });

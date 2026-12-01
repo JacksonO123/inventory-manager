@@ -84,10 +84,13 @@ describe('Item.getAllGroupByOrgs', () => {
 });
 
 describe('Item.edit', () => {
-  it('updates the item with the given values', async () => {
-    fakeDb.queue([{ id: 1 }]);
+  it('updates the item and returns the updated row', async () => {
+    fakeDb.queue([itemRow]);
 
-    await expect(Item.edit(1, { name: 'USB cable' })).resolves.toBeUndefined();
+    const item = await Item.edit(1, { name: 'USB cable' });
+
+    expect(item).toBeInstanceOf(Item);
+    expect(item.values).toEqual(itemRow);
 
     expect(fakeDb.db.update).toHaveBeenCalledWith(itemTable);
     expect(fakeDb.lastBuilder.set).toHaveBeenCalledWith({ name: 'USB cable' });
@@ -104,10 +107,13 @@ describe('Item.edit', () => {
 });
 
 describe('Item.delete', () => {
-  it('deletes the item without a follow-up lookup', async () => {
-    fakeDb.queue([{ id: 1 }]);
+  it('deletes the item without a follow-up lookup and returns the deleted row', async () => {
+    fakeDb.queue([itemRow]);
 
-    await expect(Item.delete(1)).resolves.toBeUndefined();
+    const item = await Item.delete(1);
+
+    expect(item).toBeInstanceOf(Item);
+    expect(item.values).toEqual(itemRow);
 
     expect(fakeDb.db.delete).toHaveBeenCalledWith(itemTable);
     expect(fakeDb.db.select).not.toHaveBeenCalled();

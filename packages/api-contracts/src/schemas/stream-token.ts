@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const streamTokenPayloadSchema = z.object({
   userId: z.string().min(1),
-  orgId: z.number().int().positive()
+  scopes: z.array(z.string().min(1))
 });
 
 export type StreamTokenPayload = z.infer<typeof streamTokenPayloadSchema>;

@@ -8,6 +8,7 @@ import { unauthorizedResponse } from './utils/constants';
 import { Admin } from '../model/Admin';
 import { SuperAdmin } from '../model/SuperAdmin';
 import { User } from '../model/User';
+import { buildItemEvent, publishItemEvent } from './utils/publish';
 
 export const nextItemRoute = createNextRoute(rootWebRouter.item, {
   createItem: async ({ body, req }) => {
@@ -21,6 +22,9 @@ export const nextItemRoute = createNextRoute(rootWebRouter.item, {
       if (!isAdmin && !isSuperAdmin) return unauthorizedResponse;
       const { orgId, ...partialItem } = body;
       const createdItem = await Item.create(partialItem, orgId);
+
+      await publishItemEvent(buildItemEvent('created', orgId, createdItem.values));
+
       return {
         status: 200,
         body: {
@@ -78,7 +82,13 @@ export const nextItemRoute = createNextRoute(rootWebRouter.item, {
         SuperAdmin.isSuperAdmin(session.user.id)
       ]);
       if (!isAdmin && !isSuperAdmin) return unauthorizedResponse;
-      await Item.edit(params.id, body);
+      const [updatedItem, orgId] = await Promise.all([
+        Item.edit(params.id, body),
+        Item.getOrgId(params.id)
+      ]);
+      if (orgId !== undefined) {
+        await publishItemEvent(buildItemEvent('updated', orgId, updatedItem.values));
+      }
       return { status: 200, body: { id: params.id } };
     } catch (err) {
       return errorResponse(err);
@@ -96,7 +106,13 @@ export const nextItemRoute = createNextRoute(rootWebRouter.item, {
       ]);
       if (!isAdmin && !isSuperAdmin) return unauthorizedResponse;
 
-      await Item.edit(params.id, { is_lent_out: body.is_lent_out });
+      const [updatedItem, orgId] = await Promise.all([
+        Item.edit(params.id, { is_lent_out: body.is_lent_out }),
+        Item.getOrgId(params.id)
+      ]);
+      if (orgId !== undefined) {
+        await publishItemEvent(buildItemEvent('updated', orgId, updatedItem.values));
+      }
 
       return { status: 200, body: { id: params.id } };
     } catch (err) {
@@ -113,7 +129,11 @@ export const nextItemRoute = createNextRoute(rootWebRouter.item, {
         SuperAdmin.isSuperAdmin(session.user.id)
       ]);
       if (!isAdmin && !isSuperAdmin) return unauthorizedResponse;
-      await Item.delete(params.id);
+      const orgId = await Item.getOrgId(params.id);
+      const deletedItem = await Item.delete(params.id);
+      if (orgId !== undefined) {
+        await publishItemEvent(buildItemEvent('deleted', orgId, deletedItem.values));
+      }
       return { status: 200, body: { id: params.id } };
     } catch (err) {
       return errorResponse(err);

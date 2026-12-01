@@ -49,17 +49,18 @@ export class Item {
       .update(itemTable)
       .set(values)
       .where(eq(itemTable.id, itemId))
-      .returning({ id: itemTable.id });
+      .returning();
     if (!updated) throw new HttpError(404, 'Item not found');
+    return new Item(updated);
   }
 
   static async delete(itemId: number) {
     const [deleted] = await db
       .delete(itemTable)
       .where(and(eq(itemTable.id, itemId), eq(itemTable.is_lent_out, false)))
-      .returning({ id: itemTable.id });
+      .returning();
 
-    if (deleted) return;
+    if (deleted) return new Item(deleted);
 
     const [existing] = await db
       .select({ id: itemTable.id })
@@ -73,7 +74,16 @@ export class Item {
 
     throw new HttpError(409, 'Item is currently lent out');
   }
-  
+
+  static async getOrgId(itemId: number) {
+    const [res] = await db
+      .select({ orgId: orgItemTable.orgId })
+      .from(orgItemTable)
+      .where(eq(orgItemTable.itemId, itemId))
+      .limit(1);
+    return res?.orgId;
+  }
+
   static async isInOrg(itemId: number, orgId: number) {
     const res = await db
       .select({ id: orgItemTable.id })

@@ -10,6 +10,7 @@ import { User } from '../model/User';
 import { Admin } from '../model/Admin';
 import { Item } from '../model/Item';
 import { HttpError } from '../errors';
+import { buildItemEvent, publishItemEvent } from './utils/publish';
 
 const mockStreamTokenSecret = 'test-stream-token-secret';
 
@@ -21,7 +22,11 @@ jest.mock('@ts-rest/next', () => ({
 }));
 jest.mock('./utils/publish', () => ({
   buildReservationEvent: jest.fn(),
-  publishReservationEvent: jest.fn()
+  publishReservationEvent: jest.fn(),
+  buildOrgEvent: jest.fn(),
+  publishOrgEvent: jest.fn(),
+  buildItemEvent: jest.fn(),
+  publishItemEvent: jest.fn()
 }));
 jest.mock('../auth', () => ({ auth: { api: { getSession: jest.fn() } } }));
 jest.mock('../model/Reservation', () => ({
@@ -43,7 +48,9 @@ jest.mock('../model/User', () => ({
   User: { isMemberOfOrgById: jest.fn(), getByEmail: jest.fn(), getById: jest.fn() }
 }));
 jest.mock('../model/Admin', () => ({ Admin: { isAdmin: jest.fn() } }));
-jest.mock('../model/Item', () => ({ Item: { isInOrg: jest.fn(), edit: jest.fn() } }));
+jest.mock('../model/Item', () => ({
+  Item: { isInOrg: jest.fn(), edit: jest.fn(), getOrgId: jest.fn() }
+}));
 
 const mockedGetSession = (auth as unknown as { api: { getSession: jest.Mock } }).api.getSession;
 const mockedReservation = Reservation as unknown as {
@@ -65,6 +72,7 @@ const mockedIsAdmin = (Admin as unknown as { isAdmin: jest.Mock }).isAdmin;
 const mockedGetByEmail = (User as unknown as { getByEmail: jest.Mock }).getByEmail;
 const mockedIsInOrg = (Item as unknown as { isInOrg: jest.Mock }).isInOrg;
 const mockedItemEdit = (Item as unknown as { edit: jest.Mock }).edit;
+const mockedItemGetOrgId = (Item as unknown as { getOrgId: jest.Mock }).getOrgId;
 
 const session = { user: { id: 'u1', email: 'a@b.com' } };
 const req = { headers: {} } as unknown as Request;
@@ -88,7 +96,7 @@ const routes = reservationRoute as unknown as {
   deleteReservation: (input: { body: unknown; req: Request }) => Promise<RouteResult>;
   accept: (input: { body: unknown; req: Request }) => Promise<RouteResult>;
   reject: (input: { body: unknown; req: Request }) => Promise<RouteResult>;
-  getStreamToken: (input: { params: unknown; req: Request }) => Promise<RouteResult>;
+  getStreamToken: (input: { body: unknown; req: Request }) => Promise<RouteResult>;
   checkOut: (input: { body: unknown; req: Request }) => Promise<RouteResult>;
   getWithOrgPath: (input: { params: unknown; req: Request }) => Promise<RouteResult>;
 };
@@ -809,53 +817,106 @@ describe('getStreamToken', () => {
   it('returns 401 when there is no session', async () => {
     mockedGetSession.mockResolvedValue(null);
 
-    const result = await routes.getStreamToken({ params: { orgId: 5 }, req });
+    const result = await routes.getStreamToken({ body: { scopes: ['org:5'] }, req });
 
     expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
   });
 
-  it('returns 401 when the user is neither an admin nor a member of the org', async () => {
+  it('grants the orgs scope to any signed-in user', async () => {
     mockedIsSuperAdmin.mockResolvedValue(false);
-    mockedIsMemberOfOrgById.mockResolvedValue(false);
 
-    const result = await routes.getStreamToken({ params: { orgId: 5 }, req });
-
-    expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
-  });
-
-  it('returns a verifiable token for org members', async () => {
-    mockedIsSuperAdmin.mockResolvedValue(false);
-    mockedIsMemberOfOrgById.mockResolvedValue(true);
-
-    const result = await routes.getStreamToken({ params: { orgId: 5 }, req });
+    const result = await routes.getStreamToken({ body: { scopes: ['orgs'] }, req });
 
     expect(result.status).toBe(200);
     const body = result.body as { token: string; expiresInMs: number };
     expect(body.expiresInMs).toBeGreaterThan(0);
     expect(verifyStreamToken(body.token, mockStreamTokenSecret)).toEqual({
       userId: 'u1',
-      orgId: 5
+      scopes: ['orgs']
     });
   });
 
-  it('returns a verifiable token for super admins without org membership', async () => {
-    mockedIsSuperAdmin.mockResolvedValue(true);
-    mockedIsMemberOfOrgById.mockResolvedValue(false);
+  it('grants an org scope to members of that org', async () => {
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedIsMemberOfOrgById.mockResolvedValue(true);
 
-    const result = await routes.getStreamToken({ params: { orgId: 5 }, req });
+    const result = await routes.getStreamToken({ body: { scopes: ['org:5'] }, req });
 
     expect(result.status).toBe(200);
     const body = result.body as { token: string };
     expect(verifyStreamToken(body.token, mockStreamTokenSecret)).toEqual({
       userId: 'u1',
-      orgId: 5
+      scopes: ['org:5']
+    });
+  });
+
+  it('denies an org scope to non-members', async () => {
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedIsMemberOfOrgById.mockResolvedValue(false);
+
+    const result = await routes.getStreamToken({ body: { scopes: ['org:5'] }, req });
+
+    expect(result.status).toBe(200);
+    const body = result.body as { token: string };
+    expect(verifyStreamToken(body.token, mockStreamTokenSecret)).toEqual({
+      userId: 'u1',
+      scopes: []
+    });
+  });
+
+  it('grants an org scope to super admins without membership', async () => {
+    mockedIsSuperAdmin.mockResolvedValue(true);
+    mockedIsMemberOfOrgById.mockResolvedValue(false);
+
+    const result = await routes.getStreamToken({ body: { scopes: ['org:5'] }, req });
+
+    expect(result.status).toBe(200);
+    const body = result.body as { token: string };
+    expect(verifyStreamToken(body.token, mockStreamTokenSecret)).toEqual({
+      userId: 'u1',
+      scopes: ['org:5']
+    });
+  });
+
+  it('grants the items scope only to super admins', async () => {
+    mockedIsSuperAdmin.mockResolvedValue(false);
+
+    const denied = await routes.getStreamToken({ body: { scopes: ['items'] }, req });
+    expect(
+      verifyStreamToken((denied.body as { token: string }).token, mockStreamTokenSecret)
+    ).toEqual({
+      userId: 'u1',
+      scopes: []
+    });
+
+    mockedIsSuperAdmin.mockResolvedValue(true);
+
+    const granted = await routes.getStreamToken({ body: { scopes: ['items'] }, req });
+    expect(
+      verifyStreamToken((granted.body as { token: string }).token, mockStreamTokenSecret)
+    ).toEqual({
+      userId: 'u1',
+      scopes: ['items']
+    });
+  });
+
+  it('ignores unrecognized scopes', async () => {
+    mockedIsSuperAdmin.mockResolvedValue(false);
+
+    const result = await routes.getStreamToken({ body: { scopes: ['bogus', 'org:'] }, req });
+
+    expect(result.status).toBe(200);
+    const body = result.body as { token: string };
+    expect(verifyStreamToken(body.token, mockStreamTokenSecret)).toEqual({
+      userId: 'u1',
+      scopes: []
     });
   });
 
   it('maps an HttpError via errorResponse', async () => {
     mockedIsSuperAdmin.mockRejectedValue(new HttpError(404, 'Org not found'));
 
-    const result = await routes.getStreamToken({ params: { orgId: 5 }, req });
+    const result = await routes.getStreamToken({ body: { scopes: ['orgs'] }, req });
 
     expect(result).toEqual({ status: 404, body: { message: 'Org not found' } });
   });
@@ -949,13 +1010,25 @@ describe('checkOut', () => {
     expect(mockedItemEdit).not.toHaveBeenCalled();
   });
 
-  it('marks the item as lent out when the borrower checks out', async () => {
+  it('marks the item as lent out and publishes an item event when the borrower checks out', async () => {
+    const itemValues = {
+      id: 1,
+      name: 'HDMI cable',
+      description: null,
+      is_available: true,
+      is_lent_out: true,
+      is_damaged: false
+    };
     mockedReservation.getById.mockResolvedValue(reservation);
-    mockedItemEdit.mockResolvedValue(undefined);
+    mockedItemEdit.mockResolvedValue({ values: itemValues });
+    mockedItemGetOrgId.mockResolvedValue(5);
 
     const result = await routes.checkOut({ body: { reservationId: 5 }, req });
 
     expect(mockedItemEdit).toHaveBeenCalledWith(1, { is_lent_out: true });
+    expect(mockedItemGetOrgId).toHaveBeenCalledWith(1);
+    expect(buildItemEvent).toHaveBeenCalledWith('updated', 5, itemValues);
+    expect(publishItemEvent).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ status: 200, body: {} });
   });
 });

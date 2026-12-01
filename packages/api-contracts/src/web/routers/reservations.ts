@@ -134,10 +134,10 @@ export const reservationRouter = c.router(
       }
     },
     getStreamToken: {
-      path: '/stream-token/:orgId',
-      method: 'GET',
-      pathParams: z.object({
-        orgId: z.coerce.number().int().gte(0)
+      path: '/stream-token',
+      method: 'POST',
+      body: z.object({
+        scopes: z.array(z.string().min(1)).min(1)
       }),
       responses: {
         200: z.object({

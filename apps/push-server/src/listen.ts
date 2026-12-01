@@ -2,15 +2,25 @@ import { EventEmitter } from 'events';
 import type { Client, Notification } from 'pg';
 import { createListenClient } from './db';
 import {
+  ITEM_EVENTS_CHANNEL,
+  ORG_EVENTS_CHANNEL,
   RESERVATION_EVENTS_CHANNEL,
+  itemEventSchema,
+  orgEventSchema,
   reservationEventSchema,
-  type ReservationEvent
+  type PushEvent
 } from '@invm/api-contracts/schemas';
 
 const INITIAL_RETRY_MS = 1000;
 const MAX_RETRY_MS = 15000;
 
-export class ReservationListener extends EventEmitter {
+const CHANNELS = [
+  { channel: RESERVATION_EVENTS_CHANNEL, schema: reservationEventSchema },
+  { channel: ORG_EVENTS_CHANNEL, schema: orgEventSchema },
+  { channel: ITEM_EVENTS_CHANNEL, schema: itemEventSchema }
+] as const;
+
+export class PushListener extends EventEmitter {
   private client: Client | null = null;
   private closed = false;
   private connecting = false;
@@ -42,9 +52,11 @@ export class ReservationListener extends EventEmitter {
 
     try {
       await client.connect();
-      await client.query(`LISTEN ${RESERVATION_EVENTS_CHANNEL}`);
+      for (const { channel } of CHANNELS) {
+        await client.query(`LISTEN ${channel}`);
+        console.log(`[push-server] listening on channel ${channel}`);
+      }
       this.retryDelayMs = INITIAL_RETRY_MS;
-      console.log(`[push-server] listening on channel ${RESERVATION_EVENTS_CHANNEL}`);
     } catch (err) {
       console.error('[push-server] failed to open listen connection:', err);
       await this.teardown();
@@ -64,14 +76,16 @@ export class ReservationListener extends EventEmitter {
       return;
     }
 
-    const result = reservationEventSchema.safeParse(parsed);
+    const entry = CHANNELS.find(({ channel }) => channel === msg.channel);
+    if (entry === undefined) return;
+
+    const result = entry.schema.safeParse(parsed);
     if (!result.success) {
       console.error('[push-server] dropped notification that failed validation', result.error);
       return;
     }
 
-    const event = result.data as ReservationEvent;
-    this.emit('event', event);
+    this.emit('event', result.data as PushEvent);
   }
 
   private async teardown() {

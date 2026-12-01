@@ -6,6 +6,7 @@ import { unauthorizedResponse } from './utils/constants';
 import { auth } from '../auth';
 import { incomingHeadersToHeaders } from './utils/headers';
 import { OrgPositions } from '../model/OrgPositions';
+import { buildOrgEvent, publishOrgEvent } from './utils/publish';
 import { SuperAdmin } from '../model/SuperAdmin';
 import { Admin, AdminWithEmail } from '../model/Admin';
 import { OrgMember } from '../model/OrgMember';
@@ -35,6 +36,11 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
       if (!isSuperAdmin) return unauthorizedResponse;
 
       const org = await Org.create(body);
+
+      await publishOrgEvent(
+        buildOrgEvent('created', org.values, await Org.getRecipientUserIds(org.values.id))
+      );
+
       return { status: 200, body: { id: org.values.id } };
     } catch (err) {
       return errorResponse(err);
@@ -78,7 +84,11 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
       const isSuperAdmin = await SuperAdmin.isSuperAdmin(session.user.id);
       if (!isSuperAdmin) return unauthorizedResponse;
 
-      await Org.update(body);
+      const org = await Org.update(body);
+
+      await publishOrgEvent(
+        buildOrgEvent('updated', org.values, await Org.getRecipientUserIds(org.values.id))
+      );
 
       return { status: 200, body: undefined };
     } catch (err) {
@@ -93,7 +103,10 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
       const isSuperAdmin = await SuperAdmin.isSuperAdmin(session.user.id);
       if (!isSuperAdmin) return unauthorizedResponse;
 
-      await Org.deleteById(body.id);
+      const recipientUserIds = await Org.getRecipientUserIds(body.id);
+      const org = await Org.deleteById(body.id);
+
+      await publishOrgEvent(buildOrgEvent('deleted', org.values, recipientUserIds));
 
       return { status: 200, body: undefined };
     } catch (err) {

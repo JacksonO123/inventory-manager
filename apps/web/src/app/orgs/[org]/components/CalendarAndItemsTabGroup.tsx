@@ -8,10 +8,11 @@ import { ItemsManager } from './ItemsManager.tsx';
 import { Button } from '../../../../components/ui/button';
 import { Plus } from 'lucide-react';
 import { cn } from 'cn';
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { ReservationRequestCard } from './ReservationRequestPreview';
 import { useReservationCrudForOrg } from '../../../../hooks/use-reservation-crud';
 import { useRequests } from '../../../../hooks/use-requests';
+import { usePushStream } from '../../../../hooks/use-push-stream';
 
 type SuperAdminTabGroupProps = {
   org: Org;
@@ -19,8 +20,14 @@ type SuperAdminTabGroupProps = {
 
 export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
   const requests = useRequests();
-  const { accept, setCanceled } = useReservationCrudForOrg(org.id);
+  const { accept, setCanceled, fetchReservationsBetweenDates } = useReservationCrudForOrg(org.id);
   const calendarId = useId();
+  const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
+
+  usePushStream([`org:${org.id}`, 'orgs'], () => {
+    const range = visibleRangeRef.current;
+    if (range !== null) fetchReservationsBetweenDates(range.start, range.end);
+  });
 
   const [tab, setTab] = useLocalStorage<string | null>({
     key: `calendar-and-items-tab-group-${org.path}-state`,
@@ -48,7 +55,11 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
         </TabGroup>
         <TabContent tab="calendar">
           <div className="h-8" />
-          <OrgItemCalendarSummary className="h-full min-h-140" org={org} />
+          <OrgItemCalendarSummary
+            className="h-full min-h-140"
+            org={org}
+            visibleRangeRef={visibleRangeRef}
+          />
         </TabContent>
         <TabContent tab="items">
           <ItemsManager
@@ -65,6 +76,11 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
         </TabContent>
         <TabContent tab="reservation-requests">
           <div className="h-8" />
+          {requests.length === 0 && (
+            <div className="w-full text-center text-muted-foreground pt-8">
+              No reservation requests yet
+            </div>
+          )}
           {requests.map((req, index) => (
             <ReservationRequestCard
               req={req}
