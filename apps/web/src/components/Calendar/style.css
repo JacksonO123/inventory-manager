@@ -14,18 +14,17 @@
   cursor: move;
 }
 
-/* grip on the bottom edge so it is obvious it can be dragged */
+/* grip just above the bottom edge so it is obvious it can be dragged */
 .event-draft::after {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: -3px;
+  bottom: 4px;
   width: 28px;
-  height: 5px;
+  height: 4px;
   transform: translateX(-50%);
   border-radius: 9999px;
   background: var(--fc-event-color, currentColor);
-  box-shadow: 0 0 0 2px white;
   pointer-events: none;
 }
 

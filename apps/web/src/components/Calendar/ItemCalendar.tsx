@@ -58,7 +58,7 @@ const DETAIL_PANEL_ESTIMATED_HEIGHT = 200;
 const CLICK_DRAG_THRESHOLD_PX = 5;
 // a click can wobble across a slot edge and select two slots, so treat small moves as a click
 const CLICK_JITTER_PX = 10;
-const CLICK_BOOKING_MINUTES = 15;
+const CLICK_BOOKING_MINUTES = 30;
 
 function positionDetailPanel(x: number, y: number, panelHeight: number) {
   const left = Math.min(
