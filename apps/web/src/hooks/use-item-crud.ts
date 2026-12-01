@@ -55,8 +55,7 @@ export function useItemCrudFor(orgId: number) {
   }
 
   async function deleteItem(id: number) {
-    const prevIndex = items.findIndex((item) => item.id === id);
-    const prevItem = items[prevIndex];
+    const prevItem = items.find((item) => item.id === id);
     if (!prevItem) return;
 
     setItems((prev) => prev.filter((item) => item.id !== id));
@@ -64,7 +63,7 @@ export function useItemCrudFor(orgId: number) {
     const res = await tsr.item.deleteItem.mutate({ params: { id } });
 
     if (res.status !== 200) {
-      setItems((prev) => [...prev.slice(0, prevIndex), prevItem, ...prev.slice(prevIndex)]);
+      setItems((prev) => [prevItem, ...prev]);
       toast.add({
         type: 'error',
         title: tsrErrorMessage(res.body, 'Failed to delete item')

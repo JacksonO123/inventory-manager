@@ -156,7 +156,7 @@ describe('deleteItem', () => {
     });
   });
 
-  it('restores the item to its old position and toasts the server message on failure', async () => {
+  it('puts the item back at the front of the list and toasts the server message on failure', async () => {
     let itemsDuringRequest: Item[] | undefined;
     mockedDelete.mockImplementation(async () => {
       itemsDuringRequest = storedItems();
@@ -170,7 +170,7 @@ describe('deleteItem', () => {
 
     expect(mockedDelete).toHaveBeenCalledWith({ params: { id: 2 } });
     expect(itemsDuringRequest).toEqual([items[0], items[2]]);
-    expect(storedItems()).toEqual(items);
+    expect(storedItems()).toEqual([items[1], items[0], items[2]]);
     expect(mockedToastAdd).toHaveBeenCalledWith({
       type: 'error',
       title: 'Item is currently lent out'

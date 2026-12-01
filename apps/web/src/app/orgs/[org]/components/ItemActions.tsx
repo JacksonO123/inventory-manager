@@ -34,7 +34,7 @@ export function ItemActions({ item, onEditSubmit, onDelete }: ItemActionsProps) 
 
   return (
     <>
-      <div className="shrink-0 self-end pr-0 pb-2">
+      <div>
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
