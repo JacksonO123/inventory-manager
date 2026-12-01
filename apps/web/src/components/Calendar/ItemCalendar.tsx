@@ -29,7 +29,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { MAX_FREE_RESERVE_HOURS } from '../../utils/constants';
-import { DRAFT_CLASS_NAME, OTHER_RESERVATION_COLOR, PENDING_CLASS_NAME } from './constants';
+import { OTHER_RESERVATION_COLOR, PENDING_CLASS_NAME } from './constants';
 import { hoursBetween, formatDuration, formatReservationRange } from '../../utils/date';
 import { toast } from '../ui/toast';
 import { BookingTargetForm } from './BookingTargetForm';
@@ -59,6 +59,8 @@ const CLICK_DRAG_THRESHOLD_PX = 5;
 // a click can wobble across a slot edge and select two slots, so treat small moves as a click
 const CLICK_JITTER_PX = 10;
 const CLICK_BOOKING_MINUTES = 30;
+// a reservation that has been picked on the calendar but not submitted yet (styled in style.css)
+const DRAFT_CLASS_NAME = 'event-draft';
 
 function positionDetailPanel(x: number, y: number, panelHeight: number) {
   const left = Math.min(
