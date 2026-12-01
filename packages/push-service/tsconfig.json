@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {},
+  "include": ["src/**/*.ts"],
+  "exclude": ["jest.config.*", "src/**/*.spec.ts", "src/**/*.test.ts"]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@invm/push-service",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "@invm/source": "./src/index.ts",
+      "import": "./src/index.ts",
+      "types": "./src/index.ts"
+    }
+  }
+}

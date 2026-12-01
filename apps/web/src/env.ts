@@ -5,7 +5,8 @@ export const env = createEnv({
   client: {
     ENVIRONMENT: environmentSchema,
     API_BASE_URL: z.url(),
-    WEB_BASE_URL: z.url()
+    WEB_BASE_URL: z.url(),
+    PUSH_SERVER_WS_URL: z.url()
   },
   server: {
     INVENTORY_DB_USERNAME: z.string().min(1),
@@ -28,6 +29,7 @@ export const env = createEnv({
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
-    WEB_BASE_URL: process.env.NEXT_PUBLIC_WEB_BASE_URL
+    WEB_BASE_URL: process.env.NEXT_PUBLIC_WEB_BASE_URL,
+    PUSH_SERVER_WS_URL: process.env.NEXT_PUBLIC_PUSH_SERVER_WS_URL
   }
 });

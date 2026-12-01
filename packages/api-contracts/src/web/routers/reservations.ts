@@ -132,6 +132,21 @@ export const reservationRouter = c.router(
         404: errorMsgSchema,
         500: errorMsgSchema
       }
+    },
+    getStreamToken: {
+      path: '/stream-token/:orgId',
+      method: 'GET',
+      pathParams: z.object({
+        orgId: z.coerce.number().int().gte(0)
+      }),
+      responses: {
+        200: z.object({
+          token: z.string().min(1),
+          expiresInMs: z.number().int().positive()
+        }),
+        401: errorMsgSchema,
+        500: errorMsgSchema
+      }
     }
   },
   { pathPrefix: '/reservation' }
