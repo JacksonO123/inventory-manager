@@ -33,6 +33,8 @@ import { toast } from '../ui/toast';
 import { BookingTargetForm } from './BookingTargetForm';
 import { Item, Org, Reservation, ReservationWithOptionalBorrowerName } from '../../types/types';
 import { authClient } from '../../client/auth-client';
+import { env } from '../../env';
+import { QrCodeDialog } from './QrCodeDialog';
 import {
   useReservationCrudForItem,
   useReservationCrudForOrg
@@ -85,6 +87,9 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
   } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [qrReservation, setQrReservation] = useState<ReservationWithOptionalBorrowerName | null>(
+    null
+  );
   const deletingRef = useRef(false);
   const detailRef = useRef<HTMLDivElement>(null);
   const confirmDialogRef = useRef<HTMLDivElement>(null);
@@ -331,11 +336,26 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
                 Delete
               </Button>
             )}
-            <Button onClick={() => setSelected(null)} variant="outline" className="flex-1">
-              Close
-            </Button>
+            {(admin || superAdmin) && (
+              <Button
+                variant="outline"
+                onClick={() => setQrReservation(selected.reservation)}
+                className="flex-1"
+              >
+                QR code
+              </Button>
+            )}
           </div>
         </div>
+      )}
+
+      {qrReservation !== null && (
+        <QrCodeDialog
+          open={true}
+          onOpenChange={(open) => !open && setQrReservation(null)}
+          reservation={qrReservation}
+          verifyUrl={`${env.WEB_BASE_URL}/qr-verify/${qrReservation.id}`}
+        />
       )}
 
       <Dialog open={confirmDelete} onOpenChange={(open) => !open && setConfirmDelete(false)}>
@@ -430,6 +450,9 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
     x: number;
     y: number;
   } | null>(null);
+  const [qrReservation, setQrReservation] = useState<ReservationWithOptionalBorrowerName | null>(
+    null
+  );
   const detailRef = useRef<HTMLDivElement>(null);
   const itemIdToName = useMemo(
     () =>
@@ -547,11 +570,26 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
           <p className="text-muted-foreground">{formatReservationRange(selected.reservation)}</p>
           <p className="text-muted-foreground">Status: {selected.reservation.status}</p>
           <div className="flex gap-4">
-            <Button onClick={() => setSelected(null)} variant="outline" className="flex-1">
-              Close
-            </Button>
+            {(admin || superAdmin) && (
+              <Button
+                variant="outline"
+                onClick={() => setQrReservation(selected.reservation)}
+                className="flex-1"
+              >
+                QR code
+              </Button>
+            )}
           </div>
         </div>
+      )}
+
+      {qrReservation !== null && (
+        <QrCodeDialog
+          open={true}
+          onOpenChange={(open) => !open && setQrReservation(null)}
+          reservation={qrReservation}
+          verifyUrl={`${env.WEB_BASE_URL}/qr-verify/${qrReservation.id}`}
+        />
       )}
 
       <div {...props}>

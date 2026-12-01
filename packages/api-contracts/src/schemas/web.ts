@@ -84,3 +84,5 @@ export const orgMemberSchema = z.object({
   userId: z.string().min(1),
   orgId: z.number().int().gte(0)
 });
+
+export const codeSchema = z.coerce.number().int().gte(0);
