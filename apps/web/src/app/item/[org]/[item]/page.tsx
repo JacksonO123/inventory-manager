@@ -81,14 +81,12 @@ export default async function OrgPage({ params, searchParams }: OrgPageProps) {
       <InitItems items={itemsByOrg} />
 
       <PageHeader />
-      <div className="flex-1 min-h-0 flex relative">
-        <ItemPageContents
-          itemId={item.body.id}
-          org={org.body.org}
-          itemsByOrg={itemsByOrg}
-          initialDate={initialDate}
-        />
-      </div>
+      <ItemPageContents
+        itemId={item.body.id}
+        org={org.body.org}
+        itemsByOrg={itemsByOrg}
+        initialDate={initialDate}
+      />
     </PageWrapper>
   );
 }

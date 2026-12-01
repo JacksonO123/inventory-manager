@@ -1,5 +1,6 @@
 import { OrgSidebar } from '../../../../components/OrgSidebar';
 import { PageContentWrapper } from '../../../../components/PageContentWrapper';
+import { ResponsiveSidebar } from '../../../../components/ResponsiveSidebar';
 import { tsrFactory } from '../../../../server/tsr-factory';
 import { InitItems } from '../../../../stores/client-helpers/InitItems';
 import { InitOrgs } from '../../../../stores/client-helpers/InitOrgs';
@@ -15,13 +16,12 @@ export async function AdminPage() {
   const groupedItems = groupItems(info);
 
   return (
-    <div className="flex flex-1 min-h-0">
+    <ResponsiveSidebar sidebar={<OrgSidebar current="" />}>
       <InitOrgs orgs={info.map((entry) => entry.org)} />
       <InitItems items={groupedItems} />
-      <OrgSidebar current="" />
       <PageContentWrapper>
         <AdminContent orgInfo={info} />
       </PageContentWrapper>
-    </div>
+    </ResponsiveSidebar>
   );
 }

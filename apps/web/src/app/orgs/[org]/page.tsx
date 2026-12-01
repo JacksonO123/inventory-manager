@@ -5,6 +5,7 @@ import { PageHeader } from '../../../components/PageHeader';
 import { AdminPage } from './components/admin/AdminPage';
 import { SuperAdminPage } from './components/super-admin/SuperAdminPage';
 import { PageWrapper } from '../../../components/PageWrapper';
+import { ResponsiveSidebar } from '../../../components/ResponsiveSidebar';
 import { SuperAdminSidebar } from './components/super-admin/SuperAdminSidebar';
 import { AdminSidebar } from './components/admin/AdminSidebar';
 import { MemberOrgPage } from './components/user/MemberOrgPage';
@@ -52,12 +53,15 @@ export default async function OrgPage({ params }: OrgPageProps) {
   return (
     <PageWrapper>
       <PageHeader />
-      <div className="flex-1 min-h-0 flex relative">
-        {adminStatus.body.superAdmin ? (
-          <SuperAdminSidebar current={orgPath} />
-        ) : (
-          <AdminSidebar current={orgPath} />
-        )}
+      <ResponsiveSidebar
+        sidebar={
+          adminStatus.body.superAdmin ? (
+            <SuperAdminSidebar current={orgPath} />
+          ) : (
+            <AdminSidebar current={orgPath} />
+          )
+        }
+      >
         <PageContentWrapper>
           {adminStatus.body.superAdmin ? (
             <SuperAdminPage org={org.body.org} />
@@ -65,7 +69,7 @@ export default async function OrgPage({ params }: OrgPageProps) {
             <AdminPage org={org.body.org} />
           )}
         </PageContentWrapper>
-      </div>
+      </ResponsiveSidebar>
     </PageWrapper>
   );
 }

@@ -25,6 +25,7 @@ import {
 } from './ui/dialog';
 import { CreateOrgForm } from './Orgs';
 import { useOrgs } from '../stores/orgs';
+import { useSidebarToggle } from '../hooks/use-sidebar-toggle';
 
 type OrgSidebar = {
   current: string;
@@ -47,11 +48,17 @@ export function OrgSidebar({
   currentItem
 }: OrgSidebar) {
   const { orgs } = useOrgs();
+  const { toggle } = useSidebarToggle();
   const sidebarId = useId();
 
   return (
     <div className="h-full w-72 border-r p-4 flex flex-col gap-2 overflow-y-auto">
-      {onCreateOrg && <CreateOrgButton onCreate={onCreateOrg} className="h-9" />}
+      {(toggle !== undefined || onCreateOrg !== undefined) && (
+        <div className="flex gap-2">
+          {toggle}
+          {onCreateOrg && <CreateOrgButton onCreate={onCreateOrg} className="h-9 min-w-0 flex-1" />}
+        </div>
+      )}
       {orgs.map((org, index) => {
         const orgItems = itemsByOrg?.[org.id];
         const hasItems = orgItems !== undefined && orgItems.length > 0;
