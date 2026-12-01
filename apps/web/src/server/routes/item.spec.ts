@@ -6,7 +6,7 @@ import { auth } from '../auth';
 import { Item } from '../model/Item';
 import { SuperAdmin } from '../model/SuperAdmin';
 import { HttpError } from '../errors';
-import { isAdminOrSuperAdmin } from './utils/validateAdmin';
+import { Admin } from '../model/Admin';
 
 jest.mock('@ts-rest/next', () => ({
   createNextRoute: (_router: unknown, handlers: unknown) => handlers
@@ -21,7 +21,9 @@ jest.mock('../model/Item', () => ({
     delete: jest.fn()
   }
 }));
-jest.mock('./utils/validateAdmin', () => ({ isAdminOrSuperAdmin: jest.fn() }));
+jest.mock('../model/Admin', () => ({
+  Admin: { isAdmin: jest.fn() }
+}));
 jest.mock('../model/SuperAdmin', () => ({
   SuperAdmin: { isSuperAdmin: jest.fn() }
 }));
@@ -34,7 +36,7 @@ const mockedItem = Item as unknown as {
   edit: jest.Mock;
   delete: jest.Mock;
 };
-const mockedIsAdminOrSuperAdmin = isAdminOrSuperAdmin as jest.Mock;
+const mockedIsAdmin = Admin.isAdmin as jest.Mock;
 const mockedIsSuperAdmin = (SuperAdmin as unknown as { isSuperAdmin: jest.Mock }).isSuperAdmin;
 
 const session = { user: { id: 'u1', email: 'a@b.com' } };
@@ -73,7 +75,7 @@ describe('createItem', () => {
   });
 
   it('splits the orgId out of the body and returns the created id and status', async () => {
-    mockedIsAdminOrSuperAdmin.mockResolvedValue(true);
+    mockedIsAdmin.mockResolvedValue(true);
     mockedItem.create.mockResolvedValue({ values: itemValues });
 
     const result = await routes.createItem({
@@ -92,7 +94,7 @@ describe('createItem', () => {
   });
 
   it('maps a thrown error to a 500 with the error stringified', async () => {
-    mockedIsAdminOrSuperAdmin.mockResolvedValue(true);
+    mockedIsAdmin.mockResolvedValue(true);
     mockedItem.create.mockRejectedValue(new Error('boom'));
 
     const result = await routes.createItem({
@@ -101,6 +103,30 @@ describe('createItem', () => {
     });
 
     expect(result).toEqual({ status: 500, body: { message: 'Error: boom' } });
+  });
+
+  it('allows a super admin who is not an admin', async () => {
+    mockedIsAdmin.mockResolvedValue(false);
+    mockedIsSuperAdmin.mockResolvedValue(true);
+    mockedItem.create.mockResolvedValue({ values: itemValues });
+
+    const result = await routes.createItem({
+      body: { orgId: 5, name: 'HDMI cable', description: null, is_damaged: false },
+      req
+    });
+
+    expect(result.status).toBe(200);
+    expect(mockedItem.create).toHaveBeenCalled();
+  });
+
+  it('returns 401 for a session that is not an admin or super admin', async () => {
+    mockedIsAdmin.mockResolvedValue(false);
+    mockedIsSuperAdmin.mockResolvedValue(false);
+
+    const result = await routes.createItem({ body: { orgId: 5 }, req });
+
+    expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
+    expect(mockedItem.create).not.toHaveBeenCalled();
   });
 });
 
@@ -175,7 +201,7 @@ describe('editItem', () => {
   const input = { params: { id: 7 }, body: { name: 'USB cable' }, req };
 
   beforeEach(() => {
-    mockedIsAdminOrSuperAdmin.mockResolvedValue(true);
+    mockedIsAdmin.mockResolvedValue(true);
   });
 
   it('returns 401 when there is no session', async () => {
@@ -188,7 +214,7 @@ describe('editItem', () => {
   });
 
   it('returns 401 for a session that is not an admin or super admin', async () => {
-    mockedIsAdminOrSuperAdmin.mockResolvedValue(false);
+    mockedIsAdmin.mockResolvedValue(false);
 
     const result = await routes.editItem(input);
 
@@ -199,7 +225,8 @@ describe('editItem', () => {
   it('edits the item and returns its id', async () => {
     const result = await routes.editItem(input);
 
-    expect(mockedIsAdminOrSuperAdmin).toHaveBeenCalledWith('u1');
+    expect(mockedIsAdmin).toHaveBeenCalledWith('u1');
+    expect(mockedIsSuperAdmin).toHaveBeenCalledWith('u1');
     expect(mockedItem.edit).toHaveBeenCalledWith(7, { name: 'USB cable' });
     expect(result).toEqual({ status: 200, body: { id: 7 } });
   });
@@ -227,13 +254,23 @@ describe('editItem', () => {
 
     expect(result).toEqual({ status: 500, body: { message: 'db down' } });
   });
+
+  it('allows a super admin who is not an admin', async () => {
+    mockedIsAdmin.mockResolvedValue(false);
+    mockedIsSuperAdmin.mockResolvedValue(true);
+
+    const result = await routes.editItem(input);
+
+    expect(result).toEqual({ status: 200, body: { id: 7 } });
+    expect(mockedItem.edit).toHaveBeenCalledWith(7, { name: 'USB cable' });
+  });
 });
 
 describe('deleteItem', () => {
   const input = { params: { id: 7 }, req };
 
   beforeEach(() => {
-    mockedIsAdminOrSuperAdmin.mockResolvedValue(true);
+    mockedIsAdmin.mockResolvedValue(true);
   });
 
   it('returns 401 when there is no session', async () => {
@@ -246,7 +283,7 @@ describe('deleteItem', () => {
   });
 
   it('returns 401 for a session that is not an admin or super admin', async () => {
-    mockedIsAdminOrSuperAdmin.mockResolvedValue(false);
+    mockedIsAdmin.mockResolvedValue(false);
 
     const result = await routes.deleteItem(input);
 
@@ -257,7 +294,8 @@ describe('deleteItem', () => {
   it('deletes the item and returns its id', async () => {
     const result = await routes.deleteItem(input);
 
-    expect(mockedIsAdminOrSuperAdmin).toHaveBeenCalledWith('u1');
+    expect(mockedIsAdmin).toHaveBeenCalledWith('u1');
+    expect(mockedIsSuperAdmin).toHaveBeenCalledWith('u1');
     expect(mockedItem.delete).toHaveBeenCalledWith(7);
     expect(result).toEqual({ status: 200, body: { id: 7 } });
   });
@@ -284,5 +322,15 @@ describe('deleteItem', () => {
     const result = await routes.deleteItem(input);
 
     expect(result).toEqual({ status: 500, body: { message: 'db down' } });
+  });
+
+  it('allows a super admin who is not an admin', async () => {
+    mockedIsAdmin.mockResolvedValue(false);
+    mockedIsSuperAdmin.mockResolvedValue(true);
+
+    const result = await routes.deleteItem(input);
+
+    expect(result).toEqual({ status: 200, body: { id: 7 } });
+    expect(mockedItem.delete).toHaveBeenCalledWith(7);
   });
 });
