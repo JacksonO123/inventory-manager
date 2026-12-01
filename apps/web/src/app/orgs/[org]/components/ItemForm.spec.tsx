@@ -57,6 +57,29 @@ describe('ItemForm', () => {
       })
     );
   });
+  it('fills in the existing values when editing', async () => {
+    const existingItem = {
+      name: 'HDMI cable',
+      description: null,
+      is_available: false,
+      is_damaged: true
+    };
+    const onSave = jest.fn();
+    render(<ItemForm defaultValues={existingItem} onSave={onSave} onCancel={jest.fn()} />);
+
+    expect(screen.getByLabelText('Name')).toHaveProperty('value', 'HDMI cable');
+    expect(screen.getByLabelText('Description (optional)')).toHaveProperty('value', '');
+    expect(screen.getByRole('switch', { name: 'Available' }).getAttribute('aria-checked')).toBe(
+      'false'
+    );
+    expect(screen.getByRole('switch', { name: 'Damaged' }).getAttribute('aria-checked')).toBe(
+      'true'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith(existingItem));
+  });
   it('does not save a name that is only whitespace', async () => {
     const onSave = jest.fn();
     render(<ItemForm onSave={onSave} onCancel={jest.fn()} />);
