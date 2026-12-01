@@ -35,6 +35,8 @@ export class OrgMember {
     await db
       .delete(orgMemberTable)
       .where(and(eq(orgMemberTable.userId, userId), eq(orgMemberTable.orgId, orgIdRes.orgId)));
+
+    return orgIdRes.orgId;
   }
 
   static async getBelongsToPaths(userId: string) {

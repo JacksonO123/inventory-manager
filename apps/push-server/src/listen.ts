@@ -4,9 +4,11 @@ import { createListenClient } from './db';
 import {
   ITEM_EVENTS_CHANNEL,
   ORG_EVENTS_CHANNEL,
+  ORG_MEMBER_EVENTS_CHANNEL,
   RESERVATION_EVENTS_CHANNEL,
   itemEventSchema,
   orgEventSchema,
+  orgMemberEventSchema,
   reservationEventSchema,
   type PushEvent
 } from '@invm/api-contracts/schemas';
@@ -17,7 +19,8 @@ const MAX_RETRY_MS = 15000;
 const CHANNELS = [
   { channel: RESERVATION_EVENTS_CHANNEL, schema: reservationEventSchema },
   { channel: ORG_EVENTS_CHANNEL, schema: orgEventSchema },
-  { channel: ITEM_EVENTS_CHANNEL, schema: itemEventSchema }
+  { channel: ITEM_EVENTS_CHANNEL, schema: itemEventSchema },
+  { channel: ORG_MEMBER_EVENTS_CHANNEL, schema: orgMemberEventSchema }
 ] as const;
 
 export class PushListener extends EventEmitter {

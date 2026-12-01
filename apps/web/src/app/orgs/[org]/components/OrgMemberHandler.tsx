@@ -1,25 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import { Org, PartialAdminAndEmail } from '../../../../types/types';
+import { Org } from '../../../../types/types';
 import { OrgMembers } from './OrgMembers';
 import { tsr } from '../../../../server/tsr';
 import { toast } from '../../../../components/ui/toast';
 import { tsrErrorMessage } from '../../../../utils/utils';
+import { useOrgMembersFor } from '../../../../hooks/use-org-members-for';
 
 type OrgMemberHandlerProps = {
   org: Org;
-  adminMembers: PartialAdminAndEmail[];
-  userMembers: PartialAdminAndEmail[];
 };
 
-export function OrgMemberHandler({
-  org,
-  adminMembers: defaultAdminMembers,
-  userMembers: defaultUserMembers
-}: OrgMemberHandlerProps) {
-  const [adminMembers, setAdminMembers] = useState(defaultAdminMembers);
-  const [userMembers, setUserMembers] = useState(defaultUserMembers);
+export function OrgMemberHandler({ org }: OrgMemberHandlerProps) {
+  const { adminMembers, userMembers, setAdminMembers, setUserMembers } = useOrgMembersFor(org.id);
   const [addAdminMemberOpen, setAddAdminMemberOpen] = useState(false);
   const [addUserMemberOpen, setAddUserMemberOpen] = useState(false);
 

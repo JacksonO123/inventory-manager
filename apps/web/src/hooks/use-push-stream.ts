@@ -2,15 +2,18 @@ import { useEffect, useRef } from 'react';
 import {
   itemEventSchema,
   orgEventClientSchema,
+  orgMemberEventSchema,
   reservationEventSchema,
   type ClientPushEvent
 } from '@invm/api-contracts/schemas';
 import { useReservations } from '../stores/reservations';
 import { useOrgs } from '../stores/orgs';
 import { useItems } from '../stores/items';
+import { useOrgMembers } from '../stores/org-members';
 import type {
   Item,
   Org,
+  PartialAdminAndEmail,
   ReservationWithOptionalBorrowerName
 } from '../types/types';
 import { tsr } from '../server/tsr';
@@ -63,6 +66,9 @@ function parsePushEvent(data: string): ClientPushEvent | null {
   const item = itemEventSchema.safeParse(parsed);
   if (item.success) return item.data;
 
+  const orgMember = orgMemberEventSchema.safeParse(parsed);
+  if (orgMember.success) return orgMember.data;
+
   return null;
 }
 
@@ -71,6 +77,8 @@ export function usePushStream(scopes: string[], onReconnect?: () => void) {
   const removeReservation = useReservations((state) => state.remove);
   const setOrgs = useOrgs((state) => state.setOrgs);
   const setItemsFor = useItems((state) => state.setItemsFor);
+  const setAdminMembersFor = useOrgMembers((state) => state.setAdminMembersFor);
+  const setUserMembersFor = useOrgMembers((state) => state.setUserMembersFor);
 
   const onReconnectRef = useRef(onReconnect);
   onReconnectRef.current = onReconnect;
@@ -99,6 +107,27 @@ export function usePushStream(scopes: string[], onReconnect?: () => void) {
         } else {
           setOrgs((prev) => upsertOrg(prev, event.org));
         }
+        return;
+      }
+
+      if (event.kind === 'org-member') {
+        const updateMembers = (prev: PartialAdminAndEmail[]) => {
+          if (event.type === 'added') {
+            const index = prev.findIndex((member) => member.email === event.member.email);
+            if (index === -1) return [...prev, event.member];
+            const copy = [...prev];
+            copy[index] = event.member;
+            return copy;
+          }
+          return prev.filter((member) => member.userId !== event.member.userId);
+        };
+
+        if (event.memberType === 'admin') {
+          setAdminMembersFor(event.orgId, updateMembers);
+        } else {
+          setUserMembersFor(event.orgId, updateMembers);
+        }
+
         return;
       }
 
@@ -157,5 +186,13 @@ export function usePushStream(scopes: string[], onReconnect?: () => void) {
       if (reconnectTimer !== undefined) window.clearTimeout(reconnectTimer);
       socket?.close();
     };
-  }, [scopesKey, setReservationsFor, removeReservation, setOrgs, setItemsFor]);
+  }, [
+    scopesKey,
+    setReservationsFor,
+    removeReservation,
+    setOrgs,
+    setItemsFor,
+    setAdminMembersFor,
+    setUserMembersFor
+  ]);
 }

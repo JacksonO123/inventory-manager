@@ -51,6 +51,10 @@ export class WsHub {
         return entry.scopes.has(scope);
       }
 
+      if (event.kind === 'org-member') {
+        return entry.scopes.has(scope);
+      }
+
       return entry.scopes.has(scope) || entry.scopes.has(ITEMS_SCOPE);
     };
 

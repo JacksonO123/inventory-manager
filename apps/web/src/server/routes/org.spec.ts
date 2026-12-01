@@ -9,14 +9,21 @@ import { SuperAdmin } from '../model/SuperAdmin';
 import { Admin, AdminWithEmail } from '../model/Admin';
 import { OrgMember } from '../model/OrgMember';
 import { User } from '../model/User';
-import { buildOrgEvent, publishOrgEvent } from './utils/publish';
+import {
+  buildOrgEvent,
+  publishOrgEvent,
+  buildOrgMemberEvent,
+  publishOrgMemberEvent
+} from './utils/publish';
 
 jest.mock('@ts-rest/next', () => ({
   createNextRoute: (_router: unknown, handlers: unknown) => handlers
 }));
 jest.mock('./utils/publish', () => ({
   buildOrgEvent: jest.fn(),
-  publishOrgEvent: jest.fn()
+  publishOrgEvent: jest.fn(),
+  buildOrgMemberEvent: jest.fn(),
+  publishOrgMemberEvent: jest.fn()
 }));
 jest.mock('../auth', () => ({ auth: { api: { getSession: jest.fn() } } }));
 jest.mock('../model/Org', () => ({
@@ -392,7 +399,9 @@ describe('addAdminMember', () => {
   it('adds the member and returns the user id', async () => {
     mockedUser.getByEmail.mockResolvedValue({ values: { id: 'u2' } });
     mockedAdmin.isAdminByEmail.mockResolvedValue(true);
-    mockedOrgMember.createWithOrgPathAndEmail.mockResolvedValue({ values: { userId: 'u2' } });
+    mockedOrgMember.createWithOrgPathAndEmail.mockResolvedValue({
+      values: { id: 1, orgId: 5, userId: 'u2' }
+    });
 
     const result = await routes.addAdminMember({
       params: { orgPath: 'org1' },
@@ -401,6 +410,11 @@ describe('addAdminMember', () => {
     });
 
     expect(mockedOrgMember.createWithOrgPathAndEmail).toHaveBeenCalledWith('org1', 'u2@b.com');
+    expect(buildOrgMemberEvent).toHaveBeenCalledWith('added', 5, 'admin', {
+      userId: 'u2',
+      email: 'u2@b.com'
+    });
+    expect(publishOrgMemberEvent).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ status: 200, body: { userId: 'u2' } });
   });
 });
@@ -450,9 +464,9 @@ describe('removeAdminMember', () => {
   });
 
   it('removes the member from the org', async () => {
-    mockedUser.getById.mockResolvedValue({ values: { id: 'u2' } });
+    mockedUser.getById.mockResolvedValue({ values: { id: 'u2', email: 'u2@b.com' } });
     mockedAdmin.isAdmin.mockResolvedValue(true);
-    mockedOrgMember.removeByIdFromOrgByPath.mockResolvedValue(undefined);
+    mockedOrgMember.removeByIdFromOrgByPath.mockResolvedValue(5);
 
     const result = await routes.removeAdminMember({
       params: { orgPath: 'org1' },
@@ -461,6 +475,11 @@ describe('removeAdminMember', () => {
     });
 
     expect(mockedOrgMember.removeByIdFromOrgByPath).toHaveBeenCalledWith('org1', 'u2');
+    expect(buildOrgMemberEvent).toHaveBeenCalledWith('removed', 5, 'admin', {
+      userId: 'u2',
+      email: 'u2@b.com'
+    });
+    expect(publishOrgMemberEvent).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ status: 200, body: undefined });
   });
 });
@@ -600,7 +619,9 @@ describe('addUserMember', () => {
     (
       SuperAdmin as unknown as { isSuperAdminByEmail: jest.Mock }
     ).isSuperAdminByEmail.mockResolvedValue(false);
-    mockedOrgMember.createWithOrgPathAndEmail.mockResolvedValue({ values: { userId: 'u2' } });
+    mockedOrgMember.createWithOrgPathAndEmail.mockResolvedValue({
+      values: { id: 1, orgId: 5, userId: 'u2' }
+    });
 
     const result = await routes.addUserMember({
       params: { orgPath: 'org1' },
@@ -609,6 +630,11 @@ describe('addUserMember', () => {
     });
 
     expect(mockedOrgMember.createWithOrgPathAndEmail).toHaveBeenCalledWith('org1', 'u2@b.com');
+    expect(buildOrgMemberEvent).toHaveBeenCalledWith('added', 5, 'user', {
+      userId: 'u2',
+      email: 'u2@b.com'
+    });
+    expect(publishOrgMemberEvent).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ status: 200, body: { userId: 'u2' } });
   });
 });
@@ -661,11 +687,11 @@ describe('removeUserMember', () => {
   });
 
   it('removes the member from the org', async () => {
-    mockedUser.getById.mockResolvedValue({ values: { id: 'u2' } });
+    mockedUser.getById.mockResolvedValue({ values: { id: 'u2', email: 'u2@b.com' } });
     // Session gate passes (first call), target user is a plain member (second call).
     mockedAdmin.isAdmin.mockResolvedValueOnce(true).mockResolvedValue(false);
     mockedIsSuperAdmin.mockResolvedValue(false);
-    mockedOrgMember.removeByIdFromOrgByPath.mockResolvedValue(undefined);
+    mockedOrgMember.removeByIdFromOrgByPath.mockResolvedValue(5);
 
     const result = await routes.removeUserMember({
       params: { orgPath: 'org1' },
@@ -674,6 +700,11 @@ describe('removeUserMember', () => {
     });
 
     expect(mockedOrgMember.removeByIdFromOrgByPath).toHaveBeenCalledWith('org1', 'u2');
+    expect(buildOrgMemberEvent).toHaveBeenCalledWith('removed', 5, 'user', {
+      userId: 'u2',
+      email: 'u2@b.com'
+    });
+    expect(publishOrgMemberEvent).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ status: 200, body: undefined });
   });
 });

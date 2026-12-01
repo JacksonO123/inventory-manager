@@ -6,7 +6,7 @@ import { unauthorizedResponse } from './utils/constants';
 import { auth } from '../auth';
 import { incomingHeadersToHeaders } from './utils/headers';
 import { OrgPositions } from '../model/OrgPositions';
-import { buildOrgEvent, publishOrgEvent } from './utils/publish';
+import { buildOrgEvent, publishOrgEvent, buildOrgMemberEvent, publishOrgMemberEvent } from './utils/publish';
 import { SuperAdmin } from '../model/SuperAdmin';
 import { Admin, AdminWithEmail } from '../model/Admin';
 import { OrgMember } from '../model/OrgMember';
@@ -195,6 +195,13 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
 
       const member = await OrgMember.createWithOrgPathAndEmail(params.orgPath, body.email);
 
+      await publishOrgMemberEvent(
+        buildOrgMemberEvent('added', member.values.orgId, 'admin', {
+          userId: member.values.userId,
+          email: body.email
+        })
+      );
+
       return { status: 200, body: { userId: member.values.userId } };
     } catch (err) {
       return errorResponse(err);
@@ -224,7 +231,14 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
         };
       }
 
-      await OrgMember.removeByIdFromOrgByPath(params.orgPath, body.userId);
+      const orgId = await OrgMember.removeByIdFromOrgByPath(params.orgPath, body.userId);
+
+      await publishOrgMemberEvent(
+        buildOrgMemberEvent('removed', orgId, 'admin', {
+          userId: body.userId,
+          email: user.values.email
+        })
+      );
 
       return { status: 200, body: undefined };
     } catch (err) {
@@ -289,6 +303,13 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
 
       const member = await OrgMember.createWithOrgPathAndEmail(params.orgPath, body.email);
 
+      await publishOrgMemberEvent(
+        buildOrgMemberEvent('added', member.values.orgId, 'user', {
+          userId: member.values.userId,
+          email: body.email
+        })
+      );
+
       return { status: 200, body: { userId: member.values.userId } };
     } catch (err) {
       return errorResponse(err);
@@ -319,7 +340,14 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
         return { status: 500, body: { message: 'Cannot remove admin as user member' } };
       }
 
-      await OrgMember.removeByIdFromOrgByPath(params.orgPath, body.userId);
+      const orgId = await OrgMember.removeByIdFromOrgByPath(params.orgPath, body.userId);
+
+      await publishOrgMemberEvent(
+        buildOrgMemberEvent('removed', orgId, 'user', {
+          userId: body.userId,
+          email: user.values.email
+        })
+      );
 
       return { status: 200, body: undefined };
     } catch (err) {

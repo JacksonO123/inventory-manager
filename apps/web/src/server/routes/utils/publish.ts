@@ -2,11 +2,14 @@ import { pool } from '../../db';
 import {
   ITEM_EVENTS_CHANNEL,
   ORG_EVENTS_CHANNEL,
+  ORG_MEMBER_EVENTS_CHANNEL,
   RESERVATION_EVENTS_CHANNEL,
   type ItemEvent,
   type ItemEventType,
   type OrgEvent,
   type OrgEventType,
+  type OrgMemberEvent,
+  type OrgMemberEventType,
   type ReservationEvent,
   type ReservationEventType
 } from '@invm/api-contracts/schemas';
@@ -57,5 +60,25 @@ export async function publishItemEvent(event: ItemEvent) {
     await pool.query('SELECT pg_notify($1, $2)', [ITEM_EVENTS_CHANNEL, JSON.stringify(event)]);
   } catch (err) {
     console.error('[publish] failed to publish item event', err);
+  }
+}
+
+export function buildOrgMemberEvent(
+  type: OrgMemberEventType,
+  orgId: number,
+  memberType: 'admin' | 'user',
+  member: { userId: string; email: string }
+): OrgMemberEvent {
+  return { kind: 'org-member', type, orgId, memberType, member };
+}
+
+export async function publishOrgMemberEvent(event: OrgMemberEvent) {
+  try {
+    await pool.query('SELECT pg_notify($1, $2)', [
+      ORG_MEMBER_EVENTS_CHANNEL,
+      JSON.stringify(event)
+    ]);
+  } catch (err) {
+    console.error('[publish] failed to publish org member event', err);
   }
 }

@@ -4,6 +4,7 @@ import { itemSchema, orgSchema, reservationSchema } from './web';
 export const RESERVATION_EVENTS_CHANNEL = 'reservation_events';
 export const ORG_EVENTS_CHANNEL = 'org_events';
 export const ITEM_EVENTS_CHANNEL = 'item_events';
+export const ORG_MEMBER_EVENTS_CHANNEL = 'org_member_events';
 
 export const reservationEventTypeEnum = z.enum(['created', 'updated', 'deleted', 'status-changed']);
 
@@ -49,6 +50,20 @@ export const itemEventSchema = z.object({
 
 export type ItemEvent = z.infer<typeof itemEventSchema>;
 
-export type PushEvent = ReservationEvent | OrgEvent | ItemEvent;
+export const orgMemberEventTypeEnum = z.enum(['added', 'removed']);
 
-export type ClientPushEvent = ReservationEvent | OrgEventClient | ItemEvent;
+export type OrgMemberEventType = z.infer<typeof orgMemberEventTypeEnum>;
+
+export const orgMemberEventSchema = z.object({
+  kind: z.literal('org-member'),
+  type: orgMemberEventTypeEnum,
+  orgId: z.number().int().gte(0),
+  memberType: z.enum(['admin', 'user']),
+  member: z.object({ userId: z.string(), email: z.string() })
+});
+
+export type OrgMemberEvent = z.infer<typeof orgMemberEventSchema>;
+
+export type PushEvent = ReservationEvent | OrgEvent | ItemEvent | OrgMemberEvent;
+
+export type ClientPushEvent = ReservationEvent | OrgEventClient | ItemEvent | OrgMemberEvent;
