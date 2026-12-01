@@ -25,12 +25,17 @@ export function ItemPageContents({ itemId, org, itemsByOrg, initialDate }: ItemP
       }
     >
       <PageContentWrapper>
-        <ItemCalendar
-          className="h-full w-full"
-          itemId={itemId}
-          org={org}
-          initialDate={initialDate}
-        />
+        <div className="flex flex-col h-full gap-4">
+          <h1 className="text-3xl font-medium">
+            {itemsByOrg[org.id]?.find((item) => item.id === itemId)?.name}
+          </h1>
+          <ItemCalendar
+            className="h-full w-full"
+            itemId={itemId}
+            org={org}
+            initialDate={initialDate}
+          />
+        </div>
       </PageContentWrapper>
     </ResponsiveSidebar>
   );

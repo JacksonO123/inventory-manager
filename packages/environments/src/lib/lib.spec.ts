@@ -100,7 +100,11 @@ describe('createEnv', () => {
         createEnv({
           client: clientDef,
           server: serverDef,
-          runtimeEnv: { PUBLIC_URL: 'https://example.com', MODE: 'development', DB_PASSWORD: 'secret' }
+          runtimeEnv: {
+            PUBLIC_URL: 'https://example.com',
+            MODE: 'development',
+            DB_PASSWORD: 'secret'
+          }
         })
       ).toThrow(EnvParseError);
     });

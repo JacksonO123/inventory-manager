@@ -6,15 +6,26 @@ import { auth } from '../auth';
 import { SuperAdmin, SuperAdminWithEmail } from '../model/SuperAdmin';
 import { Admin } from '../model/Admin';
 import { User } from '../model/User';
+import { OrgMember } from '../model/OrgMember';
 
-jest.mock('@ts-rest/next', () => ({ createNextRoute: (_router: unknown, handlers: unknown) => handlers }));
+jest.mock('@ts-rest/next', () => ({
+  createNextRoute: (_router: unknown, handlers: unknown) => handlers
+}));
 jest.mock('../auth', () => ({ auth: { api: { getSession: jest.fn() } } }));
 jest.mock('../model/SuperAdmin', () => ({
-  SuperAdmin: { isSuperAdmin: jest.fn(), create: jest.fn(), revoke: jest.fn(), getByUserId: jest.fn() },
+  SuperAdmin: {
+    isSuperAdmin: jest.fn(),
+    create: jest.fn(),
+    revoke: jest.fn(),
+    getByUserId: jest.fn()
+  },
   SuperAdminWithEmail: { getAll: jest.fn() }
 }));
 jest.mock('../model/Admin', () => ({ Admin: { isAdmin: jest.fn(), create: jest.fn() } }));
 jest.mock('../model/User', () => ({ User: { getByEmail: jest.fn(), getById: jest.fn() } }));
+jest.mock('../model/OrgMember', () => ({
+  OrgMember: { removeAllForUser: jest.fn() }
+}));
 
 const mockedGetSession = (auth as unknown as { api: { getSession: jest.Mock } }).api.getSession;
 const mockedSuperAdmin = SuperAdmin as unknown as {
@@ -26,6 +37,7 @@ const mockedSuperAdmin = SuperAdmin as unknown as {
 const mockedSuperAdminWithEmail = SuperAdminWithEmail as unknown as { getAll: jest.Mock };
 const mockedAdmin = Admin as unknown as { isAdmin: jest.Mock; create: jest.Mock };
 const mockedUser = User as unknown as { getByEmail: jest.Mock; getById: jest.Mock };
+const mockedOrgMember = OrgMember as unknown as { removeAllForUser: jest.Mock };
 
 const session = { user: { id: 'sa1', email: 'sa@b.com' } };
 const req = { headers: {} } as unknown as Request;
@@ -46,6 +58,7 @@ beforeEach(() => {
   mockedGetSession.mockResolvedValue(session);
   // Default: the session user is a super admin, so role checks pass.
   mockedSuperAdmin.isSuperAdmin.mockResolvedValue(true);
+  mockedOrgMember.removeAllForUser.mockResolvedValue(0);
 });
 
 describe('isSuperAdmin', () => {
@@ -86,9 +99,7 @@ describe('isSuperAdmin', () => {
   it('reports the target user super admin status for a super admin', async () => {
     mockedUser.getById.mockResolvedValue({ values: { id: 'u2', email: 'u2@b.com' } });
     // First call: session check (true). Second call: the target user.
-    mockedSuperAdmin.isSuperAdmin
-      .mockResolvedValueOnce(true)
-      .mockResolvedValueOnce(false);
+    mockedSuperAdmin.isSuperAdmin.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
 
     const result = await routes.isSuperAdmin({ body: { id: 'u2' }, req });
 
@@ -117,9 +128,7 @@ describe('isValidSuperAdminEmail', () => {
   it('reports super_admin_exists when the user is already a super admin', async () => {
     mockedUser.getByEmail.mockResolvedValue({ values: { id: 'u2', email: 'u2@b.com' } });
     // First call: session check. Second call: the queried user.
-    mockedSuperAdmin.isSuperAdmin
-      .mockResolvedValueOnce(true)
-      .mockResolvedValueOnce(true);
+    mockedSuperAdmin.isSuperAdmin.mockResolvedValueOnce(true).mockResolvedValueOnce(true);
 
     const result = await routes.isValidSuperAdminEmail({ body: { email: 'u2@b.com' }, req });
 
@@ -129,9 +138,7 @@ describe('isValidSuperAdminEmail', () => {
 
   it('reports success for a user that is not a super admin', async () => {
     mockedUser.getByEmail.mockResolvedValue({ values: { id: 'u2', email: 'u2@b.com' } });
-    mockedSuperAdmin.isSuperAdmin
-      .mockResolvedValueOnce(true)
-      .mockResolvedValueOnce(false);
+    mockedSuperAdmin.isSuperAdmin.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
 
     const result = await routes.isValidSuperAdminEmail({ body: { email: 'u2@b.com' }, req });
 
@@ -205,6 +212,17 @@ describe('addSuperAdmin', () => {
     expect(result).toEqual({ status: 200, body: { userId: 'u2', id: 9 } });
   });
 
+  it('removes the user explicit org memberships when adding', async () => {
+    mockedUser.getByEmail.mockResolvedValue({ values: { id: 'u2', email: 'u2@b.com' } });
+    mockedSuperAdmin.create.mockResolvedValue({ values: { id: 9, userId: 'u2' } });
+    mockedOrgMember.removeAllForUser.mockResolvedValue(1);
+
+    const result = await routes.addSuperAdmin({ body: { email: 'u2@b.com' }, req });
+
+    expect(mockedOrgMember.removeAllForUser).toHaveBeenCalledWith('u2');
+    expect(result).toEqual({ status: 200, body: { userId: 'u2', id: 9 } });
+  });
+
   it('returns 500 when the super admin row is not created', async () => {
     mockedUser.getByEmail.mockResolvedValue({ values: { id: 'u2', email: 'u2@b.com' } });
     mockedSuperAdmin.create.mockResolvedValue(undefined);
@@ -273,7 +291,10 @@ describe('demote', () => {
 
     const result = await routes.demote({ body: { userId: 'u1' }, req });
 
-    expect(result).toEqual({ status: 500, body: { message: 'Failed to demote, user is not a super admin' } });
+    expect(result).toEqual({
+      status: 500,
+      body: { message: 'Failed to demote, user is not a super admin' }
+    });
     expect(mockedSuperAdmin.revoke).not.toHaveBeenCalled();
     expect(mockedAdmin.create).not.toHaveBeenCalled();
   });

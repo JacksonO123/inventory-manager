@@ -24,16 +24,14 @@ export const useOrgMembers = create<OrgMembersState & OrgMembersActions>((set) =
     set((state) => ({
       adminMembers: {
         ...state.adminMembers,
-        [orgId]:
-          typeof members === 'function' ? members(state.adminMembers[orgId] ?? []) : members
+        [orgId]: typeof members === 'function' ? members(state.adminMembers[orgId] ?? []) : members
       }
     })),
   setUserMembersFor: (orgId, members) =>
     set((state) => ({
       userMembers: {
         ...state.userMembers,
-        [orgId]:
-          typeof members === 'function' ? members(state.userMembers[orgId] ?? []) : members
+        [orgId]: typeof members === 'function' ? members(state.userMembers[orgId] ?? []) : members
       }
     }))
 }));

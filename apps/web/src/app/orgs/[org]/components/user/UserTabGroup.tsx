@@ -63,7 +63,11 @@ export function UserTabGroup({ org }: UserTabGroupProps) {
           </div>
         </TabContent>
         <TabContent tab="calendar">
-          <OrgItemCalendarSummary className="h-full min-h-140" org={org} visibleRangeRef={visibleRangeRef} />
+          <OrgItemCalendarSummary
+            className="h-full min-h-140"
+            org={org}
+            visibleRangeRef={visibleRangeRef}
+          />
         </TabContent>
         <TabContent tab="my-reservations">
           <MyReservations org={org} reservations={myReservations} items={items} />

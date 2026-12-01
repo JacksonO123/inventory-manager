@@ -57,3 +57,29 @@ describe('OrgMember.getBelongsToPaths', () => {
     await expect(OrgMember.getBelongsToPaths('u1')).resolves.toEqual([]);
   });
 });
+
+describe('OrgMember.removeAllForUser', () => {
+  it('deletes every membership row for the user and returns the count', async () => {
+    fakeDb.queue([
+      { id: 1, userId: 'u1', orgId: 5 },
+      { id: 2, userId: 'u1', orgId: 6 }
+    ]);
+
+    const count = await OrgMember.removeAllForUser('u1');
+
+    expect(count).toBe(2);
+    expect(fakeDb.db.delete).toHaveBeenCalledWith(orgMemberTable);
+    expect(fakeDb.render(fakeDb.lastWhere)).toEqual({
+      sql: '"org_member"."user_id" = $1',
+      params: ['u1']
+    });
+  });
+
+  it('returns 0 when the user has no membership rows', async () => {
+    fakeDb.queue([]);
+
+    const count = await OrgMember.removeAllForUser('nobody');
+
+    expect(count).toBe(0);
+  });
+});

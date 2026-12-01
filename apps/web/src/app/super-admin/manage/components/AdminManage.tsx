@@ -16,6 +16,7 @@ import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
 import { authClient } from '../../../../client/auth-client';
 import { AdminEmailList } from '../../../../components/AdminEmailList';
+import { tsr } from '../../../../server/tsr';
 
 type AdminManageProps = {
   admins: PartialAdminAndEmail[];
@@ -34,6 +35,79 @@ type AdminManageProps = {
   onActionComplete: (admin: PartialAdminAndEmail) => void;
 };
 
+function ActionDialog({
+  email,
+  userId,
+  isPromote,
+  onConfirm
+}: {
+  email: string;
+  userId: string;
+  isPromote: boolean;
+  onConfirm: (userId: string) => void;
+}) {
+  const session = authClient.useSession();
+  const [membershipOrgs, setMembershipOrgs] = useState<string[] | null>(null);
+
+  async function handleOpenChange(open: boolean) {
+    if (!open) return;
+    setMembershipOrgs(null);
+    if (!isPromote) return;
+
+    const res = await tsr.organizations.getMembershipOrgs.mutate({ body: { userId } });
+    if (res.status === 200) {
+      setMembershipOrgs(res.body);
+    }
+  }
+
+  return (
+    <Dialog onOpenChange={handleOpenChange}>
+      <DialogTrigger
+        render={
+          <Button variant="outline" size="sm" disabled={session.isPending}>
+            {isPromote ? 'Promote' : 'Demote'}
+          </Button>
+        }
+      />
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Are you sure?</DialogTitle>
+          <DialogDescription>
+            {isPromote
+              ? `This action will grant super admin privileges to ${email}`
+              : `This action will remove super admin privileges from ${email}`}
+          </DialogDescription>
+          {isPromote && membershipOrgs !== null && membershipOrgs.length > 0 && (
+            <DialogDescription className="text-destructive">
+              Note: this will also remove their membership from{' '}
+              {membershipOrgs.length === 1
+                ? '1 organization'
+                : `${membershipOrgs.length} organizations`}
+              : {membershipOrgs.join(', ')}.
+            </DialogDescription>
+          )}
+        </DialogHeader>
+        <div className="flex gap-4 w-full">
+          <DialogClose
+            render={
+              <Button variant="outline" className="flex-1">
+                Cancel
+              </Button>
+            }
+          />
+          <DialogClose
+            render={
+              <Button className="flex-1" onClick={() => onConfirm(userId)}>
+                Yes
+              </Button>
+            }
+          />
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function AdminManage({
   admins,
   adminType,
@@ -48,6 +122,9 @@ export function AdminManage({
   const session = authClient.useSession();
   const [adminOpen, setAdminOpen] = useState(false);
   const [emailFilter, setEmailFilter] = useState('');
+  const [pendingAdd, setPendingAdd] = useState<{ email: string; membershipOrgs: string[] } | null>(
+    null
+  );
 
   const filteredAdmins = useMemo(() => {
     return admins.filter((admin) =>
@@ -56,6 +133,25 @@ export function AdminManage({
   }, [admins, emailFilter]);
 
   async function handleAddAdmin(email: string) {
+    if (adminType === 'super') {
+      let membershipOrgs: string[] = [];
+      const membershipOrgsRes = await tsr.organizations.getMembershipOrgsByEmail.mutate({
+        body: { email }
+      });
+      if (membershipOrgsRes.status === 200) {
+        membershipOrgs = membershipOrgsRes.body;
+      }
+
+      if (membershipOrgs.length > 0) {
+        setAdminOpen(false);
+        setPendingAdd({ email, membershipOrgs });
+        return;
+      }
+    }
+    performAddAdmin(email);
+  }
+
+  async function performAddAdmin(email: string) {
     setAdmins((prev) => [{ email, userId: '' }, ...prev]);
     setAdminOpen(false);
 
@@ -163,6 +259,51 @@ export function AdminManage({
           </Dialog>
         </div>
       </div>
+      <Dialog
+        open={pendingAdd !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingAdd(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Are you sure?</DialogTitle>
+            <DialogDescription>
+              This action will grant super admin privileges to {pendingAdd?.email}
+            </DialogDescription>
+            <DialogDescription className="text-destructive">
+              Note: this will also remove their membership from{' '}
+              {pendingAdd?.membershipOrgs.length === 1
+                ? '1 organization'
+                : `${pendingAdd?.membershipOrgs.length} organizations`}
+              : {pendingAdd?.membershipOrgs.join(', ')}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex gap-4 w-full">
+            <DialogClose
+              render={
+                <Button variant="outline" className="flex-1">
+                  Cancel
+                </Button>
+              }
+            />
+            <DialogClose
+              render={
+                <Button
+                  className="flex-1"
+                  onClick={() => {
+                    const email = pendingAdd?.email;
+                    setPendingAdd(null);
+                    if (email !== undefined) performAddAdmin(email);
+                  }}
+                >
+                  Yes
+                </Button>
+              }
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
       {filteredAdmins.length === 0 && (
         <div className="w-full text-center text-muted-foreground pt-4">No items</div>
       )}
@@ -172,41 +313,12 @@ export function AdminManage({
           admins={filteredAdmins}
           actionRender={({ email, userId }) => (
             <>
-              <Dialog>
-                <DialogTrigger
-                  render={
-                    <Button variant="outline" size="sm" disabled={session.isPending}>
-                      {adminType === 'regular' ? 'Promote' : 'Demote'}
-                    </Button>
-                  }
-                />
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Are you sure?</DialogTitle>
-                    <DialogDescription>
-                      {adminType === 'regular'
-                        ? `This action will grant super admin privileges to ${email}`
-                        : `This action will remove super admin privileges from ${email}`}
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="flex gap-4 w-full">
-                    <DialogClose
-                      render={
-                        <Button variant="outline" className="flex-1">
-                          Cancel
-                        </Button>
-                      }
-                    />
-                    <DialogClose
-                      render={
-                        <Button className="flex-1" onClick={() => handleAction(userId)}>
-                          Yes
-                        </Button>
-                      }
-                    />
-                  </div>
-                </DialogContent>
-              </Dialog>
+              <ActionDialog
+                email={email}
+                userId={userId}
+                isPromote={adminType === 'regular'}
+                onConfirm={handleAction}
+              />
               <Dialog>
                 <DialogTrigger
                   render={

@@ -6,7 +6,12 @@ import { unauthorizedResponse } from './utils/constants';
 import { auth } from '../auth';
 import { incomingHeadersToHeaders } from './utils/headers';
 import { OrgPositions } from '../model/OrgPositions';
-import { buildOrgEvent, publishOrgEvent, buildOrgMemberEvent, publishOrgMemberEvent } from './utils/publish';
+import {
+  buildOrgEvent,
+  publishOrgEvent,
+  buildOrgMemberEvent,
+  publishOrgMemberEvent
+} from './utils/publish';
 import { SuperAdmin } from '../model/SuperAdmin';
 import { Admin, AdminWithEmail } from '../model/Admin';
 import { OrgMember } from '../model/OrgMember';
@@ -416,6 +421,37 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
       const orgs = await Org.getOrgsForUserId(session.user.id);
 
       return { status: 200, body: orgs.map((org) => org.values) };
+    } catch (err) {
+      return errorResponse(err);
+    }
+  },
+  getMembershipOrgs: async ({ body, req }) => {
+    try {
+      const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
+      if (session === null) return unauthorizedResponse;
+
+      const isSuperAdmin = await SuperAdmin.isSuperAdmin(session.user.id);
+      if (!isSuperAdmin) return unauthorizedResponse;
+
+      const paths = await OrgMember.getBelongsToPaths(body.userId);
+      return { status: 200, body: paths };
+    } catch (err) {
+      return errorResponse(err);
+    }
+  },
+  getMembershipOrgsByEmail: async ({ body, req }) => {
+    try {
+      const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
+      if (session === null) return unauthorizedResponse;
+
+      const isSuperAdmin = await SuperAdmin.isSuperAdmin(session.user.id);
+      if (!isSuperAdmin) return unauthorizedResponse;
+
+      const user = await User.getByEmail(body.email);
+      if (user === undefined) return { status: 200, body: [] };
+
+      const paths = await OrgMember.getBelongsToPaths(user.values.id);
+      return { status: 200, body: paths };
     } catch (err) {
       return errorResponse(err);
     }

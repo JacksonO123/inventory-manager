@@ -13,7 +13,11 @@ import {
   type ReservationEvent,
   type ReservationEventType
 } from '@invm/api-contracts/schemas';
-import type { Item as ItemType, Org as OrgType, ReservationWithOptionalBorrowerName } from '../../../types/types';
+import type {
+  Item as ItemType,
+  Org as OrgType,
+  ReservationWithOptionalBorrowerName
+} from '../../../types/types';
 
 export function buildReservationEvent(
   type: ReservationEventType,

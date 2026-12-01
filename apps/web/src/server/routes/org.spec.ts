@@ -114,6 +114,7 @@ type RouteName =
   | 'getAll'
   | 'getByPath'
   | 'getInfoForAdmin'
+  | 'getMembershipOrgsByEmail'
   | 'getOrgsForUser'
   | 'getPositions'
   | 'getUserMembers'
@@ -819,5 +820,36 @@ describe('getOrgsForUser', () => {
         { id: 2, path: 'org2' }
       ]
     });
+  });
+});
+
+describe('getMembershipOrgsByEmail', () => {
+  it('returns 401 when the session is not a super admin', async () => {
+    mockedIsSuperAdmin.mockResolvedValue(false);
+
+    const result = await routes.getMembershipOrgsByEmail({ body: { email: 'a@b.com' }, req });
+
+    expect(result).toEqual({ status: 401, body: { message: '401 unauthorized' } });
+    expect(mockedUser.getByEmail).not.toHaveBeenCalled();
+  });
+
+  it('returns an empty array when the user does not exist', async () => {
+    mockedUser.getByEmail.mockResolvedValue(undefined);
+
+    const result = await routes.getMembershipOrgsByEmail({ body: { email: 'missing@b.com' }, req });
+
+    expect(result).toEqual({ status: 200, body: [] });
+    expect(mockedOrgMember.getBelongsToPaths).not.toHaveBeenCalled();
+  });
+
+  it('returns the membership org paths for the looked-up user', async () => {
+    mockedUser.getByEmail.mockResolvedValue({ values: { id: 'u2' } });
+    mockedOrgMember.getBelongsToPaths.mockResolvedValue(['org1', 'org2']);
+
+    const result = await routes.getMembershipOrgsByEmail({ body: { email: 'u2@b.com' }, req });
+
+    expect(mockedUser.getByEmail).toHaveBeenCalledWith('u2@b.com');
+    expect(mockedOrgMember.getBelongsToPaths).toHaveBeenCalledWith('u2');
+    expect(result).toEqual({ status: 200, body: ['org1', 'org2'] });
   });
 });

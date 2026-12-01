@@ -211,6 +211,26 @@ export const organizationRouter = c.router(
         401: errorMsgSchema,
         500: errorMsgSchema
       }
+    },
+    getMembershipOrgs: {
+      path: '/get-membership-orgs',
+      method: 'POST',
+      body: z.object({ userId: z.string().min(1) }),
+      responses: {
+        200: z.array(z.string()),
+        401: errorMsgSchema,
+        500: errorMsgSchema
+      }
+    },
+    getMembershipOrgsByEmail: {
+      path: '/get-membership-orgs-by-email',
+      method: 'POST',
+      body: z.object({ email: z.email() }),
+      responses: {
+        200: z.array(z.string()),
+        401: errorMsgSchema,
+        500: errorMsgSchema
+      }
     }
   },
 

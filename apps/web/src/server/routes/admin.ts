@@ -5,6 +5,7 @@ import { SuperAdmin } from '../model/SuperAdmin';
 import { auth } from '../auth';
 import { unauthorizedResponse } from './utils/constants';
 import { User } from '../model/User';
+import { OrgMember } from '../model/OrgMember';
 import { incomingHeadersToHeaders } from './utils/headers';
 
 export const adminRoute = createNextRoute(rootWebRouter.admin, {
@@ -83,6 +84,7 @@ export const adminRoute = createNextRoute(rootWebRouter.admin, {
 
       await Admin.revoke(body.userId);
       await SuperAdmin.create(admin.values.userId);
+      await OrgMember.removeAllForUser(admin.values.userId);
 
       return { status: 200 };
     } catch (err) {

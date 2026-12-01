@@ -27,7 +27,12 @@ describe('Org.create', () => {
   it('inserts the org on the transaction and returns an Org wrapping the inserted row', async () => {
     fakeDb.queue([orgRow]);
 
-    const org = await Org.create({ name: 'org1', description: 'd', svgDataUrl: null, path: 'org1' });
+    const org = await Org.create({
+      name: 'org1',
+      description: 'd',
+      svgDataUrl: null,
+      path: 'org1'
+    });
 
     expect(org).toBeInstanceOf(Org);
     expect(org.values).toEqual(orgRow);
@@ -99,7 +104,10 @@ describe('Org.getByPath', () => {
 
 describe('Org.getInfoFromAdminUserId', () => {
   it('maps each row to { org, items } model instances', async () => {
-    fakeDb.queue([{ org: orgRow, items: [itemRow] }, { org: { ...orgRow, id: 2, path: 'org2' }, items: [] }]);
+    fakeDb.queue([
+      { org: orgRow, items: [itemRow] },
+      { org: { ...orgRow, id: 2, path: 'org2' }, items: [] }
+    ]);
 
     const info = await Org.getInfoFromAdminUserId('u1');
 

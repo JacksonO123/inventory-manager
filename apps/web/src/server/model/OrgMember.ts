@@ -47,4 +47,12 @@ export class OrgMember {
       .where(eq(orgMemberTable.userId, userId));
     return res.map((entry) => entry.path);
   }
+
+  static async removeAllForUser(userId: string) {
+    const res = await db
+      .delete(orgMemberTable)
+      .where(eq(orgMemberTable.userId, userId))
+      .returning();
+    return res.length;
+  }
 }
