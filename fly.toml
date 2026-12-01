@@ -14,23 +14,23 @@ app = "inventory-push-service"
 primary_region = "dfw"
 
 [build]
-  dockerfile = "apps/push-server/Dockerfile"
+dockerfile = "apps/push-server/Dockerfile"
 
 [http_service]
-  internal_port = 4000
-  force_https = true
-  auto_stop_machines = false
-  auto_start_machines = true
-  min_machines_running = 1
+internal_port = 4000
+force_https = true
+auto_stop_machines = false
+auto_start_machines = true
+min_machines_running = 1
 
-  [http_service.concurrency]
-    type = "connections"
-    limit = 1000
-    grace_period = "5s"
+[http_service.concurrency]
+type = "connections"
+limit = 1000
+grace_period = "5s"
 
 [[vm]]
-  size = "shared-cpu-1x"
-  size_memory = "256mb"
+size = "shared-cpu-1x"
+size_memory = "256mb"
 
 [env]
-  PORT = "4000"
+PORT = "4000"
