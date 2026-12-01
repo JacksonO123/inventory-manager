@@ -11,14 +11,14 @@ import { User } from '../model/User';
 
 export const nextItemRoute = createNextRoute(rootWebRouter.item, {
   createItem: async ({ body, req }) => {
-    const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
-    if (session === null) return unauthorizedResponse;
-    const [isAdmin, isSuperAdmin] = await Promise.all([
-      Admin.isAdmin(session.user.id),
-      SuperAdmin.isSuperAdmin(session.user.id)
-    ]);
-    if (!isAdmin && !isSuperAdmin) return unauthorizedResponse;
     try {
+      const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
+      if (session === null) return unauthorizedResponse;
+      const [isAdmin, isSuperAdmin] = await Promise.all([
+        Admin.isAdmin(session.user.id),
+        SuperAdmin.isSuperAdmin(session.user.id)
+      ]);
+      if (!isAdmin && !isSuperAdmin) return unauthorizedResponse;
       const { orgId, ...partialItem } = body;
       const createdItem = await Item.create(partialItem, orgId);
       return {
@@ -70,14 +70,14 @@ export const nextItemRoute = createNextRoute(rootWebRouter.item, {
     }
   },
   editItem: async ({ params, body, req }) => {
-    const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
-    if (session === null) return unauthorizedResponse;
-    const [isAdmin, isSuperAdmin] = await Promise.all([
-      Admin.isAdmin(session.user.id),
-      SuperAdmin.isSuperAdmin(session.user.id)
-    ]);
-    if (!isAdmin && !isSuperAdmin) return unauthorizedResponse;
     try {
+      const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
+      if (session === null) return unauthorizedResponse;
+      const [isAdmin, isSuperAdmin] = await Promise.all([
+        Admin.isAdmin(session.user.id),
+        SuperAdmin.isSuperAdmin(session.user.id)
+      ]);
+      if (!isAdmin && !isSuperAdmin) return unauthorizedResponse;
       await Item.edit(params.id, body);
       return { status: 200, body: { id: params.id } };
     } catch (err) {
@@ -86,14 +86,14 @@ export const nextItemRoute = createNextRoute(rootWebRouter.item, {
   },
 
   deleteItem: async ({ params, req }) => {
-    const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
-    if (session === null) return unauthorizedResponse;
-    const [isAdmin, isSuperAdmin] = await Promise.all([
-      Admin.isAdmin(session.user.id),
-      SuperAdmin.isSuperAdmin(session.user.id)
-    ]);
-    if (!isAdmin && !isSuperAdmin) return unauthorizedResponse;
     try {
+      const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
+      if (session === null) return unauthorizedResponse;
+      const [isAdmin, isSuperAdmin] = await Promise.all([
+        Admin.isAdmin(session.user.id),
+        SuperAdmin.isSuperAdmin(session.user.id)
+      ]);
+      if (!isAdmin && !isSuperAdmin) return unauthorizedResponse;
       await Item.delete(params.id);
       return { status: 200, body: { id: params.id } };
     } catch (err) {
