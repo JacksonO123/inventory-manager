@@ -1,10 +1,11 @@
 import type { IncomingHttpHeaders } from 'http';
 import { rootWebRouter } from '@invm/api-contracts/web';
 import { createNextRoute } from '@ts-rest/next';
-import { unauthorizedResponse } from './utils/constants';
+import { unauthorizedResponse, forbiddenResponse } from './utils/constants';
 import { incomingHeadersToHeaders } from './utils/headers';
 import { auth } from '../auth';
 import { errorResponse } from './utils/errors';
+import { HttpError } from '../errors';
 import { hoursBetween } from '../../utils/date';
 import { MAX_FREE_RESERVE_HOURS } from '../../utils/constants';
 import { Reservation } from '../model/Reservation';
@@ -247,6 +248,40 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
       }
 
       await Reservation.reject(body.itemId, body.reservationId);
+
+      return { status: 200, body: {} };
+    } catch (err) {
+      return errorResponse(err);
+    }
+  },
+  checkOut: async ({ body, req }) => {
+    try {
+      const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
+      if (session === null) return unauthorizedResponse;
+
+      const reservation = await Reservation.getById(body.reservationId);
+      if (reservation === null) {
+        throw new HttpError(404, 'Reservation not found');
+      }
+
+      if (reservation.values.borrower !== session.user.id) {
+        const [isAdmin, isSuperAdmin] = await Promise.all([
+          Admin.isAdmin(session.user.id),
+          SuperAdmin.isSuperAdmin(session.user.id)
+        ]);
+
+        if (isAdmin || isSuperAdmin) {
+          return unauthorizedResponse;
+        }
+
+        return forbiddenResponse;
+      }
+
+      if (reservation.values.status !== 'accepted') {
+        throw new HttpError(400, 'This reservation is not accepted');
+      }
+
+      await Item.edit(reservation.values.itemId, { is_lent_out: true });
 
       return { status: 200, body: {} };
     } catch (err) {

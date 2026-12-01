@@ -9,6 +9,7 @@ import { PageWrapper } from '../../../../components/PageWrapper';
 import { ErrorCardPage } from '../../../../components/ErrorCardPage';
 import { extractBodyOrDefault, groupItems } from '../../../../utils/utils';
 import { InitOrgs } from '../../../../stores/client-helpers/InitOrgs';
+import { InitItems } from '../../../../stores/client-helpers/InitItems';
 import { Item, Org } from '../../../../types/types';
 
 export const dynamic = 'force-dynamic';
@@ -77,11 +78,12 @@ export default async function OrgPage({ params, searchParams }: OrgPageProps) {
   return (
     <PageWrapper>
       <InitOrgs orgs={orgs} />
+      <InitItems items={itemsByOrg} />
 
       <PageHeader />
       <div className="flex-1 min-h-0 flex relative">
         <ItemPageContents
-          item={item.body}
+          itemId={item.body.id}
           org={org.body.org}
           itemsByOrg={itemsByOrg}
           initialDate={initialDate}

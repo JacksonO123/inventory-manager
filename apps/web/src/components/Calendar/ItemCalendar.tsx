@@ -25,14 +25,17 @@ const FullCalendar = dynamic(() => import('@fullcalendar/react').then((mod) => m
 });
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { MAX_FREE_RESERVE_HOURS } from '../../utils/constants';
 import { OTHER_RESERVATION_COLOR, PENDING_CLASS_NAME } from './constants';
 import { hoursBetween, formatReservationRange } from '../../utils/date';
 import { toast } from '../ui/toast';
 import { BookingTargetForm } from './BookingTargetForm';
-import { Item, Org, Reservation, ReservationWithOptionalBorrowerName } from '../../types/types';
+import { Org, Reservation, ReservationWithOptionalBorrowerName } from '../../types/types';
 import { authClient } from '../../client/auth-client';
+import { env } from '../../env';
+import { QrCodeDialog } from './QrCodeDialog';
 import {
   useReservationCrudForItem,
   useReservationCrudForOrg
@@ -40,9 +43,11 @@ import {
 import { useReservationsFor } from '../../hooks/use-reservations-for';
 import { useReservations } from '../../stores/reservations';
 import { useItemsFor } from '../../hooks/use-items-for';
+import { useItemCrudFor } from '../../hooks/use-item-crud';
 import { useAdmin } from '../../hooks/use-admin';
 import { tsr } from '../../server/tsr';
 import { tsrErrorMessage } from '../../utils/utils';
+import { ReservationActions } from './ReservationActions';
 
 const DETAIL_PANEL_WIDTH = 288;
 const DETAIL_PANEL_GAP = 12;
@@ -66,18 +71,29 @@ function positionDetailPanel(x: number, y: number, panelHeight: number) {
   };
 }
 
+function isInsidePopupSurface(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    (target.closest('[data-slot="dropdown-menu-content"]') !== null ||
+      target.closest('[data-slot="dialog-content"]') !== null)
+  );
+}
+
 type CalendarProps = React.ComponentProps<'div'> & {
   org: Org;
-  item: Item;
+  itemId: number;
   initialDate?: Date;
 };
 
-export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps) {
+export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarProps) {
   const session = authClient.useSession();
   const { admin, superAdmin } = useAdmin();
-  const { reservations, setTempReservation, tempReservation } = useReservationsFor(item.id);
+  const { reservations, setTempReservation, tempReservation } = useReservationsFor(itemId);
   const { addReservation, fetchReservationsBetweenDates, updateReservation, deleteReservation } =
-    useReservationCrudForItem(org.id, item.id);
+    useReservationCrudForItem(org.id, itemId);
+  const { items } = useItemsFor(org.id);
+  const { editItemFields, setLentOut } = useItemCrudFor(org.id);
+  const liveItem = items.find((item) => item.id === itemId);
   const [selected, setSelected] = useState<{
     reservation: ReservationWithOptionalBorrowerName;
     x: number;
@@ -85,15 +101,21 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
   } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [qrReservation, setQrReservation] = useState<ReservationWithOptionalBorrowerName | null>(
+    null
+  );
+
   const deletingRef = useRef(false);
   const detailRef = useRef<HTMLDivElement>(null);
   const confirmDialogRef = useRef<HTMLDivElement>(null);
   const calendarRef = useRef<HTMLDivElement>(null);
   const suppressSelectAtRef = useRef<{ x: number; y: number } | null>(null);
   const userId = session.data?.user.id ?? null;
+
   // Admins manage every booking; regular members only their own (the server enforces the same)
   const canModify = (reservation: ReservationWithOptionalBorrowerName) =>
     admin || superAdmin || reservation.borrower === userId;
+
   const events = useMemo(() => {
     const all: ReservationWithOptionalBorrowerName[] = tempReservation
       ? [...reservations, tempReservation]
@@ -134,7 +156,7 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
     const reservation: Reservation = {
       id: eventId,
       orgId: org.id,
-      itemId: item.id,
+      itemId: itemId,
       start: info.start,
       end: info.end,
       status: numHours > MAX_FREE_RESERVE_HOURS ? 'pending' : 'accepted',
@@ -234,6 +256,7 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
       const target = event.target as Element | null;
       if (detailRef.current?.contains(target)) return;
       if (confirmDialogRef.current?.contains(target)) return;
+      if (isInsidePopupSurface(target)) return;
 
       setSelected(null);
 
@@ -320,22 +343,48 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
           </div>
           <p className="text-muted-foreground">{formatReservationRange(selected.reservation)}</p>
           <p className="text-muted-foreground">Status: {selected.reservation.status}</p>
-          <div className="flex gap-4">
-            {canModify(selected.reservation) && (
+          {liveItem !== undefined ? (
+            <div className="flex flex-wrap gap-1.5">
+              <Badge variant={liveItem.is_damaged ? 'destructive' : 'secondary'}>
+                {liveItem.is_damaged ? 'Damaged' : 'Not damaged'}
+              </Badge>
+              <Badge variant={liveItem.is_available ? 'success' : 'destructive'}>
+                {liveItem.is_available ? 'Available' : 'Not available'}
+              </Badge>
+            </div>
+          ) : (
+            <p className="text-muted-foreground">This item is no longer in the organization.</p>
+          )}
+          {(admin || superAdmin) && liveItem !== undefined ? (
+            <ReservationActions
+              item={liveItem}
+              onSetLentOut={(isLentOut) => setLentOut(liveItem.id, isLentOut)}
+              onEditItem={(edits) => editItemFields(liveItem.id, edits)}
+              onShowQr={() => setQrReservation(selected.reservation)}
+              onDelete={() => setConfirmDelete(true)}
+            />
+          ) : (
+            canModify(selected.reservation) && (
               <Button
                 variant="destructive"
                 onClick={() => setConfirmDelete(true)}
-                className="flex-1"
+                className="w-full"
                 disabled={deleting}
               >
                 Delete
               </Button>
-            )}
-            <Button onClick={() => setSelected(null)} variant="outline" className="flex-1">
-              Close
-            </Button>
-          </div>
+            )
+          )}
         </div>
+      )}
+
+      {qrReservation !== null && (
+        <QrCodeDialog
+          open={true}
+          onOpenChange={(open) => !open && setQrReservation(null)}
+          reservation={qrReservation}
+          verifyUrl={`${env.WEB_BASE_URL}/qr-verify/${qrReservation.id}`}
+        />
       )}
 
       <Dialog open={confirmDelete} onOpenChange={(open) => !open && setConfirmDelete(false)}>
@@ -421,6 +470,7 @@ function reservationTitle(reservation: Pick<ReservationWithOptionalBorrowerName,
 export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummaryProps) {
   const session = authClient.useSession();
   const { items } = useItemsFor(org.id);
+  const { editItemFields, setLentOut } = useItemCrudFor(org.id);
   const { reservations } = useReservations();
   const { fetchReservationsBetweenDates } = useReservationCrudForOrg(org.id);
   const { admin, superAdmin } = useAdmin();
@@ -430,6 +480,9 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
     x: number;
     y: number;
   } | null>(null);
+  const [qrReservation, setQrReservation] = useState<ReservationWithOptionalBorrowerName | null>(
+    null
+  );
   const detailRef = useRef<HTMLDivElement>(null);
   const itemIdToName = useMemo(
     () =>
@@ -442,6 +495,8 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
       ),
     [items]
   );
+  const liveItem =
+    selected !== null ? items.find((i) => i.id === selected.reservation.itemId) : undefined;
 
   const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
 
@@ -500,6 +555,7 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
     function handleMouseDown(event: MouseEvent) {
       const target = event.target as Element | null;
       if (detailRef.current?.contains(target)) return;
+      if (isInsidePopupSurface(target)) return;
       setSelected(null);
     }
     function handleKeyDown(event: KeyboardEvent) {
@@ -546,12 +602,34 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
           </div>
           <p className="text-muted-foreground">{formatReservationRange(selected.reservation)}</p>
           <p className="text-muted-foreground">Status: {selected.reservation.status}</p>
-          <div className="flex gap-4">
-            <Button onClick={() => setSelected(null)} variant="outline" className="flex-1">
-              Close
-            </Button>
-          </div>
+          {liveItem !== undefined && (
+            <div className="flex flex-wrap gap-1.5">
+              <Badge variant={liveItem.is_damaged ? 'destructive' : 'secondary'}>
+                {liveItem.is_damaged ? 'Damaged' : 'Not damaged'}
+              </Badge>
+              <Badge variant={liveItem.is_available ? 'success' : 'destructive'}>
+                {liveItem.is_available ? 'Available' : 'Not available'}
+              </Badge>
+            </div>
+          )}
+          {(admin || superAdmin) && liveItem !== undefined && (
+            <ReservationActions
+              item={liveItem}
+              onSetLentOut={(isLentOut) => setLentOut(liveItem.id, isLentOut)}
+              onEditItem={(edits) => editItemFields(liveItem.id, edits)}
+              onShowQr={() => setQrReservation(selected.reservation)}
+            />
+          )}
         </div>
+      )}
+
+      {qrReservation !== null && (
+        <QrCodeDialog
+          open={true}
+          onOpenChange={(open) => !open && setQrReservation(null)}
+          reservation={qrReservation}
+          verifyUrl={`${env.WEB_BASE_URL}/qr-verify/${qrReservation.id}`}
+        />
       )}
 
       <div {...props}>
