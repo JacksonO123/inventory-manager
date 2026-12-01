@@ -1,11 +1,11 @@
 import { toast } from '../components/ui/toast';
 import { tsr } from '../server/tsr';
-import { ItemAndBasicUserBorrower, PartialItem } from '../types/types';
+import { Item, ItemAndBasicUserBorrower, PartialItem } from '../types/types';
 import { tsrErrorMessage } from '../utils/utils';
 import { useItemsFor } from './use-items-for';
 
 export function useItemCrudFor(orgId: number) {
-  const { setItems } = useItemsFor(orgId);
+  const { items, setItems } = useItemsFor(orgId);
 
   async function createItem(item: PartialItem) {
     const fullItem: ItemAndBasicUserBorrower = {
@@ -32,5 +32,58 @@ export function useItemCrudFor(orgId: number) {
     }
   }
 
-  return { createItem };
+  async function editItemFields(
+    itemId: number,
+    edits: Partial<Pick<Item, 'is_available' | 'is_damaged'>>
+  ): Promise<boolean> {
+    const prev = items.find((item) => item.id === itemId);
+    if (prev === undefined) return false;
+
+    setItems((items) => items.map((item) => (item.id === itemId ? { ...item, ...edits } : item)));
+
+    const res = await tsr.item.editItem.mutate({ params: { id: itemId }, body: edits });
+
+    if (res.status !== 200) {
+      setItems((items) => items.map((item) => (item.id === itemId ? prev : item)));
+      toast.add({
+        type: 'error',
+        title: tsrErrorMessage(res.body, 'Failed to update item')
+      });
+      return false;
+    }
+
+    toast.add({ type: 'success', title: 'Item updated' });
+    return true;
+  }
+
+  async function setLentOut(itemId: number, isLentOut: boolean): Promise<boolean> {
+    const prev = items.find((item) => item.id === itemId);
+    if (prev === undefined) return false;
+
+    setItems((items) =>
+      items.map((item) => (item.id === itemId ? { ...item, is_lent_out: isLentOut } : item))
+    );
+
+    const res = await tsr.item.setLentOut.mutate({
+      params: { id: itemId },
+      body: { is_lent_out: isLentOut }
+    });
+
+    if (res.status !== 200) {
+      setItems((items) => items.map((item) => (item.id === itemId ? prev : item)));
+      toast.add({
+        type: 'error',
+        title: tsrErrorMessage(res.body, 'Failed to update item')
+      });
+      return false;
+    }
+
+    toast.add({
+      type: 'success',
+      title: isLentOut ? 'Item checked out' : 'Item returned'
+    });
+    return true;
+  }
+
+  return { createItem, editItemFields, setLentOut };
 }

@@ -147,6 +147,21 @@ export const reservationRouter = c.router(
         401: errorMsgSchema,
         500: errorMsgSchema
       }
+    },
+    checkOut: {
+      path: '/check-out',
+      method: 'POST',
+      body: z.object({
+        reservationId: z.number().int().gte(0)
+      }),
+      responses: {
+        200: z.object({}),
+        400: errorMsgSchema,
+        401: errorMsgSchema,
+        403: errorMsgSchema,
+        404: errorMsgSchema,
+        500: errorMsgSchema
+      }
     }
   },
   { pathPrefix: '/reservation' }
