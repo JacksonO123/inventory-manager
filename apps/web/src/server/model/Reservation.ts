@@ -85,7 +85,8 @@ export class Reservation {
     itemId: number,
     reservationId: number,
     start: Date,
-    end: Date
+    end: Date,
+    status?: z.infer<typeof reservationStatusEnum>
   ): Promise<Reservation | null> {
     const conflicts = await db
       .select({ id: reservationTable.id })
@@ -104,9 +105,11 @@ export class Reservation {
       return null;
     }
 
+    const set = status === undefined ? { start, end } : { start, end, status };
+
     const [res] = await db
       .update(reservationTable)
-      .set({ start, end })
+      .set(set)
       .where(and(eq(reservationTable.id, reservationId), eq(reservationTable.itemId, itemId)))
       .returning();
 
