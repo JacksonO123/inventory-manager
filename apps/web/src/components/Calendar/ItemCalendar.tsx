@@ -483,6 +483,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
             <ReservationActions
               item={liveItem}
               reservationEnd={selected.reservation.end}
+              reservationStatus={selected.reservation.status}
               borrowerName={selected.reservation.borrowerName}
               borrowerEmail={selected.reservation.borrowerEmail}
               onSetLentOut={(isLentOut) => setLentOut(liveItem.id, isLentOut)}
@@ -808,6 +809,7 @@ export function OrgItemCalendarSummary({
             <ReservationActions
               item={liveItem}
               reservationEnd={selected.reservation.end}
+              reservationStatus={selected.reservation.status}
               borrowerName={selected.reservation.borrowerName}
               borrowerEmail={selected.reservation.borrowerEmail}
               onSetLentOut={(isLentOut) => setLentOut(liveItem.id, isLentOut)}

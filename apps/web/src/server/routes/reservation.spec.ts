@@ -723,39 +723,37 @@ describe('updateReservation', () => {
     });
     mockedIsAdmin.mockResolvedValue(false);
     mockedIsSuperAdmin.mockResolvedValue(false);
-    mockedReservation.update.mockResolvedValue({ values: { id: '5' } });
+    mockedReservation.update.mockResolvedValue({ values: { id: '5', status: 'accepted' } });
 
     const result = await routes.updateReservation({ body, req });
 
     expect(mockedReservation.getByIdAndItem).toHaveBeenCalledWith(1, 5);
-    expect(mockedReservation.update).toHaveBeenCalledWith(1, 5, start, end);
-    expect(result).toEqual({ status: 200, body: { id: '5' } });
+    expect(mockedReservation.update).toHaveBeenCalledWith(1, 5, start, end, undefined);
+    expect(result).toEqual({ status: 200, body: { id: '5', status: 'accepted' } });
   });
 
   it('allows admins even when they are not the borrower', async () => {
     mockedReservation.getByIdAndItem.mockResolvedValue(existing);
     mockedIsAdmin.mockResolvedValue(true);
     mockedIsSuperAdmin.mockResolvedValue(false);
-    mockedReservation.update.mockResolvedValue({ values: { id: '5' } });
+    mockedReservation.update.mockResolvedValue({ values: { id: '5', status: 'accepted' } });
 
     const result = await routes.updateReservation({ body, req });
 
-    expect(result).toEqual({ status: 200, body: { id: '5' } });
+    expect(result).toEqual({ status: 200, body: { id: '5', status: 'accepted' } });
   });
 
-  it('rejects with 422 when an accepted reservation is extended beyond the free limit', async () => {
+  it('converts an accepted reservation to pending when extended beyond the free limit', async () => {
     mockedReservation.getByIdAndItem.mockResolvedValue(existing);
     mockedIsAdmin.mockResolvedValue(true);
     mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedReservation.update.mockResolvedValue({ values: { id: '5', status: 'pending' } });
     const longEnd = new Date('2026-01-01T05:00:00Z'); // 5h > 4h free limit
 
     const result = await routes.updateReservation({ body: { ...body, end: longEnd }, req });
 
-    expect(result).toEqual({
-      status: 422,
-      body: { message: 'Cannot extend an accepted reservation beyond the free limit' }
-    });
-    expect(mockedReservation.update).not.toHaveBeenCalled();
+    expect(mockedReservation.update).toHaveBeenCalledWith(1, 5, start, longEnd, 'pending');
+    expect(result).toEqual({ status: 200, body: { id: '5', status: 'pending' } });
   });
 
   it('allows a pending request to be extended beyond the free limit', async () => {
@@ -764,12 +762,13 @@ describe('updateReservation', () => {
     });
     mockedIsAdmin.mockResolvedValue(false);
     mockedIsSuperAdmin.mockResolvedValue(false);
-    mockedReservation.update.mockResolvedValue({ values: { id: '5' } });
+    mockedReservation.update.mockResolvedValue({ values: { id: '5', status: 'pending' } });
     const longEnd = new Date('2026-01-01T05:00:00Z'); // 5h > 4h free limit
 
     const result = await routes.updateReservation({ body: { ...body, end: longEnd }, req });
 
-    expect(result).toEqual({ status: 200, body: { id: '5' } });
+    expect(mockedReservation.update).toHaveBeenCalledWith(1, 5, start, longEnd, undefined);
+    expect(result).toEqual({ status: 200, body: { id: '5', status: 'pending' } });
   });
 
   it('returns 409 when the new window overlaps an existing reservation', async () => {
