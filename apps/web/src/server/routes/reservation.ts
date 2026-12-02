@@ -25,7 +25,7 @@ import { redactBorrowerNames } from './utils/reservations';
 
 type ReservationAuthBody = { itemId: number; reservationId: number };
 
-const OUT_OF_SERVICE_MESSAGE = 'This item is damaged or unavailable and cannot be reserved';
+const OUT_OF_SERVICE_MESSAGE = 'This unavailable and cannot be reserved';
 
 async function authorizeReservation(headers: IncomingHttpHeaders, body: ReservationAuthBody) {
   const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(headers) });

@@ -120,7 +120,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
   const { editItemFields, setLentOut } = useItemCrudFor(org.id);
   const liveItem = items.find((item) => item.id === itemId);
   // the server enforces the same rule
-  const bookable = liveItem === undefined || (liveItem.is_available && !liveItem.is_damaged);
+  const bookable = liveItem !== undefined && liveItem.is_available;
   const [selected, setSelected] = useState<{
     reservation: ReservationWithOptionalBorrowerDetails;
     x: number;
