@@ -1,6 +1,6 @@
 'use client';
 
-import { Pencil, X } from 'lucide-react';
+import { Check, Pencil } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import { useState } from 'react';
 import { CreateOrgButton } from '../../../../components/CreateOrgButton';
@@ -19,7 +19,7 @@ export function SuperAdminContent() {
         <CreateOrgButton onCreate={createOrg} />
         {editing ? (
           <Button variant="outline" onClick={() => setEditing(false)}>
-            <X /> Cancel
+            <Check /> Done
           </Button>
         ) : (
           <div className="flex gap-4">

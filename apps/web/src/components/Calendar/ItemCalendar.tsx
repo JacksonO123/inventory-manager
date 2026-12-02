@@ -18,6 +18,7 @@ import './style.css';
 
 import dynamic from 'next/dynamic';
 import { XIcon } from 'lucide-react';
+import { cn } from 'cn';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 const FullCalendar = dynamic(() => import('@fullcalendar/react').then((mod) => mod.default), {
@@ -55,6 +56,11 @@ const DETAIL_PANEL_GAP = 12;
 const DETAIL_VIEWPORT_MARGIN = 8;
 const DETAIL_PANEL_ESTIMATED_HEIGHT = 200;
 const CLICK_DRAG_THRESHOLD_PX = 5;
+// a click can wobble across a slot edge and select two slots, so treat small moves as a click
+const CLICK_JITTER_PX = 10;
+const CLICK_BOOKING_MINUTES = 30;
+// a reservation that has been picked on the calendar but not submitted yet (styled in style.css)
+const DRAFT_CLASS_NAME = 'event-draft';
 
 function positionDetailPanel(x: number, y: number, panelHeight: number) {
   const left = Math.min(
@@ -101,6 +107,8 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
     y: number;
   } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // the draft sits on the calendar (movable and resizable) until the user hits reserve
+  const [confirmingDraft, setConfirmingDraft] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [qrReservation, setQrReservation] = useState<ReservationWithOptionalBorrowerName | null>(
     null
@@ -111,6 +119,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
   const confirmDialogRef = useRef<HTMLDivElement>(null);
   const calendarRef = useRef<HTMLDivElement>(null);
   const suppressSelectAtRef = useRef<{ x: number; y: number } | null>(null);
+  const pointerDownAtRef = useRef<{ x: number; y: number } | null>(null);
   const userId = session.data?.user.id ?? null;
 
   // Admins manage every booking; regular members only their own (the server enforces the same)
@@ -132,11 +141,18 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
         const mine = admin || superAdmin || res.borrower === userId;
         const event = {
           ...res,
-          title: reservationTitle(res) + (status === 'pending' ? ' (Waiting for approval)' : ''),
+          title:
+            res.id === tempReservation?.id
+              ? 'New reservation'
+              : reservationTitle(res) + (status === 'pending' ? ' (Waiting for approval)' : ''),
           editable: mine,
           ...(mine ? {} : { color: OTHER_RESERVATION_COLOR })
         };
-        return status === 'pending' ? { ...event, className: PENDING_CLASS_NAME } : event;
+        const classNames = [
+          status === 'pending' ? PENDING_CLASS_NAME : null,
+          res.id === tempReservation?.id ? DRAFT_CLASS_NAME : null
+        ].filter((name) => name !== null);
+        return classNames.length > 0 ? { ...event, className: classNames.join(' ') } : event;
       });
   }, [reservations, tempReservation, admin, superAdmin, userId]);
 
@@ -160,22 +176,47 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
         jsEvent === null ? Infinity : Math.abs(jsEvent.clientX - x) + Math.abs(jsEvent.clientY - y);
       if (traveled <= CLICK_DRAG_THRESHOLD_PX) return;
     }
-
     const eventId = crypto.randomUUID();
+    const start = info.start;
+    const pressedAt = pointerDownAtRef.current;
+    const isClick =
+      !info.allDay &&
+      pressedAt !== null &&
+      info.jsEvent !== null &&
+      Math.abs(info.jsEvent.clientX - pressedAt.x) + Math.abs(info.jsEvent.clientY - pressedAt.y) <=
+        CLICK_JITTER_PX;
+    const end = isClick ? new Date(start.getTime() + CLICK_BOOKING_MINUTES * 60_000) : info.end;
 
     const reservation: Reservation = {
       id: eventId,
       orgId: org.id,
       itemId: itemId,
-      start: info.start,
-      end: info.end,
-      status: statusForDuration(info.start, info.end, true),
+      start,
+      end,
+      status: statusForDuration(start, end, true),
       allDay: info.allDay ?? false,
       borrower: session.data.user.id
     };
 
+    setConfirmingDraft(false);
     setTempReservation(reservation);
   };
+
+  function cancelDraft() {
+    setConfirmingDraft(false);
+    setTempReservation(null);
+  }
+
+  useEffect(() => {
+    if (tempReservation === null || confirmingDraft) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') cancelDraft();
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [tempReservation, confirmingDraft]);
 
   async function commitEvent(borrowerEmail?: string) {
     if (session.data === null || tempReservation === null) return;
@@ -188,6 +229,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
 
     const res = await addReservation(reservation, borrowerEmail ?? session.data.user.email);
 
+    setConfirmingDraft(false);
     setTempReservation(null);
 
     if (res.status === 'error') {
@@ -313,8 +355,8 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
   return (
     <>
       <Dialog
-        open={tempReservation !== null}
-        onOpenChange={(open) => !open && setTempReservation(null)}
+        open={tempReservation !== null && confirmingDraft}
+        onOpenChange={(open) => !open && setConfirmingDraft(false)}
       >
         <DialogContent>
           <DialogHeader>
@@ -345,7 +387,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
             <BookingTargetForm
               canBookForOther={admin || superAdmin}
               onSubmit={({ borrowerEmail }) => commitEvent(borrowerEmail)}
-              onCancel={() => setTempReservation(null)}
+              onCancel={() => setConfirmingDraft(false)}
               externalValidator={validateUser}
             />
           </DialogHeader>
@@ -452,41 +494,79 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
         </DialogContent>
       </Dialog>
 
-      <div {...props} ref={calendarRef}>
-        <FullCalendar
-          plugins={[themePlugin, timeGridPlugin, interactionPlugin]}
-          initialView="timeGridWeek"
-          initialDate={initialDate}
-          selectable={selected === null}
-          selectMirror={true}
-          select={handleSelectEvent}
-          datesSet={(arg) => {
-            visibleRangeRef.current = { start: arg.start, end: arg.end };
-            if (session.data !== null) {
-              fetchReservationsBetweenDates(arg.start, arg.end);
-            }
-          }}
-          events={events}
-          editable={true}
-          slotDuration="00:15:00"
-          nowIndicator={true}
-          height="100%"
-          headerToolbar={{
-            left: 'prev,next today',
-            center: 'title',
-            right: 'timeGridWeek,timeGridDay'
-          }}
-          eventDrop={handleEventDrop}
-          eventResize={handleEventResize}
-          eventClick={handleEventClick}
-          eventDidMount={(info) => {
-            if (info.event.extendedProps.status === 'pending') {
-              info.el.style.borderStyle = 'dashed';
-              info.el.style.borderWidth = '2px';
-              info.el.style.opacity = '0.8';
-            }
-          }}
-        />
+      <div
+        {...props}
+        ref={calendarRef}
+        className={cn('flex flex-col gap-2', props.className)}
+        onPointerDownCapture={(event) => {
+          pointerDownAtRef.current = { x: event.clientX, y: event.clientY };
+        }}
+      >
+        {tempReservation === null ? (
+          <p className="text-sm text-muted-foreground">
+            Click a time to start a reservation, or drag across the times you want.
+          </p>
+        ) : (
+          <div
+            role="status"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-sm"
+          >
+            <div className="flex flex-col">
+              <span className="font-medium">
+                New reservation: {formatReservationRange(tempReservation)} (
+                {formatDuration(tempReservation.start, tempReservation.end, tempReservation.allDay)}
+                )
+              </span>
+              <span className="text-muted-foreground">
+                Drag the block to move it, or pull its bottom edge to change the length.
+              </span>
+            </div>
+            <div className="ml-auto flex gap-2">
+              <Button variant="outline" size="sm" onClick={cancelDraft}>
+                Cancel
+              </Button>
+              <Button size="sm" onClick={() => setConfirmingDraft(true)}>
+                Reserve
+              </Button>
+            </div>
+          </div>
+        )}
+        <div className="min-h-0 flex-1">
+          <FullCalendar
+            plugins={[themePlugin, timeGridPlugin, interactionPlugin]}
+            initialView="timeGridWeek"
+            initialDate={initialDate}
+            selectable={selected === null}
+            selectMirror={true}
+            select={handleSelectEvent}
+            datesSet={(arg) => {
+              visibleRangeRef.current = { start: arg.start, end: arg.end };
+              if (session.data !== null) {
+                fetchReservationsBetweenDates(arg.start, arg.end);
+              }
+            }}
+            events={events}
+            editable={true}
+            slotDuration="00:15:00"
+            nowIndicator={true}
+            height="100%"
+            headerToolbar={{
+              left: 'prev,next today',
+              center: 'title',
+              right: 'timeGridWeek,timeGridDay'
+            }}
+            eventDrop={handleEventDrop}
+            eventResize={handleEventResize}
+            eventClick={handleEventClick}
+            eventDidMount={(info) => {
+              if (info.event.extendedProps.status === 'pending') {
+                info.el.style.borderStyle = 'dashed';
+                info.el.style.borderWidth = '2px';
+                info.el.style.opacity = '0.8';
+              }
+            }}
+          />
+        </div>
       </div>
     </>
   );
