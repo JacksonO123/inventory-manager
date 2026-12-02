@@ -23,6 +23,7 @@ export const pushServerValidator = z.object({
   INVENTORY_DB_USERNAME: z.string().min(1),
   INVENTORY_DB_PASSWORD: z.string().min(1),
   INVENTORY_DB_HOST: z.string().min(1),
+  INVENTORY_DB_DIRECT_HOST: z.string().min(1),
   INVENTORY_DB_PORT: z.number().gte(0),
   INVENTORY_DB_NAME: z.string().min(1),
   BETTER_AUTH_SECRET: z.string().min(1),

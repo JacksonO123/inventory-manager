@@ -35,6 +35,7 @@ export const appEnvContents: Record<string, EnvContents<z.ZodObject>> = {
       INVENTORY_DB_USERNAME: env.inventory_db.username,
       INVENTORY_DB_PASSWORD: env.inventory_db.password,
       INVENTORY_DB_HOST: env.inventory_db.host,
+      INVENTORY_DB_DIRECT_HOST: env.inventory_db.directHost,
       INVENTORY_DB_PORT: env.inventory_db.port,
       INVENTORY_DB_NAME: env.inventory_db.dbName,
       BETTER_AUTH_SECRET: env.web.betterAuthSecret,
