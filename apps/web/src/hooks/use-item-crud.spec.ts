@@ -129,7 +129,13 @@ describe('editItem', () => {
 
     expect(mockedEdit).toHaveBeenCalledWith({
       params: { id: 2 },
-      body: { name: 'USB-C cable', description: null, is_available: false, is_damaged: false }
+      body: {
+        name: 'USB-C cable',
+        description: null,
+        is_available: false,
+        is_damaged: false,
+        svgDataUrl: null
+      }
     });
     expect(storedItems()).toEqual([items[0], updatedItem, items[2]]);
     expect(mockedToastAdd).toHaveBeenCalledWith({
@@ -153,7 +159,13 @@ describe('editItem', () => {
 
     expect(mockedEdit).toHaveBeenCalledWith({
       params: { id: 2 },
-      body: { name: 'USB-C cable', description: null, is_available: false, is_damaged: false }
+      body: {
+        name: 'USB-C cable',
+        description: null,
+        is_available: false,
+        is_damaged: false,
+        svgDataUrl: null
+      }
     });
     expect(itemsDuringRequest).toEqual([items[0], updatedItem, items[2]]);
     expect(storedItems()).toEqual(items);

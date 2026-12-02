@@ -19,6 +19,7 @@ const validItem = {
   id: 1,
   name: 'HDMI cable',
   description: 'A cable',
+  svgDataUrl: null,
   is_available: true,
   is_lent_out: false,
   is_damaged: false
@@ -59,6 +60,7 @@ describe('partialItemSchema', () => {
     const partialItem = {
       name: 'HDMI cable',
       description: null,
+      svgDataUrl: null,
       is_available: true,
       is_damaged: false
     };
@@ -71,6 +73,7 @@ describe('partialItemSchema', () => {
       partialItemSchema.safeParse({
         name: '',
         description: null,
+        svgDataUrl: null,
         is_available: true,
         is_damaged: false
       }).success
