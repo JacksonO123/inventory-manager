@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Org, Item as ItemType } from '../../../../types/types';
 import { ItemActions } from './ItemActions';
+import { cn } from 'cn';
 
 type ItemProps = {
   item: ItemType;
@@ -14,7 +15,12 @@ export function Item({ item, org, onEditSubmit, onDelete }: ItemProps) {
   return (
     <div className="relative flex flex-col border rounded-lg overflow-hidden w-full duration-150 hover:scale-105 max-w-100">
       <Link href={`/item/${org.path}/${item.id}`} className="flex flex-col">
-        <div className="w-full h-36 max-h-36 bg-linear-to-br from-primary to-primary/50">
+        <div
+          className={cn(
+            'w-full h-36 max-h-36',
+            item.svgDataUrl === null && 'bg-linear-to-br from-primary to-primary/50'
+          )}
+        >
           {item.svgDataUrl && (
             <img src={item.svgDataUrl} alt={item.name} className="h-full w-full object-cover" />
           )}

@@ -114,7 +114,13 @@ function ItemActionDialogs({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline"><T>Cancel</T></Button>} />
+            <DialogClose
+              render={
+                <Button variant="outline">
+                  <T>Cancel</T>
+                </Button>
+              }
+            />
             <DialogClose
               render={
                 <Button onClick={() => onDelete(item.id)} variant="destructive">
