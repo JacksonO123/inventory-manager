@@ -29,7 +29,7 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { MAX_FREE_RESERVE_HOURS } from '../../utils/constants';
 import { OTHER_RESERVATION_COLOR, PENDING_CLASS_NAME } from './constants';
-import { hoursBetween, formatReservationRange } from '../../utils/date';
+import { hoursBetween, formatDuration, formatReservationRange } from '../../utils/date';
 import { toast } from '../ui/toast';
 import { BookingTargetForm } from './BookingTargetForm';
 import { Org, Reservation, ReservationWithOptionalBorrowerName } from '../../types/types';
@@ -308,7 +308,30 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirm reservation?</DialogTitle>
+            <DialogTitle>
+              {tempReservation?.status === 'pending'
+                ? 'Request reservation?'
+                : 'Confirm reservation?'}
+            </DialogTitle>
+            {tempReservation !== null && (
+              <div className="flex flex-col gap-2 text-sm">
+                <p className="text-muted-foreground">
+                  {formatReservationRange(tempReservation)} (
+                  {formatDuration(
+                    tempReservation.start,
+                    tempReservation.end,
+                    tempReservation.allDay
+                  )}
+                  )
+                </p>
+                {tempReservation.status === 'pending' && (
+                  <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
+                    Reservations longer than {MAX_FREE_RESERVE_HOURS} hours need an admin to approve
+                    them. It will show as awaiting approval until then.
+                  </p>
+                )}
+              </div>
+            )}
             <BookingTargetForm
               canBookForOther={admin || superAdmin}
               onSubmit={({ borrowerEmail }) => commitEvent(borrowerEmail)}
