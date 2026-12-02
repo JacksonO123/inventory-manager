@@ -5,10 +5,6 @@ import { themeContext, Theme } from '../contexts/theme-context';
 
 export const THEME_STORAGE_KEY = 'theme';
 
-function getSystemTheme(): Theme {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('light');
   const [mounted, setMounted] = useState(false);
@@ -16,7 +12,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
 
-    const initial: Theme = stored === 'dark' || stored === 'light' ? stored : getSystemTheme();
+    const initial: Theme = stored === 'dark' || stored === 'light' ? stored : 'light';
     setThemeState(initial);
 
     document.documentElement.classList.toggle('dark', initial === 'dark');
