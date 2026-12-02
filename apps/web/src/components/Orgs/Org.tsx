@@ -16,6 +16,7 @@ import {
 import Link from 'next/link';
 import { useState, type MouseEvent } from 'react';
 import { CreateOrgForm } from './CreateOrgForm';
+import { T } from 'gt-next';
 
 export type OrgProps = React.ComponentProps<typeof Card> & {
   org: OrgType;
@@ -112,15 +113,19 @@ export function OrgContent({
                 />
                 <DialogContent className="sm:max-w-sm">
                   <DialogHeader>
-                    <DialogTitle>Are you sure?</DialogTitle>
-                    <DialogDescription>Are you sure you want to delete this org?</DialogDescription>
+                    <DialogTitle>
+                      <T>Are you sure?</T>
+                    </DialogTitle>
+                    <DialogDescription>
+                      <T>Are you sure you want to delete this org?</T>
+                    </DialogDescription>
                   </DialogHeader>
                   <DialogFooter>
-                    <DialogClose render={<Button variant="outline">Cancel</Button>} />
+                    <DialogClose render={<Button variant="outline"><T>Cancel</T></Button>} />
                     <DialogClose
                       render={
                         <Button onClick={onDelete} variant="destructive">
-                          Delete
+                          <T>Delete</T>
                         </Button>
                       }
                     />

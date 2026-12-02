@@ -7,6 +7,7 @@ import { Button } from '../../../../components/ui/button';
 import { LabeledSwitch } from '../../../../components/LabeledSwitch';
 import { PartialItem } from '../../../../types/types';
 import { z } from 'zod';
+import { T, useGT } from 'gt-next';
 
 type CreateItemFormProps = {
   defaultValues?: PartialItem;
@@ -16,6 +17,7 @@ type CreateItemFormProps = {
 
 export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProps) {
   const formId = useId();
+  const gt = useGT();
 
   const form = useForm({
     validators: {
@@ -55,10 +57,12 @@ export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProp
         {(field) => (
           <div className="w-full">
             <Field>
-              <FieldLabel htmlFor={`entry-name-${formId}`}>Name</FieldLabel>
+              <FieldLabel htmlFor={`entry-name-${formId}`}>
+                <T>Name</T>
+              </FieldLabel>
               <Input
                 id={`entry-name-${formId}`}
-                placeholder="Name"
+                placeholder={gt('Name')}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
@@ -72,11 +76,11 @@ export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProp
           <div className="w-full">
             <Field>
               <FieldLabel htmlFor={`entry-description-${formId}`}>
-                Description (optional)
+                <T>Description (optional)</T>
               </FieldLabel>
               <Textarea
                 id={`entry-description-${formId}`}
-                placeholder="Description"
+                placeholder={gt('Description')}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
                 className="max-w-full"
@@ -89,7 +93,7 @@ export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProp
       <form.Field name="is_available">
         {(field) => (
           <LabeledSwitch
-            label="Available"
+            label={gt('Available')}
             checked={field.state.value}
             onCheckedChange={(checked) => field.handleChange(checked)}
           />
@@ -98,7 +102,7 @@ export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProp
       <form.Field name="is_damaged">
         {(field) => (
           <LabeledSwitch
-            label="Damaged"
+            label={gt('Damaged')}
             checked={field.state.value}
             onCheckedChange={(checked) => field.handleChange(checked)}
           />
@@ -106,12 +110,12 @@ export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProp
       </form.Field>
       <div className="flex gap-4 justify-end">
         <Button variant="outline" onClick={onCancel}>
-          Cancel
+          <T>Cancel</T>
         </Button>
         <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
           {([canSubmit, isSubmitting]) => (
             <Button type="submit" disabled={!canSubmit}>
-              {isSubmitting ? 'Saving...' : 'Save'}
+              {isSubmitting ? <T>Saving...</T> : <T>Save</T>}
             </Button>
           )}
         </form.Subscribe>

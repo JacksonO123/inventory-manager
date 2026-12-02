@@ -16,6 +16,7 @@ import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
 import { authClient } from '../../../../client/auth-client';
 import { AdminEmailList } from '../../../../components/AdminEmailList';
+import { T, Var, useGT } from 'gt-next';
 import { tsr } from '../../../../server/tsr';
 
 type AdminManageProps = {
@@ -122,6 +123,7 @@ export function AdminManage({
   const session = authClient.useSession();
   const [adminOpen, setAdminOpen] = useState(false);
   const [emailFilter, setEmailFilter] = useState('');
+  const gt = useGT();
   const [pendingAdd, setPendingAdd] = useState<{ email: string; membershipOrgs: string[] } | null>(
     null
   );
@@ -171,7 +173,7 @@ export function AdminManage({
       );
       toast.add({
         type: 'success',
-        title: 'Admin added successfully'
+        title: gt('Admin added successfully')
       });
     }
   }
@@ -193,7 +195,7 @@ export function AdminManage({
     } else {
       toast.add({
         type: 'success',
-        title: 'Admin revoked successfully'
+        title: gt('Admin revoked successfully')
       });
     }
   }
@@ -217,7 +219,9 @@ export function AdminManage({
       onActionComplete(actionTarget);
       toast.add({
         type: 'success',
-        title: `Admin ${adminType === 'regular' ? 'promoted' : 'demoted'} successfully`
+        title: gt('Admin {action} successfully', {
+          action: adminType === 'regular' ? gt('promoted') : gt('demoted')
+        })
       });
     }
   }
@@ -229,7 +233,7 @@ export function AdminManage({
         <div className="flex-1 flex gap-4 justify-end">
           <Input
             className="max-w-2xs min-w-20"
-            placeholder="Filter email"
+            placeholder={gt('Filter email')}
             value={emailFilter}
             onChange={(e) => setEmailFilter(e.target.value)}
           />
@@ -237,17 +241,22 @@ export function AdminManage({
             <DialogTrigger
               render={
                 <Button>
-                  Add {adminType === 'super' ? 'super admin' : 'admin'} <Plus />
+                  <T>
+                    Add <Var>{adminType === 'super' ? gt('super admin') : gt('admin')}</Var>
+                  </T>{' '}
+                  <Plus />
                 </Button>
               }
             />
             <DialogContent className="max-w-md! w-md!" showCloseButton={false}>
               <DialogHeader>
                 <DialogTitle>
-                  Enter email of new{' '}
-                  <span className="text-primary font-bold">
-                    {adminType === 'super' ? 'super admin' : 'admin'}
-                  </span>
+                  <T>
+                    Enter email of new{' '}
+                    <span className="text-primary font-bold">
+                      <Var>{adminType === 'super' ? gt('super admin') : gt('admin')}</Var>
+                    </span>
+                  </T>
                 </DialogTitle>
               </DialogHeader>
               <NewAdminForm
@@ -305,7 +314,9 @@ export function AdminManage({
         </DialogContent>
       </Dialog>
       {filteredAdmins.length === 0 && (
-        <div className="w-full text-center text-muted-foreground pt-4">No items</div>
+        <div className="w-full text-center text-muted-foreground pt-4">
+          <T>No items</T>
+        </div>
       )}
       {filteredAdmins.length > 0 && (
         <AdminEmailList
@@ -323,27 +334,31 @@ export function AdminManage({
                 <DialogTrigger
                   render={
                     <Button variant="destructive" size="sm" disabled={session.isPending}>
-                      Revoke
+                      <T>Revoke</T>
                     </Button>
                   }
                 />
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Are you sure?</DialogTitle>
-                    <DialogDescription>This action is not reversible</DialogDescription>
+                    <DialogTitle>
+                      <T>Are you sure?</T>
+                    </DialogTitle>
+                    <DialogDescription>
+                      <T>This action is not reversible</T>
+                    </DialogDescription>
                   </DialogHeader>
                   <div className="flex gap-4 w-full">
                     <DialogClose
                       render={
                         <Button variant="outline" className="flex-1">
-                          Cancel
+                          <T>Cancel</T>
                         </Button>
                       }
                     />
                     <DialogClose
                       render={
                         <Button className="flex-1" onClick={() => handleRevokeEmail(userId)}>
-                          Yes
+                          <T>Yes</T>
                         </Button>
                       }
                     />

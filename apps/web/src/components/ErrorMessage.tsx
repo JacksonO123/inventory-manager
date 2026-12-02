@@ -5,19 +5,21 @@ import { cn } from 'cn';
 import { Button } from './ui/button';
 import { X } from 'lucide-react';
 import { toast } from './ui/toast';
+import { T, useGT } from 'gt-next';
 
 type ErrorMessageProps = React.ComponentProps<'div'> & { message: string; closable?: boolean };
 
 export function ErrorMessage(props: ErrorMessageProps) {
   const { message, className, closable = false, ...others } = props;
   const [open, setOpen] = useState(true);
+  const gt = useGT();
 
   function handleClose() {
     if (closable) {
       setOpen(false);
     } else {
       toast.add({
-        title: 'No, go fix it',
+        title: gt('No, go fix it'),
         type: 'error'
       });
     }
@@ -29,7 +31,9 @@ export function ErrorMessage(props: ErrorMessageProps) {
       className={cn(className, 'bg-red-400 text-white rounded-md p-3 flex gap-2 flex-col max-w-xl')}
     >
       <div className="flex justify-between">
-        <h1 className="font-bold text-xl">Error</h1>
+        <h1 className="font-bold text-xl">
+          <T>Error</T>
+        </h1>
         <Button
           variant="ghost"
           onClick={handleClose}

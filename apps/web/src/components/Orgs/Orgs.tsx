@@ -1,4 +1,7 @@
+'use client';
+
 import { useId, useMemo } from 'react';
+import { T } from 'gt-next';
 import { Org as OrgType } from '../../types/types';
 import { Org, OrgProps } from './Org';
 import { OrgDragGhost } from './OrgDragGhost';
@@ -37,7 +40,9 @@ export function Orgs({
   return (
     <>
       {sortedEntries.length === 0 && (
-        <div className="w-full text-center text-muted-foreground pt-8">No orgs yet</div>
+        <div className="w-full text-center text-muted-foreground pt-8">
+          <T>No orgs yet</T>
+        </div>
       )}
       <DraggableItems
         positions={positions}

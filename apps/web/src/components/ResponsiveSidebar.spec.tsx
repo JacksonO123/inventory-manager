@@ -2,6 +2,15 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ResponsiveSidebar } from './ResponsiveSidebar';
 import { useSidebarToggle } from '../hooks/use-sidebar-toggle';
 
+// The component calls useGT() (gt-next), which requires a <GTProvider> at the
+// root of the tree. In unit tests we render in isolation, so we stub useGT to a
+// passthrough (source strings are returned unchanged) while preserving the rest
+// of the gt-next module.
+jest.mock('gt-next', () => ({
+  ...jest.requireActual('gt-next'),
+  useGT: () => (message: string) => message
+}));
+
 // A stand-in sidebar that consumes the toggle from context, mirroring how
 // OrgSidebar renders the toggle to the left of the create-org button.
 function ContextSidebar() {

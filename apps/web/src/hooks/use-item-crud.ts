@@ -3,9 +3,11 @@ import { tsr } from '../server/tsr';
 import { Item, ItemAndBasicUserBorrower, PartialItem } from '../types/types';
 import { tsrErrorMessage } from '../utils/utils';
 import { useItemsFor } from './use-items-for';
+import { useGT } from 'gt-next';
 
 export function useItemCrudFor(orgId: number) {
   const { items, setItems } = useItemsFor(orgId);
+  const gt = useGT();
 
   async function createItem(item: PartialItem) {
     const fullItem: ItemAndBasicUserBorrower = {
@@ -27,7 +29,7 @@ export function useItemCrudFor(orgId: number) {
       setItems((items) => items.filter((item) => item.id !== -1));
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to create item')
+        title: tsrErrorMessage(res.body, gt('Failed to create item'))
       });
     }
   }
@@ -48,10 +50,10 @@ export function useItemCrudFor(orgId: number) {
       setItems((prev) => prev.map((item) => (item.id === prevItem.id ? prevItem : item)));
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to update item')
+        title: tsrErrorMessage(res.body, gt('Failed to update item'))
       });
     } else {
-      toast.add({ type: 'success', title: 'Successfully updated item' });
+      toast.add({ type: 'success', title: gt('Successfully updated item') });
     }
   }
 
@@ -67,10 +69,10 @@ export function useItemCrudFor(orgId: number) {
       setItems((prev) => [prevItem, ...prev]);
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to delete item')
+        title: tsrErrorMessage(res.body, gt('Failed to delete item'))
       });
     } else {
-      toast.add({ type: 'success', title: 'Successfully deleted item' });
+      toast.add({ type: 'success', title: gt('Successfully deleted item') });
     }
   }
 
@@ -89,12 +91,12 @@ export function useItemCrudFor(orgId: number) {
       setItems((items) => items.map((item) => (item.id === itemId ? prev : item)));
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to update item')
+        title: tsrErrorMessage(res.body, gt('Failed to update item'))
       });
       return false;
     }
 
-    toast.add({ type: 'success', title: 'Item updated' });
+    toast.add({ type: 'success', title: gt('Item updated') });
     return true;
   }
 
@@ -115,14 +117,14 @@ export function useItemCrudFor(orgId: number) {
       setItems((items) => items.map((item) => (item.id === itemId ? prev : item)));
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to update item')
+        title: tsrErrorMessage(res.body, gt('Failed to update item'))
       });
       return false;
     }
 
     toast.add({
       type: 'success',
-      title: isLentOut ? 'Item checked out' : 'Item returned'
+      title: isLentOut ? gt('Item checked out') : gt('Item returned')
     });
     return true;
   }

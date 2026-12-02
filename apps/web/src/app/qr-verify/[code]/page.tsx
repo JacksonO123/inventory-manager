@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { z } from 'zod';
 import { CheckCircle2, XCircle } from 'lucide-react';
+import { getGT } from 'gt-next/server';
+import { T } from 'gt-next';
 import { auth } from '../../../server/auth';
 import { tsrFactory } from '../../../server/tsr-factory';
 import { PageWrapper } from '../../../components/PageWrapper';
@@ -28,7 +30,10 @@ type Result =
 export default async function QrVerifyPage({ params }: PageProps) {
   const { code } = await params;
   const nextHeaders = await headers();
-  const session = await auth.api.getSession({ headers: nextHeaders });
+  const [session, gt] = await Promise.all([
+    auth.api.getSession({ headers: nextHeaders }),
+    getGT()
+  ]);
   if (session === null) {
     redirect('/');
   }
@@ -37,7 +42,7 @@ export default async function QrVerifyPage({ params }: PageProps) {
   let result: Result;
 
   if (!parsed.success) {
-    result = { kind: 'failure', message: 'This QR code is invalid.' };
+    result = { kind: 'failure', message: gt('This QR code is invalid.') };
   } else {
     const tsr = await tsrFactory();
     const res = await tsr.reservation.checkOut.mutate({
@@ -45,7 +50,7 @@ export default async function QrVerifyPage({ params }: PageProps) {
     });
 
     if (res.status === 200) {
-      result = { kind: 'success', message: 'The item has been marked as checked out.' };
+      result = { kind: 'success', message: gt('The item has been marked as checked out.') };
     } else if (res.status === 401) {
       const host = nextHeaders.get('host');
       const proto = nextHeaders.get('x-forwarded-proto') ?? 'http';
@@ -56,10 +61,10 @@ export default async function QrVerifyPage({ params }: PageProps) {
     } else if (res.status === 403) {
       result = {
         kind: 'failure',
-        message: 'You are not allowed to check out this reservation.'
+        message: gt('You are not allowed to check out this reservation.')
       };
     } else {
-      result = { kind: 'failure', message: tsrErrorMessage(res.body, 'Check-out failed.') };
+      result = { kind: 'failure', message: tsrErrorMessage(res.body, gt('Check-out failed.')) };
     }
   }
 
@@ -73,10 +78,13 @@ export default async function QrVerifyPage({ params }: PageProps) {
               <>
                 <QrCode value={result.verifyUrl} />
                 <div className="flex flex-col gap-4 max-w-xl">
-                  <h1 className="text-xl font-medium">Not your reservation</h1>
+                  <h1 className="text-xl font-medium">
+                    <T>Not your reservation</T>
+                  </h1>
                   <p className="text-sm text-muted-foreground">
-                    This reservation belongs to someone else. The borrower can scan this code to
-                    check the item out.
+                    <T>
+                      This reservation belongs to someone else. The borrower can scan this code to check the item out.
+                    </T>
                   </p>
                 </div>
               </>
@@ -96,13 +104,15 @@ export default async function QrVerifyPage({ params }: PageProps) {
                 </div>
                 <div className="flex flex-col gap-4 max-w-xl">
                   <h1 className="text-xl font-medium">
-                    {result.kind === 'success' ? 'Checked out' : 'Check-out failed'}
+                    {result.kind === 'success' ? <T>Checked out</T> : <T>Check-out failed</T>}
                   </h1>
                   <p className="text-sm text-muted-foreground">{result.message}</p>
                 </div>
               </>
             )}
-            <BackLink href="/">Dashboard</BackLink>
+            <BackLink href="/">
+              <T>Dashboard</T>
+            </BackLink>
           </CardContent>
         </Card>
       </PageContentWrapper>
