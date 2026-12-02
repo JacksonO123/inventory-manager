@@ -72,7 +72,11 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
       if (!isSelf && !isAdmin && !isSuperAdmin) return unauthorizedResponse;
 
       const canReserveDirectly = (isAdmin || isSuperAdmin) && !isSelf;
-      if (numHours > MAX_FREE_RESERVE_HOURS && !canReserveDirectly && body.event.status !== 'pending') {
+      if (
+        numHours > MAX_FREE_RESERVE_HOURS &&
+        !canReserveDirectly &&
+        body.event.status !== 'pending'
+      ) {
         return { status: 500, body: { message: 'Event too long, send a request instead' } };
       }
 
