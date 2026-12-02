@@ -44,9 +44,17 @@ export const superAdminRoute = createNextRoute(rootWebRouter.superAdmin, {
         return { status: 200, body: { status: 'no_user_exists' } };
       }
 
-      const isQueriedUserSuperAdmin = await SuperAdmin.isSuperAdmin(queriedUser.values.id);
+      const [isQueriedUserSuperAdmin, isQueriedUserAdmin] = await Promise.all([
+        SuperAdmin.isSuperAdmin(queriedUser.values.id),
+        Admin.isAdmin(queriedUser.values.id)
+      ]);
+
       if (isQueriedUserSuperAdmin) {
         return { status: 200, body: { status: 'super_admin_exists' } };
+      }
+
+      if (isQueriedUserAdmin) {
+        return { status: 200, body: { status: 'user_is_admin' } };
       }
 
       return { status: 200, body: { status: 'success' } };
@@ -67,9 +75,17 @@ export const superAdminRoute = createNextRoute(rootWebRouter.superAdmin, {
         return { status: 200, body: { status: 'no_user_exists' } };
       }
 
-      const isQueriedUserAdmin = await Admin.isAdmin(queriedUser.values.id);
+      const [isQueriedUserSuperAdmin, isQueriedUserAdmin] = await Promise.all([
+        SuperAdmin.isSuperAdmin(queriedUser.values.id),
+        Admin.isAdmin(queriedUser.values.id)
+      ]);
+
       if (isQueriedUserAdmin) {
         return { status: 200, body: { status: 'admin_exists' } };
+      }
+
+      if (isQueriedUserSuperAdmin) {
+        return { status: 200, body: { status: 'user_is_super_admin' } };
       }
 
       return { status: 200, body: { status: 'success' } };

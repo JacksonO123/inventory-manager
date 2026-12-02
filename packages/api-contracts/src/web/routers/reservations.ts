@@ -116,6 +116,7 @@ export const reservationRouter = c.router(
         200: z.object({}),
         401: errorMsgSchema,
         404: errorMsgSchema,
+        409: errorMsgSchema,
         500: errorMsgSchema
       }
     },

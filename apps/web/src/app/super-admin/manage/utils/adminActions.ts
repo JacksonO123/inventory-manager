@@ -10,6 +10,7 @@ export async function validateSuperAdminEmail(email: string): Promise<true | str
   if (res.status !== 200) return tsrErrorMessage(res.body, 'Validation error');
   if (res.body.status === 'no_user_exists') return 'Given email is not an existing user';
   if (res.body.status === 'super_admin_exists') return 'Already a super admin';
+  if (res.body.status === 'user_is_admin') return 'User is an admin';
 
   return true;
 }
@@ -19,6 +20,7 @@ export async function validateAdminEmail(email: string): Promise<true | string> 
   if (res.status !== 200) return tsrErrorMessage(res.body, 'Validation error');
   if (res.body.status === 'no_user_exists') return 'Given email is not an existing user';
   if (res.body.status === 'admin_exists') return 'Already an admin';
+  if (res.body.status === 'user_is_super_admin') return 'User is a super admin';
 
   return true;
 }

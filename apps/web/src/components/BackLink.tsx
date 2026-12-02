@@ -7,7 +7,7 @@ type BackLinkProps = React.ComponentProps<typeof Link>;
 
 export function BackLink({ children, ...props }: BackLinkProps) {
   return (
-    <Link {...props}>
+    <Link {...props} className="w-fit">
       <Button variant="ghost" size="sm">
         <ArrowLeft />
         <T>
