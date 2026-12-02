@@ -58,7 +58,7 @@ export function UserTabGroup({ org }: UserTabGroupProps) {
           <p className="text-sm text-muted-foreground">
             Pick an item to see when it is free and reserve it.
           </p>
-          <div className="w-full flex justify-center">
+          <div className="w-full">
             <Items items={items} org={org} />
           </div>
         </TabContent>

@@ -42,6 +42,7 @@ export default async function OrgsPate() {
       <ErrorCardPage
         icon={<FaceSlightlyFrowning className="size-8" />}
         title="You are not part of any orgs yet"
+        showDashboardLink={false}
       >
         Ask an admin of a club or residence hall to add you as a member. Once they do, its items
         will show up here.

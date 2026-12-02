@@ -57,9 +57,6 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
       }
 
       const numHours = hoursBetween(body.event.start, body.event.end);
-      if (numHours > MAX_FREE_RESERVE_HOURS && body.event.status !== 'pending') {
-        return { status: 500, body: { message: 'Event too long, send a request instead' } };
-      }
 
       const [targetUser, isAdmin, isSuperAdmin] = await Promise.all([
         User.getByEmail(body.borrowerEmail),
@@ -73,6 +70,11 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
 
       const isSelf = targetUser.values.id === session.user.id;
       if (!isSelf && !isAdmin && !isSuperAdmin) return unauthorizedResponse;
+
+      const canReserveDirectly = (isAdmin || isSuperAdmin) && !isSelf;
+      if (numHours > MAX_FREE_RESERVE_HOURS && !canReserveDirectly && body.event.status !== 'pending') {
+        return { status: 500, body: { message: 'Event too long, send a request instead' } };
+      }
 
       // The event's org and item are what gets stored, so they must match the outer ids
       const { orgId, itemId } = body.event;

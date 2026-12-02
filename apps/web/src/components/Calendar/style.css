@@ -6,4 +6,5 @@
 
 .event-pending * {
   color: var(--fc-event-color) !important;
+  white-space: break-spaces;
 }
