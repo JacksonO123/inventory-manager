@@ -119,6 +119,8 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
   const { items } = useItemsFor(org.id);
   const { editItemFields, setLentOut } = useItemCrudFor(org.id);
   const liveItem = items.find((item) => item.id === itemId);
+  // the server enforces the same rule
+  const bookable = liveItem === undefined || liveItem.is_available;
   const [selected, setSelected] = useState<{
     reservation: ReservationWithOptionalBorrowerDetails;
     x: number;
@@ -227,6 +229,11 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
     setConfirmingDraft(false);
     setTempReservation(null);
   }
+
+  // drop a draft if the item goes out of service mid-booking
+  useEffect(() => {
+    if (!bookable && tempReservation !== null) cancelDraft();
+  }, [bookable, tempReservation]);
 
   useEffect(() => {
     if (tempReservation === null || confirmingDraft) return;
@@ -543,7 +550,14 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
           pointerDownAtRef.current = { x: event.clientX, y: event.clientY };
         }}
       >
-        {tempReservation === null ? (
+        {!bookable ? (
+          <p
+            role="status"
+            className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
+            <T>This item is damaged or unavailable, so it can&apos;t be reserved right now.</T>
+          </p>
+        ) : tempReservation === null ? (
           <p className="text-sm text-muted-foreground">
             <T>Click a time to start a reservation, or drag across the times you want.</T>
           </p>
@@ -583,7 +597,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
             colorScheme={theme}
             initialView="timeGridWeek"
             initialDate={initialDate}
-            selectable={selected === null}
+            selectable={selected === null && bookable}
             selectMirror={true}
             select={handleSelectEvent}
             datesSet={(arg) => {

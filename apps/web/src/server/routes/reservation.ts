@@ -25,6 +25,8 @@ import { redactBorrowerNames } from './utils/reservations';
 
 type ReservationAuthBody = { itemId: number; reservationId: number };
 
+const OUT_OF_SERVICE_MESSAGE = 'This item is damaged or unavailable and cannot be reserved';
+
 async function authorizeReservation(headers: IncomingHttpHeaders, body: ReservationAuthBody) {
   const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(headers) });
   if (session === null) return unauthorizedResponse;
@@ -86,10 +88,11 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
         return { status: 400, body: { message: 'Org or item does not match the reservation' } };
       }
 
-      const [requesterIsMember, borrowerIsMember, itemInOrg] = await Promise.all([
+      const [requesterIsMember, borrowerIsMember, itemInOrg, itemBookable] = await Promise.all([
         User.isMemberOfOrgById(session.user.id, orgId),
         isSelf ? Promise.resolve(true) : User.isMemberOfOrgById(targetUser.values.id, orgId),
-        Item.isInOrg(itemId, orgId)
+        Item.isInOrg(itemId, orgId),
+        Item.isBookable(itemId)
       ]);
 
       // Super admins can book in any org; everyone else only in orgs they belong to
@@ -99,6 +102,9 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
       }
       if (!itemInOrg) {
         return { status: 400, body: { message: 'Item does not belong to this org' } };
+      }
+      if (!itemBookable) {
+        return { status: 409, body: { message: OUT_OF_SERVICE_MESSAGE } };
       }
 
       const event = await Reservation.create(body.event, targetUser.values.id, body.event.status);
@@ -263,6 +269,10 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
         return { status: 404, body: { message: 'Reservation not found' } } as const;
       }
 
+      if (!(await Item.isBookable(body.itemId))) {
+        return { status: 409, body: { message: OUT_OF_SERVICE_MESSAGE } } as const;
+      }
+
       await Reservation.accept(body.itemId, body.reservationId);
 
       await publishReservationEvent(
@@ -370,6 +380,10 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
 
       if (reservation.values.status !== 'accepted') {
         throw new HttpError(400, 'This reservation is not accepted');
+      }
+
+      if (!(await Item.isBookable(reservation.values.itemId))) {
+        throw new HttpError(400, 'This item is damaged or unavailable and cannot be checked out');
       }
 
       const [updatedItem, orgId] = await Promise.all([
