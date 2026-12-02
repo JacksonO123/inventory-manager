@@ -15,15 +15,17 @@ export async function generateMetadata() {
 
 export const dynamic = 'force-dynamic';
 
+const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();`;
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [tsr, locale] = await Promise.all([
-    tsrFactory(),
-    getLocale()
-  ]);
+  const [tsr, locale] = await Promise.all([tsrFactory(), getLocale()]);
   const adminStatus = await tsr.user.getAdminStatus.query();
 
   return (
-    <html lang={locale}>
+    <html lang={locale} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         <GTProvider>
           <Providers
