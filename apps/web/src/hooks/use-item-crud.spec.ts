@@ -40,6 +40,7 @@ function makeItem(id: number, name: string): Item {
     id,
     name,
     description: null,
+    svgDataUrl: null,
     is_available: true,
     is_lent_out: false,
     is_damaged: false
@@ -63,7 +64,13 @@ function storedItems() {
 
 describe('createItem', () => {
   it('replaces the temporary id with the server id and keeps availability on success', async () => {
-    const newItem = { name: 'Keyboard', description: null, is_available: false, is_damaged: false };
+    const newItem = {
+      name: 'Keyboard',
+      description: null,
+      svgDataUrl: null,
+      is_available: false,
+      is_damaged: false
+    };
     mockedCreate.mockResolvedValue({ status: 200, body: { id: 10, is_damaged: false } });
     const { result } = renderCrudHook();
 
@@ -81,7 +88,13 @@ describe('createItem', () => {
   });
 
   it('removes the temporary item and toasts the server message on failure', async () => {
-    const newItem = { name: 'Keyboard', description: null, is_available: false, is_damaged: false };
+    const newItem = {
+      name: 'Keyboard',
+      description: null,
+      svgDataUrl: null,
+      is_available: false,
+      is_damaged: false
+    };
     // checked inside the mock, while the request is still in progress
     let itemsDuringRequest: Item[] | undefined;
     mockedCreate.mockImplementation(async () => {

@@ -55,6 +55,9 @@ export type OrgMember = z.infer<typeof orgMemberSchema>;
 
 export type PartialOrgMember = Omit<OrgMember, 'id'>;
 
-export type ReservationWithBorrowerName = Reservation & { borrowerName: string };
+export type ReservationWithBorrowerDetails = Reservation & { borrowerName: string };
 
-export type ReservationWithOptionalBorrowerName = Reservation & { borrowerName?: string };
+export type ReservationWithOptionalBorrowerDetails = Reservation & {
+  borrowerName?: string;
+  borrowerEmail?: string;
+};

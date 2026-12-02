@@ -14,15 +14,17 @@ export function Item({ item, org, onEditSubmit, onDelete }: ItemProps) {
   return (
     <div className="relative flex flex-col border rounded-lg overflow-hidden w-full duration-150 hover:scale-105">
       <Link href={`/item/${org.path}/${item.id}`} className="flex flex-col">
-        <div className="w-full h-32 max-h-32 bg-linear-to-br from-primary to-primary/50">
-          {/* image of item goes here */}
+        <div className="w-full h-36 max-h-36 bg-linear-to-br from-primary to-primary/50">
+          {item.svgDataUrl && (
+            <img src={item.svgDataUrl} alt={item.name} className="h-full w-full object-cover" />
+          )}
         </div>
         <div className="flex items-center">
           <div className="min-w-0 flex-1 py-2 pl-3 pr-2">
             <h1 className="font-medium text-lg text-ellipsis truncate" title={item.name}>
               {item.name}
             </h1>
-            <p className="text-sm text-ellipsis truncate" title={item.description ?? undefined}>
+            <p className="text-sm text-ellipsis truncate h-5" title={item.description ?? undefined}>
               {item.description}
             </p>
           </div>

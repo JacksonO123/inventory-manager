@@ -1,5 +1,5 @@
 import { useReservations } from '../stores/reservations';
-import { Reservation, ReservationWithOptionalBorrowerName } from '../types/types';
+import { Reservation, ReservationWithOptionalBorrowerDetails } from '../types/types';
 
 export function useReservationsFor(itemId: number) {
   const storedReservations = useReservations((state) => state.reservations[itemId]);
@@ -18,10 +18,10 @@ export function useReservationsFor(itemId: number) {
 
   function handleSetReservations(
     reservations:
-      | ReservationWithOptionalBorrowerName[]
+      | ReservationWithOptionalBorrowerDetails[]
       | ((
-          reservations: ReservationWithOptionalBorrowerName[]
-        ) => ReservationWithOptionalBorrowerName[])
+          reservations: ReservationWithOptionalBorrowerDetails[]
+        ) => ReservationWithOptionalBorrowerDetails[])
   ) {
     setReservationsFor(itemId, (currentReservations) =>
       typeof reservations === 'function' ? reservations(currentReservations) : reservations

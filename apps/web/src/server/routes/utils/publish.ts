@@ -16,14 +16,14 @@ import {
 import type {
   Item as ItemType,
   Org as OrgType,
-  ReservationWithOptionalBorrowerName
+  ReservationWithOptionalBorrowerDetails
 } from '../../../types/types';
 
 export function buildReservationEvent(
   type: ReservationEventType,
   orgId: number,
   itemId: number,
-  reservation: ReservationWithOptionalBorrowerName
+  reservation: ReservationWithOptionalBorrowerDetails
 ): ReservationEvent {
   return { kind: 'reservation', type, orgId, itemId, reservation };
 }

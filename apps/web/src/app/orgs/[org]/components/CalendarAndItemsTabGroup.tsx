@@ -8,8 +8,9 @@ import { ItemsManager } from './ItemsManager.tsx';
 import { Button } from '../../../../components/ui/button';
 import { Plus } from 'lucide-react';
 import { cn } from 'cn';
-import { useId, useRef } from 'react';
+import { useId, useMemo, useRef } from 'react';
 import { ReservationRequestCard } from './ReservationRequestPreview';
+import { useItemsFor } from '../../../../hooks/use-items-for';
 import { useReservationCrudForOrg } from '../../../../hooks/use-reservation-crud';
 import { useRequests } from '../../../../hooks/use-requests';
 import { T } from 'gt-next';
@@ -22,6 +23,11 @@ type SuperAdminTabGroupProps = {
 export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
   const requests = useRequests();
   const { accept, setCanceled, fetchReservationsBetweenDates } = useReservationCrudForOrg(org.id);
+  const { items } = useItemsFor(org.id);
+  const itemNames = useMemo(
+    () => new Map(items.map((item) => [item.id, item.name] as const)),
+    [items]
+  );
   const calendarId = useId();
   const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
 
@@ -90,6 +96,7 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
             <ReservationRequestCard
               req={req}
               org={org}
+              itemName={itemNames.get(req.itemId)}
               key={`reservation-request-${index}-${calendarId}`}
               onAccept={() => accept(req.itemId, req.id)}
               onReject={() => setCanceled(req)}

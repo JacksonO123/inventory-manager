@@ -1,26 +1,26 @@
 import { create } from 'zustand';
-import { Reservation, ReservationWithOptionalBorrowerName } from '../types/types';
+import { Reservation, ReservationWithOptionalBorrowerDetails } from '../types/types';
 
 type ReservationsState = {
-  reservations: Record<number, ReservationWithOptionalBorrowerName[]>;
+  reservations: Record<number, ReservationWithOptionalBorrowerDetails[]>;
   tempReservations: { itemId: number; reservation: Reservation } | null;
 };
 
 type ReservationsActions = {
   setReservations: (
     reservations:
-      | Record<number, ReservationWithOptionalBorrowerName[]>
+      | Record<number, ReservationWithOptionalBorrowerDetails[]>
       | ((
-          reservations: Record<number, ReservationWithOptionalBorrowerName[]>
-        ) => Record<number, ReservationWithOptionalBorrowerName[]>)
+          reservations: Record<number, ReservationWithOptionalBorrowerDetails[]>
+        ) => Record<number, ReservationWithOptionalBorrowerDetails[]>)
   ) => void;
   setReservationsFor: (
     itemId: number,
     reservations:
-      | ReservationWithOptionalBorrowerName[]
+      | ReservationWithOptionalBorrowerDetails[]
       | ((
-          reservations: ReservationWithOptionalBorrowerName[]
-        ) => ReservationWithOptionalBorrowerName[])
+          reservations: ReservationWithOptionalBorrowerDetails[]
+        ) => ReservationWithOptionalBorrowerDetails[])
   ) => void;
   setTempReservationFor: (itemId: number, reservation: Reservation | null) => void;
   setStatus: (itemId: number, reservationId: string, status: Reservation['status']) => void;

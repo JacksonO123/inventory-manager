@@ -13,12 +13,12 @@ import {
   DialogTrigger
 } from '../../../../../components/ui/dialog';
 import { useReservationCrudForOrg } from '../../../../../hooks/use-reservation-crud';
-import { Item, Org, ReservationWithOptionalBorrowerName } from '../../../../../types/types';
+import { Item, Org, ReservationWithOptionalBorrowerDetails } from '../../../../../types/types';
 import { ReservationCard } from '../ReservationRequestPreview';
 
 type MyReservationsProps = {
   org: Org;
-  reservations: ReservationWithOptionalBorrowerName[];
+  reservations: ReservationWithOptionalBorrowerDetails[];
   items: Item[];
 };
 
@@ -65,14 +65,11 @@ export function MyReservations({ org, reservations, items }: MyReservationsProps
   );
 }
 
-function StatusBadge({ status }: { status: ReservationWithOptionalBorrowerName['status'] }) {
+function StatusBadge({ status }: { status: ReservationWithOptionalBorrowerDetails['status'] }) {
   const gt = useGT();
   if (status === 'pending') {
     return (
-      <Badge
-        variant="outline"
-        title={gt('Longer than the free limit; waiting for an admin')}
-      >
+      <Badge variant="outline" title={gt('Longer than the free limit; waiting for an admin')}>
         <T>Awaiting approval</T>
       </Badge>
     );
@@ -96,7 +93,13 @@ function StatusBadge({ status }: { status: ReservationWithOptionalBorrowerName['
 function CancelButton({ onConfirm }: { onConfirm: () => void }) {
   return (
     <Dialog>
-      <DialogTrigger render={<Button variant="outline"><T>Cancel</T></Button>} />
+      <DialogTrigger
+        render={
+          <Button variant="outline">
+            <T>Cancel</T>
+          </Button>
+        }
+      />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>

@@ -39,6 +39,7 @@ describe('groupItems', () => {
     id: 1,
     name: 'A',
     description: null,
+    svgDataUrl: null,
     is_available: true,
     is_lent_out: false,
     is_damaged: false
@@ -47,6 +48,7 @@ describe('groupItems', () => {
     id: 2,
     name: 'B',
     description: null,
+    svgDataUrl: null,
     is_available: false,
     is_lent_out: true,
     is_damaged: false

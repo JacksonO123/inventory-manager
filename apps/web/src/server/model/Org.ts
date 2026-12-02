@@ -5,11 +5,11 @@ import {
   orgTable,
   superAdminTable
 } from '@invm/inventory-db-utils';
-import { Org as OrgType, PartialOrg, Item as ItemType } from '../../types/types';
+import { Org as OrgType, PartialOrg } from '../../types/types';
 import { db } from '../db';
 import { and, eq, sql } from 'drizzle-orm';
 import { HttpError } from '../errors';
-import { Item } from './Item';
+import { Item, rawItemRowToItem, type RawItemRow } from './Item';
 
 export class Org {
   values: OrgType;
@@ -74,7 +74,7 @@ export class Org {
       .select({
         org: orgTable,
         items: sql<
-          ItemType[]
+          RawItemRow[]
         >`coalesce(json_agg(${itemTable}.*) filter (where ${itemTable.id} is not null), '[]'::json)`
       })
       .from(orgTable)
@@ -94,7 +94,7 @@ export class Org {
 
     return res.map(({ org, items }) => ({
       org: new Org(org),
-      items: items.map((item) => new Item(item))
+      items: items.map((item) => new Item(rawItemRowToItem(item)))
     }));
   }
 
