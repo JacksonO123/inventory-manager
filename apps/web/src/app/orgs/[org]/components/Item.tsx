@@ -12,9 +12,9 @@ type ItemProps = {
 export function Item({ item, org, onEditSubmit, onDelete }: ItemProps) {
   const showActions = onEditSubmit && onDelete && item.id !== -1;
   return (
-    <div className="relative flex flex-col border rounded-lg overflow-hidden w-fit max-w-72 duration-150 hover:scale-105">
+    <div className="relative flex flex-col border rounded-lg overflow-hidden w-full duration-150 hover:scale-105">
       <Link href={`/item/${org.path}/${item.id}`} className="flex flex-col">
-        <div className="w-72 h-32 max-h-32 bg-linear-to-br from-primary to-primary/50">
+        <div className="w-full h-32 max-h-32 bg-linear-to-br from-primary to-primary/50">
           {/* image of item goes here */}
         </div>
         <div className="flex items-center">
@@ -30,7 +30,7 @@ export function Item({ item, org, onEditSubmit, onDelete }: ItemProps) {
         </div>
       </Link>
       {showActions && (
-        <div className="absolute bottom-2 right-0">
+        <div className="absolute bottom-1 right-1">
           <ItemActions item={item} onEditSubmit={onEditSubmit} onDelete={onDelete} />
         </div>
       )}

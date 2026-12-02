@@ -9,6 +9,7 @@ type ErrorCardProps = {
   children: React.ReactNode;
   title: React.ReactNode;
   icon?: React.ReactNode;
+  showDashboardLink?: boolean;
 };
 
 export function ErrorCardPage(props: ErrorCardProps) {
@@ -22,7 +23,7 @@ export function ErrorCardPage(props: ErrorCardProps) {
   );
 }
 
-export function ErrorCard({ children, title, icon }: ErrorCardProps) {
+export function ErrorCard({ children, title, icon, showDashboardLink = true }: ErrorCardProps) {
   return (
     <Card className="min-w-xl">
       <CardContent className="flex flex-col items-center gap-6 py-16 text-center">
@@ -35,7 +36,7 @@ export function ErrorCard({ children, title, icon }: ErrorCardProps) {
           <h1 className="text-xl font-medium">{title}</h1>
           <p className="text-sm text-muted-foreground">{children}</p>
         </div>
-        <BackLink href="/">Dashboard</BackLink>
+        {showDashboardLink && <BackLink href="/">Dashboard</BackLink>}
       </CardContent>
     </Card>
   );

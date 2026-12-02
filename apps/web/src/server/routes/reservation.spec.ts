@@ -143,6 +143,7 @@ describe('addReservation', () => {
 
   it('rejects a too-long event that is not a pending request', async () => {
     const longEnd = new Date('2026-01-01T05:00:00Z'); // 5h > 4h free limit
+    mockedGetByEmail.mockResolvedValue(selfUser);
 
     const result = await routes.addReservation({
       body: { ...ids, event: { ...event, end: longEnd }, borrowerEmail: 'a@b.com' },
@@ -176,6 +177,94 @@ describe('addReservation', () => {
       'pending'
     );
     expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Alice' } });
+  });
+
+  describe('too-long events for admins', () => {
+    const longEnd = new Date('2026-01-01T05:00:00Z'); // 5h > 4h free limit
+    const otherUser = { values: { id: 'u2', name: 'Bob' } };
+
+    it('lets an admin directly reserve a too-long event for another user', async () => {
+      mockedIsAdmin.mockResolvedValue(true);
+      mockedIsSuperAdmin.mockResolvedValue(false);
+      mockedGetByEmail.mockResolvedValue(otherUser);
+      mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
+
+      const result = await routes.addReservation({
+        body: {
+          ...ids,
+          event: { ...event, end: longEnd, status: 'accepted' },
+          borrowerEmail: 'other@b.com'
+        },
+        req
+      });
+
+      expect(mockedReservation.create).toHaveBeenCalledWith(
+        { ...event, end: longEnd, status: 'accepted' },
+        'u2',
+        'accepted'
+      );
+      expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Bob' } });
+    });
+
+    it('lets a super admin directly reserve a too-long event for another user', async () => {
+      mockedIsAdmin.mockResolvedValue(false);
+      mockedIsSuperAdmin.mockResolvedValue(true);
+      mockedGetByEmail.mockResolvedValue(otherUser);
+      mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
+
+      const result = await routes.addReservation({
+        body: {
+          ...ids,
+          event: { ...event, end: longEnd, status: 'accepted' },
+          borrowerEmail: 'other@b.com'
+        },
+        req
+      });
+
+      expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Bob' } });
+    });
+
+    it('requires an admin to send a request for a too-long event on themselves', async () => {
+      mockedIsAdmin.mockResolvedValue(true);
+      mockedIsSuperAdmin.mockResolvedValue(false);
+      mockedGetByEmail.mockResolvedValue(selfUser);
+
+      const result = await routes.addReservation({
+        body: {
+          ...ids,
+          event: { ...event, end: longEnd, status: 'accepted' },
+          borrowerEmail: 'a@b.com'
+        },
+        req
+      });
+
+      expect(result).toEqual({
+        status: 500,
+        body: { message: 'Event too long, send a request instead' }
+      });
+      expect(mockedReservation.create).not.toHaveBeenCalled();
+    });
+
+    it('requires a super admin to send a request for a too-long event on themselves', async () => {
+      mockedIsAdmin.mockResolvedValue(false);
+      mockedIsSuperAdmin.mockResolvedValue(true);
+      mockedGetByEmail.mockResolvedValue(selfUser);
+
+      const result = await routes.addReservation({
+        body: {
+          ...ids,
+          event: { ...event, end: longEnd, status: 'accepted' },
+          borrowerEmail: 'a@b.com'
+        },
+        req
+      });
+
+      expect(result).toEqual({
+        status: 500,
+        body: { message: 'Event too long, send a request instead' }
+      });
+      expect(mockedReservation.create).not.toHaveBeenCalled();
+    });
   });
 
   it('creates the reservation and returns it with the borrower name', async () => {

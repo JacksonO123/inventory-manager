@@ -49,7 +49,7 @@ export function ItemsManager({ org, customActionBarRenderFn }: ItemsManagerProps
           </Button>
         </div>
       )}
-      <div className="w-full pt-8 flex justify-center">
+      <div className="w-full pt-8">
         <Items items={items} org={org} onEditSubmit={editItem} onDelete={deleteItem} />
       </div>
     </div>
