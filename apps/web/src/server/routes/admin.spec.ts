@@ -6,8 +6,11 @@ import { auth } from '../auth';
 import { Admin, AdminWithEmail } from '../model/Admin';
 import { SuperAdmin } from '../model/SuperAdmin';
 import { User } from '../model/User';
+import { OrgMember } from '../model/OrgMember';
 
-jest.mock('@ts-rest/next', () => ({ createNextRoute: (_router: unknown, handlers: unknown) => handlers }));
+jest.mock('@ts-rest/next', () => ({
+  createNextRoute: (_router: unknown, handlers: unknown) => handlers
+}));
 jest.mock('../auth', () => ({ auth: { api: { getSession: jest.fn() } } }));
 jest.mock('../model/Admin', () => ({
   Admin: { create: jest.fn(), revoke: jest.fn(), getByUserId: jest.fn() },
@@ -17,12 +20,20 @@ jest.mock('../model/SuperAdmin', () => ({
   SuperAdmin: { isSuperAdmin: jest.fn(), create: jest.fn() }
 }));
 jest.mock('../model/User', () => ({ User: { getByEmail: jest.fn() } }));
+jest.mock('../model/OrgMember', () => ({
+  OrgMember: { removeAllForUser: jest.fn() }
+}));
 
 const mockedGetSession = (auth as unknown as { api: { getSession: jest.Mock } }).api.getSession;
-const mockedAdmin = Admin as unknown as { create: jest.Mock; revoke: jest.Mock; getByUserId: jest.Mock };
+const mockedAdmin = Admin as unknown as {
+  create: jest.Mock;
+  revoke: jest.Mock;
+  getByUserId: jest.Mock;
+};
 const mockedAdminWithEmail = AdminWithEmail as unknown as { getAll: jest.Mock };
 const mockedSuperAdmin = SuperAdmin as unknown as { isSuperAdmin: jest.Mock; create: jest.Mock };
 const mockedUser = User as unknown as { getByEmail: jest.Mock };
+const mockedOrgMember = OrgMember as unknown as { removeAllForUser: jest.Mock };
 
 const session = { user: { id: 'sa1', email: 'sa@b.com' } };
 const req = { headers: {} } as unknown as Request;
@@ -39,6 +50,7 @@ beforeEach(() => {
   jest.resetAllMocks();
   mockedGetSession.mockResolvedValue(session);
   mockedSuperAdmin.isSuperAdmin.mockResolvedValue(true);
+  mockedOrgMember.removeAllForUser.mockResolvedValue(0);
 });
 
 describe('addAdmin', () => {
@@ -170,7 +182,10 @@ describe('promote', () => {
 
     const result = await routes.promote({ body: { userId: 'u1' }, req });
 
-    expect(result).toEqual({ status: 500, body: { message: 'Failed to promote, user is not an admin' } });
+    expect(result).toEqual({
+      status: 500,
+      body: { message: 'Failed to promote, user is not an admin' }
+    });
     expect(mockedAdmin.revoke).not.toHaveBeenCalled();
     expect(mockedSuperAdmin.create).not.toHaveBeenCalled();
   });
@@ -184,6 +199,18 @@ describe('promote', () => {
 
     expect(mockedAdmin.revoke).toHaveBeenCalledWith('u2');
     expect(mockedSuperAdmin.create).toHaveBeenCalledWith('u2');
+    expect(result).toEqual({ status: 200 });
+  });
+
+  it('removes the user explicit org memberships when promoting', async () => {
+    mockedAdmin.getByUserId.mockResolvedValue({ values: { id: 1, userId: 'u2' } });
+    mockedAdmin.revoke.mockResolvedValue(undefined);
+    mockedSuperAdmin.create.mockResolvedValue({ values: { id: 9, userId: 'u2' } });
+    mockedOrgMember.removeAllForUser.mockResolvedValue(2);
+
+    const result = await routes.promote({ body: { userId: 'u2' }, req });
+
+    expect(mockedOrgMember.removeAllForUser).toHaveBeenCalledWith('u2');
     expect(result).toEqual({ status: 200 });
   });
 });

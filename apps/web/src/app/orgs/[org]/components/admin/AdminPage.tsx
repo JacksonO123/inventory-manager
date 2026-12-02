@@ -32,7 +32,7 @@ export async function AdminPage({ org }: AdminContentsProps) {
 
   return (
     <>
-      <InitItems items={groupedItems} />
+      <InitItems items={groupedItems} source="member" />
       <InitOrgs orgs={info.map((entry) => entry.org)} />
       <InitReservations reservations={groupedReservations} />
       <CalendarAndItemsTabGroup org={org} />

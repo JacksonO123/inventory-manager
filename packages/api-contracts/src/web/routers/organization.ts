@@ -82,8 +82,8 @@ export const organizationRouter = c.router(
         500: errorMsgSchema
       }
     },
-    getOrgsForAdmin: {
-      path: '/get-orgs-for-admin',
+    getOrgsForUser: {
+      path: '/get-orgs-for-user',
       method: 'GET',
       responses: {
         200: z.array(orgSchema),
@@ -208,6 +208,26 @@ export const organizationRouter = c.router(
       }),
       responses: {
         200: z.array(partialAdminSchema.extend({ email: z.email() })),
+        401: errorMsgSchema,
+        500: errorMsgSchema
+      }
+    },
+    getMembershipOrgs: {
+      path: '/get-membership-orgs',
+      method: 'POST',
+      body: z.object({ userId: z.string().min(1) }),
+      responses: {
+        200: z.array(z.string()),
+        401: errorMsgSchema,
+        500: errorMsgSchema
+      }
+    },
+    getMembershipOrgsByEmail: {
+      path: '/get-membership-orgs-by-email',
+      method: 'POST',
+      body: z.object({ email: z.email() }),
+      responses: {
+        200: z.array(z.string()),
         401: errorMsgSchema,
         500: errorMsgSchema
       }

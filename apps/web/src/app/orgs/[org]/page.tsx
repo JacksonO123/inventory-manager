@@ -3,12 +3,13 @@ import { ErrorCardPage } from '../../../components/ErrorCardPage';
 import { PageContentWrapper } from '../../../components/PageContentWrapper';
 import { PageHeader } from '../../../components/PageHeader';
 import { AdminPage } from './components/admin/AdminPage';
-import { redirect } from 'next/navigation';
 import { SuperAdminPage } from './components/super-admin/SuperAdminPage';
 import { PageWrapper } from '../../../components/PageWrapper';
+import { ResponsiveSidebar } from '../../../components/ResponsiveSidebar';
 import { SuperAdminSidebar } from './components/super-admin/SuperAdminSidebar';
 import { AdminSidebar } from './components/admin/AdminSidebar';
 import { getGT } from 'gt-next/server';
+import { MemberOrgPage } from './components/user/MemberOrgPage';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,11 +21,24 @@ export default async function OrgPage({ params }: OrgPageProps) {
   const { org: orgPath } = await params;
   const tsr = await tsrFactory();
 
-  const [org, adminStatus, gt] = await Promise.all([
-    tsr.organizations.getByPath.query({ params: { path: orgPath } }),
+  const [adminStatus, gt] = await Promise.all([
     tsr.user.getAdminStatus.query(),
     getGT()
   ]);
+
+  if (adminStatus.status !== 200) {
+    return (
+      <ErrorCardPage title={gt('Error fetching admin status')}>
+        {gt('There was an error while fetching your admin status')}
+      </ErrorCardPage>
+    );
+  }
+
+  if (!adminStatus.body.superAdmin && !adminStatus.body.admin) {
+    return <MemberOrgPage orgPath={orgPath} />;
+  }
+
+  const org = await tsr.organizations.getByPath.query({ params: { path: orgPath } });
 
   if (org.status !== 200) {
     return (
@@ -42,37 +56,26 @@ export default async function OrgPage({ params }: OrgPageProps) {
     );
   }
 
-  if (adminStatus.status !== 200) {
-    return (
-      <ErrorCardPage title={gt('Error fetching admin status')}>
-        {gt('There was an error while fetching your admin status')}
-      </ErrorCardPage>
-    );
-  }
-
-  if (!adminStatus.body.superAdmin && !adminStatus.body.admin) {
-    redirect('/');
-  }
-
   return (
     <PageWrapper>
       <PageHeader />
-      <div className="flex-1 min-h-0 flex relative">
-        {adminStatus.body.superAdmin ? (
-          <SuperAdminSidebar current={orgPath} />
-        ) : (
-          adminStatus.body.admin && <AdminSidebar current={orgPath} />
-        )}
+      <ResponsiveSidebar
+        sidebar={
+          adminStatus.body.superAdmin ? (
+            <SuperAdminSidebar current={orgPath} />
+          ) : (
+            <AdminSidebar current={orgPath} />
+          )
+        }
+      >
         <PageContentWrapper>
           {adminStatus.body.superAdmin ? (
             <SuperAdminPage org={org.body.org} />
-          ) : adminStatus.body.admin ? (
-            <AdminPage org={org.body.org} />
           ) : (
-            <></>
+            <AdminPage org={org.body.org} />
           )}
         </PageContentWrapper>
-      </div>
+      </ResponsiveSidebar>
     </PageWrapper>
   );
 }

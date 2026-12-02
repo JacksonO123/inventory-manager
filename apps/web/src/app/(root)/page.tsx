@@ -1,12 +1,11 @@
 import { headers } from 'next/headers';
-import { PageContentWrapper } from '../../components/PageContentWrapper';
 import { PageHeader } from '../../components/PageHeader';
 import { PageWrapper } from '../../components/PageWrapper';
-import { Card, CardHeader, CardTitle } from '../../components/ui/card';
 import { auth } from '../../server/auth';
 import { tsrFactory } from '../../server/tsr-factory';
 import { ErrorCardPage } from '../../components/ErrorCardPage';
 import { SuperAdminPage } from './components/super-admin/SuperAdminPage';
+import { LandingPage } from './components/landing/LandingPage';
 import { redirect } from 'next/navigation';
 import { getGT } from 'gt-next/server';
 
@@ -24,13 +23,7 @@ export default async function Index() {
     return (
       <PageWrapper>
         <PageHeader />
-        <PageContentWrapper>
-          <Card>
-            <CardHeader>
-              <CardTitle>{gt('Sign in to get access to items and orgs')}</CardTitle>
-            </CardHeader>
-          </Card>
-        </PageContentWrapper>
+        <LandingPage />
       </PageWrapper>
     );
   }
@@ -43,7 +36,8 @@ export default async function Index() {
     );
   }
 
-  if (adminStatusRes.body.admin && !adminStatusRes.body.superAdmin) {
+  // Only super admins have a dashboard here; admins and regular members start on their org page
+  if (!adminStatusRes.body.superAdmin) {
     redirect('/orgs');
   }
 

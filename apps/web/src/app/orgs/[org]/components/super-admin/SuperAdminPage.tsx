@@ -7,6 +7,7 @@ import { InitOrgs } from '../../../../../stores/client-helpers/InitOrgs';
 import { InitItems } from '../../../../../stores/client-helpers/InitItems';
 import { extractBodyOrDefault, groupItems } from '../../../../../utils/utils';
 import { InitReservations } from '../../../../../stores/client-helpers/InitReservations';
+import { InitOrgMembers } from '../../../../../stores/client-helpers/InitOrgMembers';
 
 type SuperAdminPageProps = {
   org: Org;
@@ -54,11 +55,12 @@ export async function SuperAdminPage({ org }: SuperAdminPageProps) {
   return (
     <div className="flex flex-col gap-4 h-full">
       <InitOrgs orgs={orgs} />
-      <InitItems items={groupedItems} />
+      <InitItems items={groupedItems} source="all" />
       <InitReservations reservations={groupedRequests} />
+      <InitOrgMembers orgId={org.id} adminMembers={adminMembers} userMembers={userMembers} />
 
       <h1 className="text-3xl font-medium">{org.name}</h1>
-      <OrgMemberHandler org={org} adminMembers={adminMembers} userMembers={userMembers} />
+      <OrgMemberHandler org={org} />
       <Separator className="h-px" />
       <CalendarAndItemsTabGroup org={org} />
     </div>

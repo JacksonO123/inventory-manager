@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const envSchema = z.object({
   inventory_db: z.object({
     host: z.string().min(1),
+    directHost: z.string().min(1),
     port: z.string().min(1).transform(Number),
     dbName: z.string().min(1),
     username: z.string().min(1),
@@ -15,6 +16,7 @@ export const envSchema = z.object({
     betterAuthSecret: z.string().min(1),
     googleClientId: z.string().min(1),
     googleClientSecret: z.string().min(1),
-    baseUrl: z.url()
+    baseUrl: z.url(),
+    pushServerUrl: z.url()
   })
 });

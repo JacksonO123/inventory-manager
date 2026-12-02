@@ -6,6 +6,12 @@ import { unauthorizedResponse } from './utils/constants';
 import { auth } from '../auth';
 import { incomingHeadersToHeaders } from './utils/headers';
 import { OrgPositions } from '../model/OrgPositions';
+import {
+  buildOrgEvent,
+  publishOrgEvent,
+  buildOrgMemberEvent,
+  publishOrgMemberEvent
+} from './utils/publish';
 import { SuperAdmin } from '../model/SuperAdmin';
 import { Admin, AdminWithEmail } from '../model/Admin';
 import { OrgMember } from '../model/OrgMember';
@@ -35,6 +41,11 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
       if (!isSuperAdmin) return unauthorizedResponse;
 
       const org = await Org.create(body);
+
+      await publishOrgEvent(
+        buildOrgEvent('created', org.values, await Org.getRecipientUserIds(org.values.id))
+      );
+
       return { status: 200, body: { id: org.values.id } };
     } catch (err) {
       return errorResponse(err);
@@ -78,7 +89,11 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
       const isSuperAdmin = await SuperAdmin.isSuperAdmin(session.user.id);
       if (!isSuperAdmin) return unauthorizedResponse;
 
-      await Org.update(body);
+      const org = await Org.update(body);
+
+      await publishOrgEvent(
+        buildOrgEvent('updated', org.values, await Org.getRecipientUserIds(org.values.id))
+      );
 
       return { status: 200, body: undefined };
     } catch (err) {
@@ -93,7 +108,10 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
       const isSuperAdmin = await SuperAdmin.isSuperAdmin(session.user.id);
       if (!isSuperAdmin) return unauthorizedResponse;
 
-      await Org.deleteById(body.id);
+      const recipientUserIds = await Org.getRecipientUserIds(body.id);
+      const org = await Org.deleteById(body.id);
+
+      await publishOrgEvent(buildOrgEvent('deleted', org.values, recipientUserIds));
 
       return { status: 200, body: undefined };
     } catch (err) {
@@ -105,11 +123,13 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
       const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
       if (session === null) return unauthorizedResponse;
 
-      const [isAdmin, isSuperAdmin] = await Promise.all([
+      // Admins can look up any org; regular users only orgs they are a member of
+      const [isAdmin, isSuperAdmin, isMember] = await Promise.all([
         Admin.isAdmin(session.user.id),
-        SuperAdmin.isSuperAdmin(session.user.id)
+        SuperAdmin.isSuperAdmin(session.user.id),
+        User.isMemberOfOrgByPath(session.user.id, params.path)
       ]);
-      if (!isAdmin && !isSuperAdmin) return unauthorizedResponse;
+      if (!isAdmin && !isSuperAdmin && !isMember) return unauthorizedResponse;
 
       const org = await Org.getByPath(params.path);
 
@@ -180,6 +200,13 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
 
       const member = await OrgMember.createWithOrgPathAndEmail(params.orgPath, body.email);
 
+      await publishOrgMemberEvent(
+        buildOrgMemberEvent('added', member.values.orgId, 'admin', {
+          userId: member.values.userId,
+          email: body.email
+        })
+      );
+
       return { status: 200, body: { userId: member.values.userId } };
     } catch (err) {
       return errorResponse(err);
@@ -209,7 +236,14 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
         };
       }
 
-      await OrgMember.removeByIdFromOrgByPath(params.orgPath, body.userId);
+      const orgId = await OrgMember.removeByIdFromOrgByPath(params.orgPath, body.userId);
+
+      await publishOrgMemberEvent(
+        buildOrgMemberEvent('removed', orgId, 'admin', {
+          userId: body.userId,
+          email: user.values.email
+        })
+      );
 
       return { status: 200, body: undefined };
     } catch (err) {
@@ -274,6 +308,13 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
 
       const member = await OrgMember.createWithOrgPathAndEmail(params.orgPath, body.email);
 
+      await publishOrgMemberEvent(
+        buildOrgMemberEvent('added', member.values.orgId, 'user', {
+          userId: member.values.userId,
+          email: body.email
+        })
+      );
+
       return { status: 200, body: { userId: member.values.userId } };
     } catch (err) {
       return errorResponse(err);
@@ -304,7 +345,14 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
         return { status: 500, body: { message: 'Cannot remove admin as user member' } };
       }
 
-      await OrgMember.removeByIdFromOrgByPath(params.orgPath, body.userId);
+      const orgId = await OrgMember.removeByIdFromOrgByPath(params.orgPath, body.userId);
+
+      await publishOrgMemberEvent(
+        buildOrgMemberEvent('removed', orgId, 'user', {
+          userId: body.userId,
+          email: user.values.email
+        })
+      );
 
       return { status: 200, body: undefined };
     } catch (err) {
@@ -364,23 +412,46 @@ export const orgRoute = createNextRoute(rootWebRouter.organizations, {
       return errorResponse(err);
     }
   },
-  getOrgsForAdmin: async ({ req }) => {
+  getOrgsForUser: async ({ req }) => {
     try {
       const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
       if (session === null) return unauthorizedResponse;
 
-      const [isAdmin, isSuperAdmin] = await Promise.all([
-        Admin.isAdmin(session.user.id),
-        SuperAdmin.isSuperAdmin(session.user.id)
-      ]);
-
-      if (!isAdmin && !isSuperAdmin) {
-        return unauthorizedResponse;
-      }
-
-      const orgs = await Org.getOrgsForAdminUserId(session.user.id);
+      // Open to every signed-in user: the query only returns orgs the user is a member of
+      const orgs = await Org.getOrgsForUserId(session.user.id);
 
       return { status: 200, body: orgs.map((org) => org.values) };
+    } catch (err) {
+      return errorResponse(err);
+    }
+  },
+  getMembershipOrgs: async ({ body, req }) => {
+    try {
+      const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
+      if (session === null) return unauthorizedResponse;
+
+      const isSuperAdmin = await SuperAdmin.isSuperAdmin(session.user.id);
+      if (!isSuperAdmin) return unauthorizedResponse;
+
+      const paths = await OrgMember.getBelongsToPaths(body.userId);
+      return { status: 200, body: paths };
+    } catch (err) {
+      return errorResponse(err);
+    }
+  },
+  getMembershipOrgsByEmail: async ({ body, req }) => {
+    try {
+      const session = await auth.api.getSession({ headers: incomingHeadersToHeaders(req.headers) });
+      if (session === null) return unauthorizedResponse;
+
+      const isSuperAdmin = await SuperAdmin.isSuperAdmin(session.user.id);
+      if (!isSuperAdmin) return unauthorizedResponse;
+
+      const user = await User.getByEmail(body.email);
+      if (user === undefined) return { status: 200, body: [] };
+
+      const paths = await OrgMember.getBelongsToPaths(user.values.id);
+      return { status: 200, body: paths };
     } catch (err) {
       return errorResponse(err);
     }

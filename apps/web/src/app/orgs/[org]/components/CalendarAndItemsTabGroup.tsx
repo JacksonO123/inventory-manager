@@ -8,11 +8,12 @@ import { ItemsManager } from './ItemsManager.tsx';
 import { Button } from '../../../../components/ui/button';
 import { Plus } from 'lucide-react';
 import { cn } from 'cn';
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { ReservationRequestCard } from './ReservationRequestPreview';
 import { useReservationCrudForOrg } from '../../../../hooks/use-reservation-crud';
 import { useRequests } from '../../../../hooks/use-requests';
 import { useGT } from 'gt-next';
+import { usePushStream } from '../../../../hooks/use-push-stream';
 
 type SuperAdminTabGroupProps = {
   org: Org;
@@ -20,9 +21,15 @@ type SuperAdminTabGroupProps = {
 
 export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
   const requests = useRequests();
-  const { accept, reject } = useReservationCrudForOrg(org.id);
+  const { accept, setCanceled, fetchReservationsBetweenDates } = useReservationCrudForOrg(org.id);
   const calendarId = useId();
   const gt = useGT();
+  const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
+
+  usePushStream([`org:${org.id}`, 'orgs'], () => {
+    const range = visibleRangeRef.current;
+    if (range !== null) fetchReservationsBetweenDates(range.start, range.end);
+  });
 
   const [tab, setTab] = useLocalStorage<string | null>({
     key: `calendar-and-items-tab-group-${org.path}-state`,
@@ -49,8 +56,12 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
           </Tab>
         </TabGroup>
         <TabContent tab="calendar">
-          <div className="h-8" />
-          <OrgItemCalendarSummary className="h-full min-h-140" org={org} />
+          <div className="h-8 shrink-0" />
+          <OrgItemCalendarSummary
+            className="h-full min-h-140"
+            org={org}
+            visibleRangeRef={visibleRangeRef}
+          />
         </TabContent>
         <TabContent tab="items">
           <ItemsManager
@@ -66,14 +77,19 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
           />
         </TabContent>
         <TabContent tab="reservation-requests">
-          <div className="h-8" />
+          <div className="h-8 shrink-0" />
+          {requests.length === 0 && (
+            <div className="w-full text-center text-muted-foreground pt-8">
+              {gt('No reservation requests yet')}
+            </div>
+          )}
           {requests.map((req, index) => (
             <ReservationRequestCard
               req={req}
               org={org}
               key={`reservation-request-${index}-${calendarId}`}
               onAccept={() => accept(req.itemId, req.id)}
-              onReject={() => reject(req.itemId, req.id)}
+              onReject={() => setCanceled(req)}
             />
           ))}
         </TabContent>

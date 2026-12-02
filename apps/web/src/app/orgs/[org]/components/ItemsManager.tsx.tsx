@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import type { Org } from '../../../../types/types';
 import { useState } from 'react';
-import { CreateItemForm } from '../components/CreateItemForm';
+import { ItemForm } from './ItemForm';
 import { Items } from '../components/Items';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../../components/ui/dialog';
 import { useItemCrudFor } from '../../../../hooks/use-item-crud';
@@ -20,7 +20,7 @@ type ItemsManagerProps = {
 export function ItemsManager({ org, customActionBarRenderFn }: ItemsManagerProps) {
   const [creatingItem, setCreatingItem] = useState(false);
   const { items } = useItemsFor(org.id);
-  const { createItem } = useItemCrudFor(org.id);
+  const { createItem, editItem, deleteItem } = useItemCrudFor(org.id);
   const gt = useGT();
 
   return (
@@ -30,13 +30,15 @@ export function ItemsManager({ org, customActionBarRenderFn }: ItemsManagerProps
           <DialogHeader>
             <DialogTitle>{gt('Create new Item')}</DialogTitle>
           </DialogHeader>
-          <CreateItemForm
-            onSave={(item) => {
-              createItem(item);
-              setCreatingItem(false);
-            }}
-            onCancel={() => setCreatingItem(false)}
-          />
+          <div className="w-full max-w-full">
+            <ItemForm
+              onSave={(item) => {
+                createItem(item);
+                setCreatingItem(false);
+              }}
+              onCancel={() => setCreatingItem(false)}
+            />
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -49,8 +51,8 @@ export function ItemsManager({ org, customActionBarRenderFn }: ItemsManagerProps
           </Button>
         </div>
       )}
-      <div className="w-full pt-8 flex justify-center">
-        <Items items={items} org={org} />
+      <div className="w-full pt-8">
+        <Items items={items} org={org} onEditSubmit={editItem} onDelete={deleteItem} />
       </div>
     </div>
   );

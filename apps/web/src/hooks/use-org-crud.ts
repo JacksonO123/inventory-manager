@@ -24,8 +24,14 @@ export function useOrgCrud() {
         title: tsrErrorMessage(res.body, gt('Failed to add org'))
       });
     } else {
-      setOrgs((prev) => prev.map((item) => (item.id === -1 ? { ...item, id: res.body.id } : item)));
-      setPositions((prev) => prev.map((item) => (item === -1 ? res.body.id : item)));
+      setOrgs((prev) => {
+        const withoutReal = prev.filter((item) => item.id !== res.body.id);
+        return withoutReal.map((item) => (item.id === -1 ? { ...item, id: res.body.id } : item));
+      });
+      setPositions((prev) => {
+        const withoutReal = prev.filter((item) => item !== res.body.id);
+        return withoutReal.map((item) => (item === -1 ? res.body.id : item));
+      });
       toast.add({
         type: 'success',
         title: gt('Successfully added org')

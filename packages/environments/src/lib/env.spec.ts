@@ -11,7 +11,8 @@ const mockDevSecrets = {
     betterAuthSecret: 'dev_auth_secret',
     googleClientId: 'dev_client_id',
     googleClientSecret: 'dev_client_secret',
-    baseUrl: 'http://localhost:3000'
+    baseUrl: 'http://localhost:3000',
+    pushServerUrl: 'http://localhost:4000'
   }
 };
 
@@ -28,7 +29,8 @@ const mockStagingSecrets = {
     betterAuthSecret: 'staging_auth_secret',
     googleClientId: 'staging_client_id',
     googleClientSecret: 'staging_client_secret',
-    baseUrl: 'https://staging.example.com'
+    baseUrl: 'https://staging.example.com',
+    pushServerUrl: 'https://staging-push.example.com'
   }
 };
 
@@ -45,7 +47,8 @@ const mockProdSecrets = {
     betterAuthSecret: 'prod_auth_secret',
     googleClientId: 'prod_client_id',
     googleClientSecret: 'prod_client_secret',
-    baseUrl: 'https://prod.example.com'
+    baseUrl: 'https://prod.example.com',
+    pushServerUrl: 'https://prod-push.example.com'
   }
 };
 

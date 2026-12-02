@@ -77,14 +77,14 @@ export function OrgMembers({
       {...props}
     >
       <CardContent className="flex flex-col gap-4">
-        <div className="flex justify-between gap-4 items-center">
+        <div className="flex justify-between gap-4 items-center flex-wrap">
           <CardTitle>{title}</CardTitle>
-          <div className="flex gap-4">
+          <div className="flex gap-4 flex-wrap">
             <Input
               value={emailFilter}
               onChange={(e) => setEmailFilter(e.target.value)}
               placeholder={gt('Filter email')}
-              className="max-w-xs"
+              className="max-w-xs flex-1"
             />
             <Dialog open={addFormOpen} onOpenChange={setAddFormOpen}>
               <DialogTrigger

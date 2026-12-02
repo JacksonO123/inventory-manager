@@ -43,6 +43,13 @@
       "when": 1795743552018,
       "tag": "0005_lucky_fenris",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796023998574,
+      "tag": "0006_ambitious_mantis",
+      "breakpoints": true
     }
   ]
 }

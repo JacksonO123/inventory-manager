@@ -15,7 +15,14 @@ import {
   reservationStatusEnum
 } from './web';
 
-const validItem = { id: 1, name: 'HDMI cable', description: 'A cable', status: 'available' as const };
+const validItem = {
+  id: 1,
+  name: 'HDMI cable',
+  description: 'A cable',
+  is_available: true,
+  is_lent_out: false,
+  is_damaged: false
+};
 
 describe('itemSchema', () => {
   it('parses a valid item', () => {
@@ -23,11 +30,13 @@ describe('itemSchema', () => {
   });
 
   it('trims the name and description', () => {
-    expect(itemSchema.parse({ ...validItem, name: '  padded  ', description: ' padded ' })).toEqual({
-      ...validItem,
-      name: 'padded',
-      description: 'padded'
-    });
+    expect(itemSchema.parse({ ...validItem, name: '  padded  ', description: ' padded ' })).toEqual(
+      {
+        ...validItem,
+        name: 'padded',
+        description: 'padded'
+      }
+    );
   });
 
   it('rejects a blank name', () => {
@@ -39,14 +48,6 @@ describe('itemSchema', () => {
     expect(itemSchema.safeParse({ ...validItem, description: null }).success).toBe(true);
   });
 
-  it.each(['available', 'booked', 'out_of_service'])('accepts the status %s', (status) => {
-    expect(itemSchema.safeParse({ ...validItem, status }).success).toBe(true);
-  });
-
-  it('rejects an unknown status', () => {
-    expect(itemSchema.safeParse({ ...validItem, status: 'lost' }).success).toBe(false);
-  });
-
   it('rejects a negative or non-integer id', () => {
     expect(itemSchema.safeParse({ ...validItem, id: -1 }).success).toBe(false);
     expect(itemSchema.safeParse({ ...validItem, id: 1.5 }).success).toBe(false);
@@ -54,15 +55,26 @@ describe('itemSchema', () => {
 });
 
 describe('partialItemSchema', () => {
-  it('parses without id and status', () => {
-    expect(partialItemSchema.parse({ name: 'HDMI cable', description: null })).toEqual({
+  it('parses without id or is_lent_out', () => {
+    const partialItem = {
       name: 'HDMI cable',
-      description: null
-    });
+      description: null,
+      is_available: true,
+      is_damaged: false
+    };
+
+    expect(partialItemSchema.parse(partialItem)).toEqual(partialItem);
   });
 
   it('still rejects a blank name', () => {
-    expect(partialItemSchema.safeParse({ name: '', description: null }).success).toBe(false);
+    expect(
+      partialItemSchema.safeParse({
+        name: '',
+        description: null,
+        is_available: true,
+        is_damaged: false
+      }).success
+    ).toBe(false);
   });
 });
 
@@ -165,7 +177,9 @@ describe('orgPositionsSchema', () => {
   });
 
   it('rejects a negative position', () => {
-    expect(orgPositionsSchema.safeParse({ id: 1, userId: 'u1', positions: [-1] }).success).toBe(false);
+    expect(orgPositionsSchema.safeParse({ id: 1, userId: 'u1', positions: [-1] }).success).toBe(
+      false
+    );
   });
 });
 
@@ -220,7 +234,10 @@ describe('reservationSchema', () => {
   });
 
   it('rejects when the end equals the start', () => {
-    const result = reservationSchema.safeParse({ ...validReservation, end: validReservation.start });
+    const result = reservationSchema.safeParse({
+      ...validReservation,
+      end: validReservation.start
+    });
 
     expect(result.success).toBe(false);
   });

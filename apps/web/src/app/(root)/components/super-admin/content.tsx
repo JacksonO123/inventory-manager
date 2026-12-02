@@ -1,41 +1,44 @@
 'use client';
 
-import { Pencil, UserRoundShield, X } from 'lucide-react';
+import { Check, Pencil } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import { useState } from 'react';
-import Link from 'next/link';
 import { CreateOrgButton } from '../../../../components/CreateOrgButton';
 import { Orgs } from '../../../../components/Orgs';
 import { useOrgCrud } from '../../../../hooks/use-org-crud';
 import { useGT } from 'gt-next';
+import { Input } from '../../../../components/ui/input';
 
 export function SuperAdminContent() {
   const [editing, setEditing] = useState(false);
   const { createOrg, setOrgPositions, updateOrg, deleteOrg } = useOrgCrud();
   const gt = useGT();
+  const [nameFilter, setNameFilter] = useState('');
 
   return (
     <div className="h-full flex flex-col gap-8">
-      <div className="flex justify-between gap-4 p-3 rounded-md border">
+      <div className="flex justify-between gap-4 p-3 rounded-md border flex-wrap">
         <CreateOrgButton onCreate={createOrg} />
-        <div className="flex gap-4">
-          {editing ? (
-            <Button variant="outline" onClick={() => setEditing(false)}>
-              <X /> {gt('Cancel')}
-            </Button>
-          ) : (
+        {editing ? (
+          <Button variant="outline" onClick={() => setEditing(false)}>
+            <Check /> {gt('Done')}
+          </Button>
+        ) : (
+          <div className="flex gap-4">
+            <Input
+              value={nameFilter}
+              onChange={(e) => setNameFilter(e.target.value)}
+              placeholder={gt('Filter email')}
+              className="max-w-xs flex-1"
+            />
             <Button variant="outline" onClick={() => setEditing(true)}>
               <Pencil /> {gt('Edit orgs')}
             </Button>
-          )}
-          <Link href="/super-admin/manage">
-            <Button variant="outline">
-              <UserRoundShield /> {gt('Manage Admins')}
-            </Button>
-          </Link>
-        </div>
+          </div>
+        )}
       </div>
       <Orgs
+        nameFilter={nameFilter}
         managing={editing}
         onUpdate={updateOrg}
         onDelete={deleteOrg}

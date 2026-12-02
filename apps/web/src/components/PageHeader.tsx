@@ -6,34 +6,52 @@ import { authClient } from '../client/auth-client';
 import { Button } from './ui/button';
 import { LoadingSpinner } from './LoadingSpinner';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAdmin } from '../hooks/use-admin';
 import { Badge } from './ui/badge';
 import { T, LocaleSelector, useGT } from 'gt-next';
+import { SquareArrowUpRightExit } from 'lucide-react';
 
 export function PageHeader() {
   const session = authClient.useSession();
   const { admin, superAdmin } = useAdmin();
   const gt = useGT();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const dontShowManageAdminLinkPathnames = ['/super-admin/manage'];
 
   return (
     <header className="flex justify-between h-16 items-center border-b">
-      <div className="h-full flex gap-2 items-center">
-        <Link href="/" className="h-full flex items-center px-4">
-          <h1 className="text-lg text-nowrap">
-            <T>Inventory Manager</T>
-          </h1>
-        </Link>
-        {superAdmin ? (
-          <Badge className="p-2" variant="outline">
-            <T>Super Admin</T>
-          </Badge>
-        ) : admin ? (
-          <Badge className="p-2" variant="outline">
-            <T>Admin</T>
-          </Badge>
-        ) : (
-          <></>
-        )}
+      <div className="h-full flex gap-4 justify-between items-center flex-1">
+        <div className="h-full flex gap-2 items-center max-md:flex-col max-md:items-start max-md:justify-center max-md:gap-0.5 max-md:pl-2">
+          <Link href="/" className="h-full max-md:h-auto flex items-center px-4 max-md:px-0">
+            <h1 className="text-lg text-nowrap">
+              <T>Inventory Manager</T>
+            </h1>
+          </Link>
+          {superAdmin ? (
+            <Badge className="p-2" variant="outline">
+              <T>Super Admin</T>
+            </Badge>
+          ) : admin ? (
+            <Badge className="p-2" variant="outline">
+              <T>Admin</T>
+            </Badge>
+          ) : (
+            <></>
+          )}
+        </div>
+        {superAdmin &&
+          pathname !== null &&
+          !dontShowManageAdminLinkPathnames.includes(pathname) && (
+            <Link href="/super-admin/manage">
+              <Button className="underline" size="sm" variant="ghost">
+                <T>Manage Admins</T>
+                <SquareArrowUpRightExit />
+              </Button>
+            </Link>
+          )}
       </div>
       <div className="flex gap-6 items-center text-md p-4">
         <LocaleSelector />
@@ -52,7 +70,20 @@ export function PageHeader() {
               }
             />
             <PopoverContent align="end">
-              <Button onClick={() => authClient.signOut()}>{gt('Sign out')}</Button>
+              <Button
+                onClick={() =>
+                  authClient.signOut({
+                    fetchOptions: {
+                      onSuccess: () => {
+                        router.push('/');
+                        router.refresh();
+                      }
+                    }
+                  })
+                }
+              >
+                {gt('Sign out')}
+              </Button>
             </PopoverContent>
           </Popover>
         ) : (

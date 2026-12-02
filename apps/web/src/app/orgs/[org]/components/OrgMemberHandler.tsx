@@ -1,26 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { Org, PartialAdminAndEmail } from '../../../../types/types';
+import { Org } from '../../../../types/types';
 import { OrgMembers } from './OrgMembers';
 import { tsr } from '../../../../server/tsr';
 import { toast } from '../../../../components/ui/toast';
 import { tsrErrorMessage } from '../../../../utils/utils';
+import { useOrgMembersFor } from '../../../../hooks/use-org-members-for';
 import { useGT } from 'gt-next';
 
 type OrgMemberHandlerProps = {
   org: Org;
-  adminMembers: PartialAdminAndEmail[];
-  userMembers: PartialAdminAndEmail[];
 };
 
-export function OrgMemberHandler({
-  org,
-  adminMembers: defaultAdminMembers,
-  userMembers: defaultUserMembers
-}: OrgMemberHandlerProps) {
-  const [adminMembers, setAdminMembers] = useState(defaultAdminMembers);
-  const [userMembers, setUserMembers] = useState(defaultUserMembers);
+export function OrgMemberHandler({ org }: OrgMemberHandlerProps) {
+  const { adminMembers, userMembers, setAdminMembers, setUserMembers } = useOrgMembersFor(org.id);
   const [addAdminMemberOpen, setAddAdminMemberOpen] = useState(false);
   const [addUserMemberOpen, setAddUserMemberOpen] = useState(false);
   const gt = useGT();
@@ -152,7 +146,7 @@ export function OrgMemberHandler({
   return (
     <div className="flex flex-wrap gap-4">
       <OrgMembers
-        className="flex-1"
+        className="flex-1 min-w-xs"
         members={adminMembers}
         title={gt('Admins')}
         addFormOpen={addAdminMemberOpen}
@@ -163,7 +157,7 @@ export function OrgMemberHandler({
         validateNewMember={validateNewAdminMember}
       />
       <OrgMembers
-        className="flex-1"
+        className="flex-1 min-w-xs"
         members={userMembers}
         title={gt('Users')}
         addFormOpen={addUserMemberOpen}

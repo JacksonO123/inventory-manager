@@ -1,7 +1,7 @@
 {
   "$schema": "https://assets.gtx.dev/config-schema.json",
   "defaultLocale": "en",
-  "locales": ["es", "fr", "ja"],
+  "locales": ["en", "zh", "hi", "es", "fr", "bn", "pt", "ru", "id", "de", "ja", "tr", "vi", "ko", "it", "th", "pl", "nl", "uk", "ro"],
   "src": ["src/**/*.{js,jsx,ts,tsx}"],
   "files": {
     "gt": {

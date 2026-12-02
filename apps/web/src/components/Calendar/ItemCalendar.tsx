@@ -18,6 +18,7 @@ import './style.css';
 
 import dynamic from 'next/dynamic';
 import { XIcon } from 'lucide-react';
+import { cn } from 'cn';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 const FullCalendar = dynamic(() => import('@fullcalendar/react').then((mod) => mod.default), {
@@ -25,24 +26,30 @@ const FullCalendar = dynamic(() => import('@fullcalendar/react').then((mod) => m
 });
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { MAX_FREE_RESERVE_HOURS } from '../../utils/constants';
-import { PENDING_CLASS_NAME } from './constants';
-import { hoursBetween, formatReservationRange } from '../../utils/date';
+import { OTHER_RESERVATION_COLOR, PENDING_CLASS_NAME } from './constants';
+import { hoursBetween, formatDuration, formatReservationRange } from '../../utils/date';
 import { toast } from '../ui/toast';
 import { BookingTargetForm } from './BookingTargetForm';
-import { Item, Org, Reservation, ReservationWithOptionalBorrowerName } from '../../types/types';
+import { Org, Reservation, ReservationWithOptionalBorrowerName } from '../../types/types';
 import { authClient } from '../../client/auth-client';
+import { env } from '../../env';
+import { QrCodeDialog } from './QrCodeDialog';
 import {
   useReservationCrudForItem,
   useReservationCrudForOrg
 } from '../../hooks/use-reservation-crud';
+import { usePushStream } from '../../hooks/use-push-stream';
 import { useReservationsFor } from '../../hooks/use-reservations-for';
 import { useReservations } from '../../stores/reservations';
 import { useItemsFor } from '../../hooks/use-items-for';
+import { useItemCrudFor } from '../../hooks/use-item-crud';
 import { useAdmin } from '../../hooks/use-admin';
 import { tsr } from '../../server/tsr';
 import { tsrErrorMessage } from '../../utils/utils';
+import { ReservationActions } from './ReservationActions';
 import { useGT } from 'gt-next';
 
 const DETAIL_PANEL_WIDTH = 288;
@@ -50,6 +57,13 @@ const DETAIL_PANEL_GAP = 12;
 const DETAIL_VIEWPORT_MARGIN = 8;
 const DETAIL_PANEL_ESTIMATED_HEIGHT = 200;
 const CLICK_DRAG_THRESHOLD_PX = 5;
+// a click can wobble across a slot edge and select two slots, so treat small moves as a click
+const CLICK_JITTER_PX = 10;
+const CLICK_BOOKING_MINUTES = 30;
+// a reservation that has been picked on the calendar but not submitted yet (styled in style.css)
+const DRAFT_CLASS_NAME = 'event-draft';
+
+type GTFunction = (message: string, options?: Record<string, unknown>) => string;
 
 function positionDetailPanel(x: number, y: number, panelHeight: number) {
   const left = Math.min(
@@ -67,45 +81,105 @@ function positionDetailPanel(x: number, y: number, panelHeight: number) {
   };
 }
 
+function isInsidePopupSurface(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    (target.closest('[data-slot="dropdown-menu-content"]') !== null ||
+      target.closest('[data-slot="dialog-content"]') !== null)
+  );
+}
+
+/**
+ * The server only sends a borrower's name to admins and to the borrower themselves, so a
+ * reservation without a name is someone else's booking seen by a regular member.
+ */
+function reservationTitle(
+  reservation: Pick<ReservationWithOptionalBorrowerName, 'borrowerName'>,
+  gt: GTFunction
+) {
+  return reservation.borrowerName !== undefined
+    ? gt("{name}'s reservation", { name: reservation.borrowerName })
+    : gt('Reserved');
+}
+
 type CalendarProps = React.ComponentProps<'div'> & {
   org: Org;
-  item: Item;
+  itemId: number;
   initialDate?: Date;
 };
 
-export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps) {
+export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarProps) {
   const session = authClient.useSession();
   const { admin, superAdmin } = useAdmin();
   const gt = useGT();
-  const { reservations, setTempReservation, tempReservation } = useReservationsFor(item.id);
+  const { reservations, setTempReservation, tempReservation } = useReservationsFor(itemId);
   const { addReservation, fetchReservationsBetweenDates, updateReservation, deleteReservation } =
-    useReservationCrudForItem(org.id, item.id);
+    useReservationCrudForItem(org.id, itemId);
+  const { items } = useItemsFor(org.id);
+  const { editItemFields, setLentOut } = useItemCrudFor(org.id);
+  const liveItem = items.find((item) => item.id === itemId);
   const [selected, setSelected] = useState<{
     reservation: ReservationWithOptionalBorrowerName;
     x: number;
     y: number;
   } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // the draft sits on the calendar (movable and resizable) until the user hits reserve
+  const [confirmingDraft, setConfirmingDraft] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [qrReservation, setQrReservation] = useState<ReservationWithOptionalBorrowerName | null>(
+    null
+  );
+
   const deletingRef = useRef(false);
   const detailRef = useRef<HTMLDivElement>(null);
   const confirmDialogRef = useRef<HTMLDivElement>(null);
   const calendarRef = useRef<HTMLDivElement>(null);
   const suppressSelectAtRef = useRef<{ x: number; y: number } | null>(null);
+  const pointerDownAtRef = useRef<{ x: number; y: number } | null>(null);
+  const userId = session.data?.user.id ?? null;
+
+  // Admins manage every booking; regular members only their own (the server enforces the same)
+  const canModify = (reservation: ReservationWithOptionalBorrowerName) =>
+    admin || superAdmin || reservation.borrower === userId;
+
+  const statusForDuration = (start: Date, end: Date, isSelf: boolean) =>
+    hoursBetween(start, end) > MAX_FREE_RESERVE_HOURS && !((admin || superAdmin) && !isSelf)
+      ? 'pending'
+      : 'accepted';
+
   const events = useMemo(() => {
     const all: ReservationWithOptionalBorrowerName[] = tempReservation
       ? [...reservations, tempReservation]
       : reservations;
-    return all.map(({ status, ...res }) => {
-      const event = {
-        ...res,
-        title: gt("{name}'s reservation", { name: res.borrowerName ?? gt('Anonymous') })
-      };
-      return status === 'pending' ? { ...event, className: PENDING_CLASS_NAME } : event;
-    });
-  }, [reservations, tempReservation, gt]);
+    return all
+      .filter((reservation) => reservation.status !== 'canceled')
+      .map(({ status, ...res }) => {
+        const mine = admin || superAdmin || res.borrower === userId;
+        const event = {
+          ...res,
+          title:
+            res.id === tempReservation?.id
+              ? gt('New reservation')
+              : reservationTitle(res, gt) +
+                (status === 'pending' ? gt(' (Waiting for approval)') : ''),
+          editable: mine,
+          ...(mine ? {} : { color: OTHER_RESERVATION_COLOR })
+        };
+        const classNames = [
+          status === 'pending' ? PENDING_CLASS_NAME : null,
+          res.id === tempReservation?.id ? DRAFT_CLASS_NAME : null
+        ].filter((name) => name !== null);
+        return classNames.length > 0 ? { ...event, className: classNames.join(' ') } : event;
+      });
+  }, [reservations, tempReservation, admin, superAdmin, userId, gt]);
 
   const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
+
+  usePushStream([`org:${org.id}`, 'orgs'], () => {
+    const range = visibleRangeRef.current;
+    if (range !== null) fetchReservationsBetweenDates(range.start, range.end);
+  });
 
   const handleSelectEvent = (info: DateSelectInfo) => {
     if (session.data === null) return;
@@ -120,29 +194,60 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
         jsEvent === null ? Infinity : Math.abs(jsEvent.clientX - x) + Math.abs(jsEvent.clientY - y);
       if (traveled <= CLICK_DRAG_THRESHOLD_PX) return;
     }
-
     const eventId = crypto.randomUUID();
-    const numHours = hoursBetween(info.start, info.end);
+    const start = info.start;
+    const pressedAt = pointerDownAtRef.current;
+    const isClick =
+      !info.allDay &&
+      pressedAt !== null &&
+      info.jsEvent !== null &&
+      Math.abs(info.jsEvent.clientX - pressedAt.x) + Math.abs(info.jsEvent.clientY - pressedAt.y) <=
+        CLICK_JITTER_PX;
+    const end = isClick ? new Date(start.getTime() + CLICK_BOOKING_MINUTES * 60_000) : info.end;
 
     const reservation: Reservation = {
       id: eventId,
       orgId: org.id,
-      itemId: item.id,
-      start: info.start,
-      end: info.end,
-      status: numHours > MAX_FREE_RESERVE_HOURS ? 'pending' : 'accepted',
+      itemId: itemId,
+      start,
+      end,
+      status: statusForDuration(start, end, true),
       allDay: info.allDay ?? false,
       borrower: session.data.user.id
     };
 
+    setConfirmingDraft(false);
     setTempReservation(reservation);
   };
+
+  function cancelDraft() {
+    setConfirmingDraft(false);
+    setTempReservation(null);
+  }
+
+  useEffect(() => {
+    if (tempReservation === null || confirmingDraft) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') cancelDraft();
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [tempReservation, confirmingDraft]);
 
   async function commitEvent(borrowerEmail?: string) {
     if (session.data === null || tempReservation === null) return;
 
-    const res = await addReservation(tempReservation, borrowerEmail ?? session.data.user.email);
+    const isSelf = borrowerEmail === undefined;
+    const reservation: Reservation = {
+      ...tempReservation,
+      status: statusForDuration(tempReservation.start, tempReservation.end, isSelf)
+    };
 
+    const res = await addReservation(reservation, borrowerEmail ?? session.data.user.email);
+
+    setConfirmingDraft(false);
     setTempReservation(null);
 
     if (res.status === 'error') {
@@ -166,7 +271,7 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
       ...tempReservation,
       start,
       end,
-      status: hoursBetween(start, end) > MAX_FREE_RESERVE_HOURS ? 'pending' : 'accepted'
+      status: statusForDuration(start, end, true)
     });
     return true;
   }
@@ -227,6 +332,7 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
       const target = event.target as Element | null;
       if (detailRef.current?.contains(target)) return;
       if (confirmDialogRef.current?.contains(target)) return;
+      if (isInsidePopupSurface(target)) return;
 
       setSelected(null);
 
@@ -267,16 +373,41 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
   return (
     <>
       <Dialog
-        open={tempReservation !== null}
-        onOpenChange={(open) => !open && setTempReservation(null)}
+        open={tempReservation !== null && confirmingDraft}
+        onOpenChange={(open) => !open && setConfirmingDraft(false)}
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{gt('Confirm reservation?')}</DialogTitle>
+            <DialogTitle>
+              {tempReservation?.status === 'pending'
+                ? gt('Request reservation?')
+                : gt('Confirm reservation?')}
+            </DialogTitle>
+            {tempReservation !== null && (
+              <div className="flex flex-col gap-2 text-sm">
+                <p className="text-muted-foreground">
+                  {formatReservationRange(tempReservation, gt)} (
+                  {formatDuration(
+                    tempReservation.start,
+                    tempReservation.end,
+                    tempReservation.allDay,
+                    gt
+                  )}
+                  )
+                </p>
+                {tempReservation.status === 'pending' && (
+                  <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
+                    {gt('Reservations longer than {hours} hours need an admin to approve them.', {
+                      hours: MAX_FREE_RESERVE_HOURS
+                    })}
+                  </p>
+                )}
+              </div>
+            )}
             <BookingTargetForm
               canBookForOther={admin || superAdmin}
               onSubmit={({ borrowerEmail }) => commitEvent(borrowerEmail)}
-              onCancel={() => setTempReservation(null)}
+              onCancel={() => setConfirmingDraft(false)}
               externalValidator={validateUser}
             />
           </DialogHeader>
@@ -302,9 +433,7 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
         >
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-medium leading-tight">
-              {gt("{name}'s reservation", {
-                name: selected.reservation.borrowerName ?? gt('Unknown')
-              })}
+              {reservationTitle(selected.reservation, gt)}
             </h3>
             <button
               type="button"
@@ -315,24 +444,56 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
               <XIcon className="h-4 w-4" />
             </button>
           </div>
-          <p className="text-muted-foreground">{formatReservationRange(selected.reservation, gt)}</p>
+          <p className="text-muted-foreground">
+            {formatReservationRange(selected.reservation, gt)}
+          </p>
           <p className="text-muted-foreground">
             {gt('Status: {status}', { status: selected.reservation.status })}
           </p>
-          <div className="flex gap-4">
-            <Button
-              variant="destructive"
-              onClick={() => setConfirmDelete(true)}
-              className="flex-1"
-              disabled={deleting}
-            >
-              {gt('Delete')}
-            </Button>
-            <Button onClick={() => setSelected(null)} variant="outline" className="flex-1">
-              {gt('Close')}
-            </Button>
-          </div>
+          {liveItem !== undefined ? (
+            <div className="flex flex-wrap gap-1.5">
+              <Badge variant={liveItem.is_damaged ? 'destructive' : 'secondary'}>
+                {liveItem.is_damaged ? gt('Damaged') : gt('Not damaged')}
+              </Badge>
+              <Badge variant={liveItem.is_available ? 'success' : 'destructive'}>
+                {liveItem.is_available ? gt('Available') : gt('Not available')}
+              </Badge>
+            </div>
+          ) : (
+            <p className="text-muted-foreground">
+              {gt('This item is no longer in the organization.')}
+            </p>
+          )}
+          {(admin || superAdmin) && liveItem !== undefined ? (
+            <ReservationActions
+              item={liveItem}
+              onSetLentOut={(isLentOut) => setLentOut(liveItem.id, isLentOut)}
+              onEditItem={(edits) => editItemFields(liveItem.id, edits)}
+              onShowQr={() => setQrReservation(selected.reservation)}
+              onDelete={() => setConfirmDelete(true)}
+            />
+          ) : (
+            canModify(selected.reservation) && (
+              <Button
+                variant="destructive"
+                onClick={() => setConfirmDelete(true)}
+                className="w-full"
+                disabled={deleting}
+              >
+                {gt('Delete')}
+              </Button>
+            )
+          )}
         </div>
+      )}
+
+      {qrReservation !== null && (
+        <QrCodeDialog
+          open={true}
+          onOpenChange={(open) => !open && setQrReservation(null)}
+          reservation={qrReservation}
+          verifyUrl={`${env.WEB_BASE_URL}/qr-verify/${qrReservation.id}`}
+        />
       )}
 
       <Dialog open={confirmDelete} onOpenChange={(open) => !open && setConfirmDelete(false)}>
@@ -361,41 +522,85 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
         </DialogContent>
       </Dialog>
 
-      <div {...props} ref={calendarRef}>
-        <FullCalendar
-          plugins={[themePlugin, timeGridPlugin, interactionPlugin]}
-          initialView="timeGridWeek"
-          initialDate={initialDate}
-          selectable={selected === null}
-          selectMirror={true}
-          select={handleSelectEvent}
-          datesSet={(arg) => {
-            visibleRangeRef.current = { start: arg.start, end: arg.end };
-            if (session.data !== null) {
-              fetchReservationsBetweenDates(arg.start, arg.end);
-            }
-          }}
-          events={events}
-          editable={true}
-          slotDuration="00:15:00"
-          nowIndicator={true}
-          height="100%"
-          headerToolbar={{
-            left: 'prev,next today',
-            center: 'title',
-            right: 'timeGridWeek,timeGridDay'
-          }}
-          eventDrop={handleEventDrop}
-          eventResize={handleEventResize}
-          eventClick={handleEventClick}
-          eventDidMount={(info) => {
-            if (info.event.extendedProps.status === 'pending') {
-              info.el.style.borderStyle = 'dashed';
-              info.el.style.borderWidth = '2px';
-              info.el.style.opacity = '0.8';
-            }
-          }}
-        />
+      <div
+        {...props}
+        ref={calendarRef}
+        className={cn('flex flex-col gap-2', props.className)}
+        onPointerDownCapture={(event) => {
+          pointerDownAtRef.current = { x: event.clientX, y: event.clientY };
+        }}
+      >
+        {tempReservation === null ? (
+          <p className="text-sm text-muted-foreground">
+            {gt('Click a time to start a reservation, or drag across the times you want.')}
+          </p>
+        ) : (
+          <div
+            role="status"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-sm"
+          >
+            <div className="flex flex-col">
+              <span className="font-medium">
+                {gt('New reservation:')}{' '}
+                {formatReservationRange(tempReservation, gt)} (
+                {formatDuration(
+                  tempReservation.start,
+                  tempReservation.end,
+                  tempReservation.allDay,
+                  gt
+                )}
+                )
+              </span>
+              <span className="text-muted-foreground">
+                {gt('Drag the block to move it, or pull its bottom edge to change the length.')}
+              </span>
+            </div>
+            <div className="ml-auto flex gap-2">
+              <Button variant="outline" size="sm" onClick={cancelDraft}>
+                {gt('Cancel')}
+              </Button>
+              <Button size="sm" onClick={() => setConfirmingDraft(true)}>
+                {gt('Reserve')}
+              </Button>
+            </div>
+          </div>
+        )}
+        <div className="min-h-0 flex-1">
+          <FullCalendar
+            plugins={[themePlugin, timeGridPlugin, interactionPlugin]}
+            initialView="timeGridWeek"
+            initialDate={initialDate}
+            selectable={selected === null}
+            selectMirror={true}
+            select={handleSelectEvent}
+            datesSet={(arg) => {
+              visibleRangeRef.current = { start: arg.start, end: arg.end };
+              if (session.data !== null) {
+                fetchReservationsBetweenDates(arg.start, arg.end);
+              }
+            }}
+            events={events}
+            editable={true}
+            slotDuration="00:15:00"
+            nowIndicator={true}
+            height="100%"
+            headerToolbar={{
+              left: 'prev,next today',
+              center: 'title',
+              right: 'timeGridWeek,timeGridDay'
+            }}
+            eventDrop={handleEventDrop}
+            eventResize={handleEventResize}
+            eventClick={handleEventClick}
+            eventDidMount={(info) => {
+              if (info.event.extendedProps.status === 'pending') {
+                info.el.style.borderStyle = 'dashed';
+                info.el.style.borderWidth = '2px';
+                info.el.style.opacity = '0.8';
+              }
+            }}
+          />
+        </div>
       </div>
     </>
   );
@@ -403,19 +608,30 @@ export function ItemCalendar({ org, item, initialDate, ...props }: CalendarProps
 
 type OrgItemCalendarSummaryProps = React.ComponentProps<'div'> & {
   org: Org;
+  visibleRangeRef: React.RefObject<{ start: Date; end: Date } | null>;
 };
 
-export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummaryProps) {
+export function OrgItemCalendarSummary({
+  org,
+  visibleRangeRef,
+  ...props
+}: OrgItemCalendarSummaryProps) {
   const session = authClient.useSession();
+  const gt = useGT();
   const { items } = useItemsFor(org.id);
+  const { editItemFields, setLentOut } = useItemCrudFor(org.id);
   const { reservations } = useReservations();
   const { fetchReservationsBetweenDates } = useReservationCrudForOrg(org.id);
-  const gt = useGT();
+  const { admin, superAdmin } = useAdmin();
+  const userId = session.data?.user.id ?? null;
   const [selected, setSelected] = useState<{
     reservation: ReservationWithOptionalBorrowerName;
     x: number;
     y: number;
   } | null>(null);
+  const [qrReservation, setQrReservation] = useState<ReservationWithOptionalBorrowerName | null>(
+    null
+  );
   const detailRef = useRef<HTMLDivElement>(null);
   const itemIdToName = useMemo(
     () =>
@@ -428,8 +644,8 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
       ),
     [items]
   );
-
-  const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
+  const liveItem =
+    selected !== null ? items.find((i) => i.id === selected.reservation.itemId) : undefined;
 
   useEffect(() => {
     if (session.data === null) return;
@@ -438,7 +654,13 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
     fetchReservationsBetweenDates(start, end);
   }, [session.data]);
 
-  const flatReservations = useMemo(() => Object.values(reservations).flat(), [reservations]);
+  const flatReservations = useMemo(
+    () =>
+      Object.values(reservations)
+        .flat()
+        .filter((reservation) => reservation.status !== 'canceled'),
+    [reservations]
+  );
 
   const resources = useMemo(
     () =>
@@ -453,9 +675,10 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
     const withResourceId = {
       ...reservation,
       resourceId: reservation.itemId + '',
-      title: gt("{name}'s reservation", {
-        name: reservation.borrowerName ?? gt('Anonymous')
-      })
+      title: reservationTitle(reservation, gt),
+      ...(admin || superAdmin || reservation.borrower === userId
+        ? {}
+        : { color: OTHER_RESERVATION_COLOR })
     };
     return reservation.status === 'pending'
       ? { ...withResourceId, className: PENDING_CLASS_NAME }
@@ -479,6 +702,7 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
     function handleMouseDown(event: MouseEvent) {
       const target = event.target as Element | null;
       if (detailRef.current?.contains(target)) return;
+      if (isInsidePopupSurface(target)) return;
       setSelected(null);
     }
     function handleKeyDown(event: KeyboardEvent) {
@@ -514,9 +738,7 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
         >
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-medium leading-tight">
-              {gt("{name}'s reservation", {
-                name: selected.reservation.borrowerName ?? gt('Unknown')
-              })}
+              {reservationTitle(selected.reservation, gt)}
             </h3>
             <button
               type="button"
@@ -527,16 +749,40 @@ export function OrgItemCalendarSummary({ org, ...props }: OrgItemCalendarSummary
               <XIcon className="h-4 w-4" />
             </button>
           </div>
-          <p className="text-muted-foreground">{formatReservationRange(selected.reservation, gt)}</p>
+          <p className="text-muted-foreground">
+            {formatReservationRange(selected.reservation, gt)}
+          </p>
           <p className="text-muted-foreground">
             {gt('Status: {status}', { status: selected.reservation.status })}
           </p>
-          <div className="flex gap-4">
-            <Button onClick={() => setSelected(null)} variant="outline" className="flex-1">
-              {gt('Close')}
-            </Button>
-          </div>
+          {liveItem !== undefined && (
+            <div className="flex flex-wrap gap-1.5">
+              <Badge variant={liveItem.is_damaged ? 'destructive' : 'secondary'}>
+                {liveItem.is_damaged ? gt('Damaged') : gt('Not damaged')}
+              </Badge>
+              <Badge variant={liveItem.is_available ? 'success' : 'destructive'}>
+                {liveItem.is_available ? gt('Available') : gt('Not available')}
+              </Badge>
+            </div>
+          )}
+          {(admin || superAdmin) && liveItem !== undefined && (
+            <ReservationActions
+              item={liveItem}
+              onSetLentOut={(isLentOut) => setLentOut(liveItem.id, isLentOut)}
+              onEditItem={(edits) => editItemFields(liveItem.id, edits)}
+              onShowQr={() => setQrReservation(selected.reservation)}
+            />
+          )}
         </div>
+      )}
+
+      {qrReservation !== null && (
+        <QrCodeDialog
+          open={true}
+          onOpenChange={(open) => !open && setQrReservation(null)}
+          reservation={qrReservation}
+          verifyUrl={`${env.WEB_BASE_URL}/qr-verify/${qrReservation.id}`}
+        />
       )}
 
       <div {...props}>
