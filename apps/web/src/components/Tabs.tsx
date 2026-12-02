@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useTabs } from '../hooks/use-tabs';
 import { TabsContextProvider } from '../providers/TabsProvider';
 import { cn } from 'cn';
+import { useElementSize } from '@mantine/hooks';
 
 type TabsProps = {
   children: React.ReactNode;
@@ -30,7 +31,27 @@ type TabGroupProps = React.ComponentProps<'div'> & {
 };
 
 export function TabGroup({ children, className, ref, ...others }: TabGroupProps) {
-  const { styles, shouldAnimate } = useTabs();
+  const { styles, shouldAnimate, active, setStyles } = useTabs();
+  const { ref: rowSizeRef, width: rowWidth } = useElementSize<HTMLDivElement>();
+  const rowRef = useRef<HTMLDivElement | null>(null);
+
+  const setRowRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      rowRef.current = el;
+      rowSizeRef(el);
+    },
+    [rowSizeRef]
+  );
+
+  useEffect(() => {
+    const row = rowRef.current;
+    if (row === null || active === null || rowWidth <= 0) return;
+
+    const button = row.querySelector<HTMLButtonElement>(`[data-tab-value="${active}"]`);
+    if (button === null) return;
+
+    setStyles({ left: button.offsetLeft, width: button.getBoundingClientRect().width });
+  }, [active, rowWidth, setStyles]);
 
   function computeStyles() {
     if (!styles) return {};
@@ -46,7 +67,7 @@ export function TabGroup({ children, className, ref, ...others }: TabGroupProps)
       {...others}
       ref={ref}
     >
-      <div className="flex relative gap-2 w-fit">
+      <div ref={setRowRef} className="flex relative gap-2 w-fit">
         {children}
         <div
           className={cn(
@@ -65,33 +86,18 @@ type TabProps = React.ComponentProps<'button'> & {
 };
 
 export function Tab({ value, className, ...props }: TabProps) {
-  const { addTab, active, setStyles, setActive } = useTabs();
-  const ref = useRef<HTMLButtonElement | null>(null);
+  const { addTab, active, setActive } = useTabs();
 
   useEffect(() => {
     addTab(value);
   }, []);
 
-  useEffect(() => {
-    if (active === value && ref.current) {
-      setStylesFromEl(ref.current);
-    }
-  }, [active, ref]);
-
-  function setStylesFromEl(el: HTMLButtonElement) {
-    const rect = el.getBoundingClientRect();
-    setStyles({ left: el.offsetLeft, width: rect.width });
-  }
-
   function handleClick(el: HTMLButtonElement) {
-    setStylesFromEl(el);
-    const rect = el.getBoundingClientRect();
-    setActive(value, { left: el.offsetLeft, width: rect.width });
+    setActive(value, { left: el.offsetLeft, width: el.getBoundingClientRect().width });
   }
 
   return (
     <button
-      ref={ref}
       className={cn(
         'z-20 px-2 py-0.5 cursor-pointer text-foreground hover:text-foreground duration-150 whitespace-nowrap',
         active !== value && 'text-muted-foreground',
@@ -99,6 +105,7 @@ export function Tab({ value, className, ...props }: TabProps) {
       )}
       onClick={(e) => handleClick(e.currentTarget)}
       {...props}
+      data-tab-value={value}
       type="button"
     />
   );

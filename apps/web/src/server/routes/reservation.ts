@@ -72,7 +72,11 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
       if (!isSelf && !isAdmin && !isSuperAdmin) return unauthorizedResponse;
 
       const canReserveDirectly = (isAdmin || isSuperAdmin) && !isSelf;
-      if (numHours > MAX_FREE_RESERVE_HOURS && !canReserveDirectly && body.event.status !== 'pending') {
+      if (
+        numHours > MAX_FREE_RESERVE_HOURS &&
+        !canReserveDirectly &&
+        body.event.status !== 'pending'
+      ) {
         return { status: 500, body: { message: 'Event too long, send a request instead' } };
       }
 
@@ -106,7 +110,8 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
       await publishReservationEvent(
         buildReservationEvent('created', body.orgId, body.itemId, {
           ...event.values,
-          borrowerName: targetUser.values.name
+          borrowerName: targetUser.values.name,
+          borrowerEmail: targetUser.values.email
         })
       );
 
@@ -114,7 +119,8 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
         status: 200,
         body: {
           ...event.values,
-          borrowerName: targetUser.values.name
+          borrowerName: targetUser.values.name,
+          borrowerEmail: targetUser.values.email
         }
       };
     } catch (err) {
