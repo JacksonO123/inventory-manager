@@ -18,6 +18,7 @@ import { Card, CardContent, CardTitle } from '../../../../components/ui/card';
 import { Input } from '../../../../components/ui/input';
 import { AdminEmailList } from '../../../../components/AdminEmailList';
 import { cn } from 'cn';
+import { T, Var, useGT } from 'gt-next';
 
 type OrgMembersProps = React.ComponentProps<typeof Card> & {
   members: PartialAdminAndEmail[];
@@ -45,11 +46,12 @@ export function OrgMembers({
 }: OrgMembersProps) {
   const [emailFilter, setEmailFilter] = useState('');
   const [listScroll, setListScroll] = useState(0);
+  const gt = useGT();
 
   const emailListRef = useRef<HTMLDivElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
-  const memberName = memberType === 'admin' ? 'Admin' : 'User';
+  const memberName = memberType === 'admin' ? gt('Admin') : gt('User');
   const atScrollTop = listScroll === 0;
   const atScrollBottom =
     listScroll + (wrapperRef.current?.clientHeight ?? 0) >=
@@ -81,22 +83,29 @@ export function OrgMembers({
             <Input
               value={emailFilter}
               onChange={(e) => setEmailFilter(e.target.value)}
-              placeholder="Filter email"
+              placeholder={gt('Filter email')}
               className="max-w-xs flex-1"
             />
             <Dialog open={addFormOpen} onOpenChange={setAddFormOpen}>
               <DialogTrigger
                 render={
                   <Button>
-                    <Plus /> Add {memberName}
+                    <Plus />
+                    <T>
+                      Add <Var>{memberName}</Var>
+                    </T>
                   </Button>
                 }
               />
               <DialogContent className="max-w-md! w-md!" showCloseButton={false}>
                 <DialogHeader>
                   <DialogTitle>
-                    Enter email of new{' '}
-                    <span className="text-primary font-bold">Org {memberName}</span>
+                    <T>
+                      Enter email of new{' '}
+                      <span className="text-primary font-bold">
+                        Org <Var>{memberName}</Var>
+                      </span>
+                    </T>
                   </DialogTitle>
                 </DialogHeader>
                 <NewAdminForm
@@ -127,22 +136,26 @@ export function OrgMembers({
               <DialogTrigger
                 render={
                   <Button variant="destructive" size="sm">
-                    Remove
+                    <T>Remove</T>
                   </Button>
                 }
               />
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Remove member?</DialogTitle>
+                  <DialogTitle>
+                    <T>Remove member?</T>
+                  </DialogTitle>
                   <DialogDescription>
-                    This will remove {member.email} from the organization.
+                    <T>
+                      This will remove <Var>{member.email}</Var> from the organization.
+                    </T>
                   </DialogDescription>
                 </DialogHeader>
                 <div className="flex gap-4 w-full">
                   <DialogClose
                     render={
                       <Button variant="outline" className="flex-1">
-                        Cancel
+                        <T>Cancel</T>
                       </Button>
                     }
                   />
@@ -153,7 +166,7 @@ export function OrgMembers({
                         variant="destructive"
                         onClick={() => onRemoveMember(member.userId)}
                       >
-                        Yes
+                        <T>Yes</T>
                       </Button>
                     }
                   />

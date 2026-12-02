@@ -1,3 +1,4 @@
+import { getGT } from 'gt-next/server';
 import { PageContentWrapper } from '../../../../components/PageContentWrapper';
 import { RenderClientErrors } from '../../../../components/RenderClientErrors';
 import { PushStreamMount } from '../../../../components/PushStreamMount';
@@ -11,7 +12,7 @@ import { InitItems } from '../../../../stores/client-helpers/InitItems';
 export const dynamic = 'force-dynamic';
 
 export async function SuperAdminPage() {
-  const tsr = await tsrFactory();
+  const [tsr, gt] = await Promise.all([tsrFactory(), getGT()]);
 
   const errors: string[] = [];
 
@@ -22,11 +23,11 @@ export async function SuperAdminPage() {
   ]);
 
   if (orgsRes.status !== 200) {
-    errors.push(tsrErrorMessage(orgsRes.body, 'Failed to fetch orgs'));
+    errors.push(tsrErrorMessage(orgsRes.body, gt('Failed to fetch orgs')));
   }
 
   if (orgPositionsRes.status !== 200) {
-    errors.push(tsrErrorMessage(orgPositionsRes.body, 'Failed to fetch org positions'));
+    errors.push(tsrErrorMessage(orgPositionsRes.body, gt('Failed to fetch org positions')));
   }
 
   const orgs = orgsRes.status === 200 ? orgsRes.body : [];

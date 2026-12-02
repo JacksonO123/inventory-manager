@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu } from 'lucide-react';
+import { useGT } from 'gt-next';
 import { cn } from 'cn';
 import { Button } from './ui/button';
 import { useMediaQuery } from '../hooks/use-media-query';
@@ -14,6 +15,7 @@ type ResponsiveSidebarProps = {
 };
 
 export function ResponsiveSidebar({ sidebar, children }: ResponsiveSidebarProps) {
+  const gt = useGT();
   const isMobile = useMediaQuery('(max-width: 767px)');
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -50,7 +52,7 @@ export function ResponsiveSidebar({ sidebar, children }: ResponsiveSidebarProps)
     <Button
       variant="ghost"
       size="icon"
-      aria-label="Toggle sidebar"
+      aria-label={gt('Toggle sidebar')}
       aria-expanded={open}
       onClick={() => setOpen((prev) => !prev)}
     >
@@ -71,7 +73,7 @@ export function ResponsiveSidebar({ sidebar, children }: ResponsiveSidebarProps)
       <Button
         variant="ghost"
         size="icon"
-        aria-label="Toggle sidebar"
+        aria-label={gt('Toggle sidebar')}
         aria-expanded={open}
         inert={open}
         onClick={() => setOpen(true)}

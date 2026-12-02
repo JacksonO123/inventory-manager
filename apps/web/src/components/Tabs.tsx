@@ -41,12 +41,16 @@ export function TabGroup({ children, className, ref, ...others }: TabGroupProps)
   }
 
   return (
-    <div className={cn(className, 'p-0.75 bg-zinc-100 w-fit rounded-lg')} {...others} ref={ref}>
+    <div
+      className={cn(className, 'p-0.75 dark:bg-card bg-zinc-100 w-fit rounded-lg')}
+      {...others}
+      ref={ref}
+    >
       <div className="flex relative gap-2 w-fit">
         {children}
         <div
           className={cn(
-            'absolute z-10 bg-white h-full rounded-md shadow-md',
+            'absolute z-10 dark:bg-zinc-600 bg-white h-full rounded-md shadow-md',
             shouldAnimate && 'duration-150'
           )}
           style={computeStyles()}

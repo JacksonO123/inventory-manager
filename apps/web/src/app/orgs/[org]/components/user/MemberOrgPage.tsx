@@ -1,3 +1,5 @@
+import { getGT } from 'gt-next/server';
+import { T } from 'gt-next';
 import { tsrFactory } from '../../../../../server/tsr-factory';
 import { ErrorCardPage } from '../../../../../components/ErrorCardPage';
 import { PageContentWrapper } from '../../../../../components/PageContentWrapper';
@@ -16,13 +18,13 @@ type MemberOrgPageProps = {
  * org is taken from that list. A path that is not in it is shown as not found.
  */
 export async function MemberOrgPage({ orgPath }: MemberOrgPageProps) {
-  const tsr = await tsrFactory();
+  const [tsr, gt] = await Promise.all([tsrFactory(), getGT()]);
   const memberOrgsRes = await tsr.organizations.getInfoForAdmin.query();
 
   if (memberOrgsRes.status !== 200) {
     return (
-      <ErrorCardPage title="Error fetching organizations">
-        There was an error while fetching the orgs you belong to
+      <ErrorCardPage title={gt('Error fetching organizations')}>
+        <T>There was an error while fetching the orgs you belong to</T>
       </ErrorCardPage>
     );
   }
@@ -32,8 +34,8 @@ export async function MemberOrgPage({ orgPath }: MemberOrgPageProps) {
 
   if (current === undefined) {
     return (
-      <ErrorCardPage title="Organization not found">
-        You are not a member of an organization at{' '}
+      <ErrorCardPage title={gt('Organization not found')}>
+        <T>You are not a member of an organization at</T>{' '}
         <span className="font-mono">/orgs/{orgPath}</span>.
       </ErrorCardPage>
     );

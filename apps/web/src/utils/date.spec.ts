@@ -8,6 +8,13 @@ import {
   formatReservationRange
 } from './date';
 
+// Stub translation function that performs ICU-style {var} interpolation.
+const gt = (message: string, options?: Record<string, unknown>): string =>
+  Object.entries(options ?? {}).reduce(
+    (str, [key, value]) => str.split(`{${key}}`).join(String(value)),
+    message
+  );
+
 describe('hoursBetween', () => {
   it('returns the number of hours between two dates', () => {
     const start = new Date('2026-01-01T00:00:00Z');
@@ -55,23 +62,23 @@ describe('sameDay', () => {
 
 describe('formatMonth', () => {
   it('returns the short month name', () => {
-    expect(formatMonth(new Date(2026, 0, 15))).toBe('Jan');
-    expect(formatMonth(new Date(2026, 11, 1))).toBe('Dec');
+    expect(formatMonth(new Date(2026, 0, 15), gt)).toBe('Jan');
+    expect(formatMonth(new Date(2026, 11, 1), gt)).toBe('Dec');
   });
 });
 
 describe('formatDay', () => {
   it('formats as short weekday, short month and day number', () => {
     // 2026-01-01 is a Thursday
-    expect(formatDay(new Date(2026, 0, 1))).toBe('Thu, Jan 1');
+    expect(formatDay(new Date(2026, 0, 1), gt)).toBe('Thu, Jan 1');
   });
 });
 
 describe('formatTime', () => {
   it('formats 12-hour time with two-digit minutes', () => {
-    expect(formatTime(new Date(2026, 0, 1, 13, 5))).toBe('1:05 PM');
-    expect(formatTime(new Date(2026, 0, 1, 0, 5))).toBe('12:05 AM');
-    expect(formatTime(new Date(2026, 0, 1, 12, 0))).toBe('12:00 PM');
+    expect(formatTime(new Date(2026, 0, 1, 13, 5), gt)).toBe('1:05 PM');
+    expect(formatTime(new Date(2026, 0, 1, 0, 5), gt)).toBe('12:05 AM');
+    expect(formatTime(new Date(2026, 0, 1, 12, 0), gt)).toBe('12:00 PM');
   });
 });
 
@@ -80,35 +87,35 @@ describe('formatDuration', () => {
     const start = new Date(2026, 0, 1);
     const end = new Date(2026, 0, 2);
 
-    expect(formatDuration(start, end, true)).toBe('2 days');
+    expect(formatDuration(start, end, true, gt)).toBe('2 days');
   });
 
   it('formats sub-hour spans as minutes', () => {
     const start = new Date(2026, 0, 1, 0, 0);
     const end = new Date(2026, 0, 1, 0, 30);
 
-    expect(formatDuration(start, end, false)).toBe('30 min');
+    expect(formatDuration(start, end, false, gt)).toBe('30 min');
   });
 
   it('formats hour spans with a minute remainder', () => {
     const start = new Date(2026, 0, 1, 0, 0);
     const end = new Date(2026, 0, 1, 2, 15);
 
-    expect(formatDuration(start, end, false)).toBe('2h 15m');
+    expect(formatDuration(start, end, false, gt)).toBe('2h 15m');
   });
 
   it('formats whole hour spans without a minute remainder', () => {
     const start = new Date(2026, 0, 1, 0, 0);
     const end = new Date(2026, 0, 1, 2, 0);
 
-    expect(formatDuration(start, end, false)).toBe('2h');
+    expect(formatDuration(start, end, false, gt)).toBe('2h');
   });
 
   it('formats multi-day spans as days', () => {
     const start = new Date(2026, 0, 1, 0, 0);
     const end = new Date(2026, 0, 3, 0, 0);
 
-    expect(formatDuration(start, end, false)).toBe('2 days');
+    expect(formatDuration(start, end, false, gt)).toBe('2 days');
   });
 });
 
@@ -117,13 +124,13 @@ describe('formatReservationRange', () => {
   const jan2 = new Date(2026, 0, 2);
 
   it('formats a same-day all-day reservation', () => {
-    expect(formatReservationRange({ start: jan1, end: jan1, allDay: true })).toBe(
+    expect(formatReservationRange({ start: jan1, end: jan1, allDay: true }, gt)).toBe(
       'Thu, Jan 1, all day'
     );
   });
 
   it('formats a multi-day all-day reservation', () => {
-    expect(formatReservationRange({ start: jan1, end: jan2, allDay: true })).toBe(
+    expect(formatReservationRange({ start: jan1, end: jan2, allDay: true }, gt)).toBe(
       'Thu, Jan 1 – Fri, Jan 2'
     );
   });
@@ -132,7 +139,7 @@ describe('formatReservationRange', () => {
     const start = new Date(2026, 0, 1, 9, 0);
     const end = new Date(2026, 0, 1, 10, 30);
 
-    expect(formatReservationRange({ start, end, allDay: false })).toBe(
+    expect(formatReservationRange({ start, end, allDay: false }, gt)).toBe(
       'Thu, Jan 1, 9:00 AM – 10:30 AM'
     );
   });
@@ -141,7 +148,7 @@ describe('formatReservationRange', () => {
     const start = new Date(2026, 0, 1, 9, 0);
     const end = new Date(2026, 0, 2, 17, 0);
 
-    expect(formatReservationRange({ start, end, allDay: false })).toBe(
+    expect(formatReservationRange({ start, end, allDay: false }, gt)).toBe(
       'Thu, Jan 1, 9:00 AM – Fri, Jan 2, 5:00 PM'
     );
   });

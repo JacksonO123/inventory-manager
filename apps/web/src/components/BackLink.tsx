@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { ArrowLeft } from 'lucide-react';
+import { T, Var } from 'gt-next';
 
 type BackLinkProps = React.ComponentProps<typeof Link>;
 
@@ -9,7 +10,9 @@ export function BackLink({ children, ...props }: BackLinkProps) {
     <Link {...props}>
       <Button variant="ghost" size="sm">
         <ArrowLeft />
-        Back to {children}
+        <T>
+          Back to <Var>{children}</Var>
+        </T>
       </Button>
     </Link>
   );

@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useState } from 'react';
 import { PartialOrg } from '../types/types';
 import { Button } from './ui/button';
+import { T } from 'gt-next';
 
 type CreateOrgButtonProps = Omit<React.ComponentProps<typeof Button>, 'children'> & {
   onCreate: (org: PartialOrg) => void;
@@ -18,13 +19,15 @@ export function CreateOrgButton({ onCreate, ...props }: CreateOrgButtonProps) {
         suppressHydrationWarning
         render={
           <Button {...props}>
-            <Plus /> Create Org
+            <Plus /> <T>Create Org</T>
           </Button>
         }
       />
       <DialogContent className="max-w-md!">
         <DialogHeader>
-          <DialogTitle>Create organization</DialogTitle>
+          <DialogTitle>
+            <T>Create organization</T>
+          </DialogTitle>
         </DialogHeader>
         <CreateOrgForm
           onSubmit={(org) => {

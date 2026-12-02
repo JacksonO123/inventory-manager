@@ -1,5 +1,17 @@
+import { type ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ItemForm } from './ItemForm';
+
+// ItemForm calls useGT() (gt-next) and renders <T> elements, both of which
+// require a <GTProvider> at the root of the tree. In this unit test we render
+// it in isolation, so we stub useGT to a passthrough (source strings are
+// returned unchanged) and <T> to render its children as-is, while preserving
+// the rest of the gt-next module.
+jest.mock('gt-next', () => ({
+  ...jest.requireActual('gt-next'),
+  useGT: () => (message: string) => message,
+  T: ({ children }: { children?: ReactNode }) => <>{children}</>
+}));
 
 // jsdom has no PointerEvent, which Base UI's Switch needs when clicked
 beforeAll(() => {
