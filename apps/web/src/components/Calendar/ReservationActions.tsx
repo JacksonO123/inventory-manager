@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Ban, EllipsisVertical, QrCode, Trash, Wrench } from 'lucide-react';
 import { T, useGT } from 'gt-next';
-import { Item } from '../../types/types';
+import { Item, Reservation } from '../../types/types';
 import { Button } from '../ui/button';
 import {
   DropdownMenu,
@@ -17,6 +17,7 @@ import { CheckoutConfirmDialog } from './CheckoutConfirmDialog';
 type ReservationActionsProps = {
   item: Item;
   reservationEnd: Date;
+  reservationStatus: Reservation['status'];
   borrowerName?: string;
   borrowerEmail?: string;
   onSetLentOut: (isLentOut: boolean) => void;
@@ -28,6 +29,7 @@ type ReservationActionsProps = {
 export function ReservationActions({
   item,
   reservationEnd,
+  reservationStatus,
   borrowerName,
   borrowerEmail,
   onSetLentOut,
@@ -40,6 +42,7 @@ export function ReservationActions({
 
   const isPast = reservationEnd.getTime() <= Date.now();
   const isCheckOut = !item.is_lent_out;
+  const isRequest = reservationStatus === 'pending';
 
   return (
     <div className="flex items-center gap-2">
@@ -47,7 +50,7 @@ export function ReservationActions({
         size="lg"
         variant={item.is_lent_out ? 'warning' : 'success'}
         className="flex-1"
-        disabled={isCheckOut && isPast}
+        disabled={isCheckOut && (isPast || isRequest)}
         onClick={() => {
           if (isCheckOut) {
             setConfirmingCheckout(true);

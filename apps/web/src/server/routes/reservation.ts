@@ -211,14 +211,16 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
 
       const existing = authz.body.reservation;
       const numHours = hoursBetween(body.start, body.end);
-      if (numHours > MAX_FREE_RESERVE_HOURS && existing.values.status !== 'pending') {
-        return {
-          status: 422,
-          body: { message: 'Cannot extend an accepted reservation beyond the free limit' }
-        };
-      }
+      const becomesPending =
+        numHours > MAX_FREE_RESERVE_HOURS && existing.values.status !== 'pending';
 
-      const event = await Reservation.update(body.itemId, body.reservationId, body.start, body.end);
+      const event = await Reservation.update(
+        body.itemId,
+        body.reservationId,
+        body.start,
+        body.end,
+        becomesPending ? 'pending' : undefined
+      );
 
       if (event === null) {
         return { status: 409, body: { message: 'Reservation overlaps' } };
@@ -228,7 +230,7 @@ export const reservationRoute = createNextRoute(rootWebRouter.reservation, {
         buildReservationEvent('updated', existing.values.orgId, body.itemId, event.values)
       );
 
-      return { status: 200, body: { id: event.values.id } };
+      return { status: 200, body: { id: event.values.id, status: event.values.status } };
     } catch (err) {
       return errorResponse(err);
     }

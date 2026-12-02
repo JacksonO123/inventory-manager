@@ -2,7 +2,8 @@ import {
   errorMsgSchema,
   reservationSchema,
   partialReservationSchema,
-  unrefinedReservationSchema
+  unrefinedReservationSchema,
+  reservationStatusEnum
 } from '@invm/api-contracts/schemas';
 import { c } from '../../contract';
 import { z } from 'zod';
@@ -82,12 +83,12 @@ export const reservationRouter = c.router(
       }),
       responses: {
         200: z.object({
-          id: z.string().min(1)
+          id: z.string().min(1),
+          status: reservationStatusEnum
         }),
         401: errorMsgSchema,
         404: errorMsgSchema,
         409: errorMsgSchema,
-        422: errorMsgSchema,
         500: errorMsgSchema
       }
     },
