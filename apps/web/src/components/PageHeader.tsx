@@ -90,7 +90,14 @@ export function PageHeader() {
           </Popover>
         ) : (
           <div className="flex gap-4">
-            <Button onClick={() => authClient.signIn.social({ provider: 'google' })}>
+            <Button
+              onClick={() =>
+                authClient.signIn.social({
+                  provider: 'google',
+                  callbackURL: pathname ?? '/'
+                })
+              }
+            >
               <T>Log In</T>
             </Button>
           </div>
