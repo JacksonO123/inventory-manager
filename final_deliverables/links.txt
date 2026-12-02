@@ -1,0 +1,11 @@
+Project Proposal: https://docs.google.com/document/d/1H7EBpxpuaqw8Xo8Z_6TTFuWBnMafCopCCF74AP04IS4/edit?usp=sharing
+
+User Requirements and Specifications: https://docs.google.com/document/d/1BlusSyc3naSKK3sniH6Y1IwsivpSoFQxiLCMD1ArsKs/edit?usp=sharing
+
+ER Diagram: https://drive.google.com/file/d/1vXRpRcbxSmL_V9uJWenaU8QC59HHrhDI/view?usp=sharing
+
+CRC Diagram: https://drive.google.com/file/d/1LdTAAPS1jeTmHfTF62ZoH0zxCUEQP8zs/view?usp=sharing
+
+Usability Deliverables: https://docs.google.com/document/d/18OmcYxGXpaiBMABtqpkSfYtdd0f9_Lp7u6xoBHyLBZI/edit?usp=sharing
+
+Demo Video: 
