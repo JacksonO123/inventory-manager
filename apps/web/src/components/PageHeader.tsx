@@ -10,6 +10,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAdmin } from '../hooks/use-admin';
 import { Badge } from './ui/badge';
 import { SquareArrowUpRightExit } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
 
 export function PageHeader() {
   const session = authClient.useSession();
@@ -50,13 +51,14 @@ export function PageHeader() {
           )}
       </div>
       <div className="flex gap-6 items-center text-md p-4">
+        <ThemeToggle />
         {session.isPending ? (
           <LoadingSpinner className="size-8" />
         ) : session.data ? (
           <Popover>
             <PopoverTrigger
               render={
-                <button className="rounded-full border flex items-center cursor-pointer bg-white pl-3 gap-2">
+                <button className="rounded-full border flex items-center cursor-pointer bg-card pl-3 gap-2">
                   <span>{session.data.user.email}</span>
                   {session.data.user.image && (
                     <img src={session.data.user.image} className="rounded-full aspect-square h-8" />

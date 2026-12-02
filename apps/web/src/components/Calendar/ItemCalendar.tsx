@@ -50,6 +50,7 @@ import { useAdmin } from '../../hooks/use-admin';
 import { tsr } from '../../server/tsr';
 import { tsrErrorMessage } from '../../utils/utils';
 import { ReservationActions } from './ReservationActions';
+import { useTheme } from '../../hooks/use-theme';
 
 const DETAIL_PANEL_WIDTH = 288;
 const DETAIL_PANEL_GAP = 12;
@@ -121,6 +122,8 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
   const suppressSelectAtRef = useRef<{ x: number; y: number } | null>(null);
   const pointerDownAtRef = useRef<{ x: number; y: number } | null>(null);
   const userId = session.data?.user.id ?? null;
+
+  const { theme } = useTheme();
 
   // Admins manage every booking; regular members only their own (the server enforces the same)
   const canModify = (reservation: ReservationWithOptionalBorrowerName) =>
@@ -534,6 +537,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
         <div className="min-h-0 flex-1">
           <FullCalendar
             plugins={[themePlugin, timeGridPlugin, interactionPlugin]}
+            colorScheme={theme}
             initialView="timeGridWeek"
             initialDate={initialDate}
             selectable={selected === null}
@@ -621,6 +625,8 @@ export function OrgItemCalendarSummary({
   );
   const liveItem =
     selected !== null ? items.find((i) => i.id === selected.reservation.itemId) : undefined;
+
+  const { theme } = useTheme();
 
   useEffect(() => {
     if (session.data === null) return;
@@ -757,6 +763,7 @@ export function OrgItemCalendarSummary({
       <div {...props}>
         <FullCalendar
           plugins={[themePlugin, resourceTimelinePlugin]}
+          colorScheme={theme}
           schedulerLicenseKey="CC-Attribution-NonCommercial-NoDerivatives"
           headerToolbar={{
             start: 'today prev,next title',
