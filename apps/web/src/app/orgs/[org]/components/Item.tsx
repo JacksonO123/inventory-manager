@@ -41,14 +41,14 @@ export function Item({ item, org, onEditSubmit, onDelete }: ItemProps) {
       </Link>
       <div className="pointer-events-none absolute top-1 right-1 flex gap-1">
         {item.is_damaged && (
-          <Badge variant="destructive" className="bg-red-300/70 text-black backdrop-blur-sm">
+          <Badge variant="destructive" className="bg-red-300/70 text-black backdrop-blur-sm z-50">
             <T>Damaged</T>
           </Badge>
         )}
         <Badge
           variant={item.is_available ? 'success' : 'secondary'}
           className={cn(
-            'backdrop-blur-sm bg-emerald-300 dark:text-black',
+            'backdrop-blur-sm bg-emerald-300 dark:text-black z-50',
             item.is_available && 'bg-green-500/40 text-black'
           )}
         >
