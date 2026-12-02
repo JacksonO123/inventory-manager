@@ -30,7 +30,7 @@ export function Item({ item, org, onEditSubmit, onDelete }: ItemProps) {
         </div>
       </Link>
       {showActions && (
-        <div className="absolute bottom-2 right-0">
+        <div className="absolute bottom-1 right-1">
           <ItemActions item={item} onEditSubmit={onEditSubmit} onDelete={onDelete} />
         </div>
       )}
