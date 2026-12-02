@@ -12,7 +12,7 @@ type ItemProps = {
 export function Item({ item, org, onEditSubmit, onDelete }: ItemProps) {
   const showActions = onEditSubmit && onDelete && item.id !== -1;
   return (
-    <div className="relative flex flex-col border rounded-lg overflow-hidden w-full duration-150 hover:scale-105">
+    <div className="relative flex flex-col border rounded-lg overflow-hidden w-full duration-150 hover:scale-105 max-w-100">
       <Link href={`/item/${org.path}/${item.id}`} className="flex flex-col">
         <div className="w-full h-36 max-h-36 bg-linear-to-br from-primary to-primary/50">
           {item.svgDataUrl && (
