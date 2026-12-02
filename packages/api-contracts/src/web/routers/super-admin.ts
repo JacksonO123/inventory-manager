@@ -26,7 +26,7 @@ export const superAdminRouter = c.router(
       }),
       responses: {
         200: z.object({
-          status: z.enum(['super_admin_exists', 'no_user_exists', 'success'])
+          status: z.enum(['super_admin_exists', 'no_user_exists', 'success', 'user_is_admin'])
         }),
         500: errorMsgSchema,
         401: errorMsgSchema
@@ -40,7 +40,7 @@ export const superAdminRouter = c.router(
       }),
       responses: {
         200: z.object({
-          status: z.enum(['admin_exists', 'no_user_exists', 'success'])
+          status: z.enum(['admin_exists', 'no_user_exists', 'success', 'user_is_super_admin'])
         }),
         500: errorMsgSchema,
         401: errorMsgSchema
