@@ -38,7 +38,7 @@ export async function SuperAdminPage() {
     <PageContentWrapper>
       <InitOrgs orgs={orgs} />
       <InitOrgPositions positions={positions} />
-      <InitItems items={groupedItems} />
+      <InitItems items={groupedItems} source="all" />
       <PushStreamMount scopes={['orgs', 'items']} />
 
       <SuperAdminContent />

@@ -61,6 +61,7 @@ export default async function OrgPage({ params, searchParams }: OrgPageProps) {
 
   let orgs: Org[];
   let itemsByOrg: Record<number, Item[]>;
+  let itemsSource: 'all' | 'member';
   if (adminStatus.status === 200 && adminStatus.body.superAdmin) {
     const [orgsRes, itemsRes] = await Promise.all([
       tsr.organizations.getAll.query(),
@@ -68,17 +69,19 @@ export default async function OrgPage({ params, searchParams }: OrgPageProps) {
     ]);
     orgs = extractBodyOrDefault(orgsRes, []);
     itemsByOrg = groupItems(extractBodyOrDefault(itemsRes, []));
+    itemsSource = 'all';
   } else {
     const infoRes = await tsr.organizations.getInfoForAdmin.query();
     const info = extractBodyOrDefault(infoRes, []);
     orgs = info.map((entry) => entry.org);
     itemsByOrg = groupItems(info);
+    itemsSource = 'member';
   }
 
   return (
     <PageWrapper>
       <InitOrgs orgs={orgs} />
-      <InitItems items={itemsByOrg} />
+      <InitItems items={itemsByOrg} source={itemsSource} />
 
       <PageHeader />
       <ItemPageContents
