@@ -64,9 +64,9 @@ export function PageHeader() {
             <PopoverTrigger
               render={
                 <button className="rounded-full border flex items-center cursor-pointer bg-card pl-3 gap-2">
-                  <span>{session.data.user.email}</span>
+                  <span className="min-w-0 truncate">{session.data.user.email}</span>
                   {session.data.user.image && (
-                    <img src={session.data.user.image} className="rounded-full aspect-square h-8" />
+                    <img src={session.data.user.image} className="rounded-full h-8 w-8 shrink-0" />
                   )}
                 </button>
               }
