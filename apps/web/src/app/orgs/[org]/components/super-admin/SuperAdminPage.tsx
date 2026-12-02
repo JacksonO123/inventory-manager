@@ -55,7 +55,7 @@ export async function SuperAdminPage({ org }: SuperAdminPageProps) {
   return (
     <div className="flex flex-col gap-4 h-full">
       <InitOrgs orgs={orgs} />
-      <InitItems items={groupedItems} />
+      <InitItems items={groupedItems} source="all" />
       <InitReservations reservations={groupedRequests} />
       <InitOrgMembers orgId={org.id} adminMembers={adminMembers} userMembers={userMembers} />
 

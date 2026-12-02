@@ -40,7 +40,7 @@ export async function UserPage({ org, memberOrgs }: UserPageProps) {
   return (
     <div className="flex flex-col gap-4 h-full">
       <InitOrgs orgs={memberOrgs.map((entry) => entry.org)} />
-      <InitItems items={groupItems(memberOrgs)} />
+      <InitItems items={groupItems(memberOrgs)} source="member" />
       <InitReservations reservations={groupReservationsByItem(reservations)} />
 
       <h1 className="text-3xl font-medium">{org.name}</h1>

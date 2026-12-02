@@ -18,7 +18,7 @@ export async function AdminPage() {
   return (
     <ResponsiveSidebar sidebar={<OrgSidebar current="" />}>
       <InitOrgs orgs={info.map((entry) => entry.org)} />
-      <InitItems items={groupedItems} />
+      <InitItems items={groupedItems} source="member" />
       <PageContentWrapper>
         <AdminContent orgInfo={info} />
       </PageContentWrapper>
