@@ -1,2 +1,2 @@
 CRC Diagram: https://drive.google.com/file/d/1LdTAAPS1jeTmHfTF62ZoH0zxCUEQP8zs/view?usp=sharing
-ER Diagram: 
+ER Diagram: https://drive.google.com/file/d/1vXRpRcbxSmL_V9uJWenaU8QC59HHrhDI/view?usp=sharing
