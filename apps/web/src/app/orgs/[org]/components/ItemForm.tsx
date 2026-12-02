@@ -24,6 +24,7 @@ export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProp
       onChange: z.object({
         name: z.string().trim().min(1),
         description: z.string(),
+        svgDataUrl: z.string(),
         is_available: z.boolean(),
         is_damaged: z.boolean()
       })
@@ -31,6 +32,7 @@ export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProp
     defaultValues: {
       name: defaultValues?.name ?? '',
       description: defaultValues?.description ?? '',
+      svgDataUrl: defaultValues?.svgDataUrl ?? '',
       is_available: defaultValues?.is_available ?? true,
       is_damaged: defaultValues?.is_damaged ?? false
     },
@@ -38,6 +40,7 @@ export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProp
       onSave({
         name: value.name.trim(),
         description: value.description.trim() || null,
+        svgDataUrl: value.svgDataUrl?.trim() || null,
         is_available: value.is_available,
         is_damaged: value.is_damaged
       });
@@ -84,6 +87,24 @@ export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProp
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
                 className="max-w-full"
+              />
+              {field.state.meta.isTouched && <FieldError errors={field.state.meta.errors} />}
+            </Field>
+          </div>
+        )}
+      </form.Field>
+      <form.Field name="svgDataUrl">
+        {(field) => (
+          <div className="w-full">
+            <Field>
+              <FieldLabel htmlFor={`entry-svg-url-${formId}`}>
+                <T>Svg data url (optional)</T>
+              </FieldLabel>
+              <Input
+                id={`entry-svg-url-${formId}`}
+                placeholder={gt('Svg data url')}
+                value={field.state.value ?? ''}
+                onChange={(e) => field.handleChange(e.target.value)}
               />
               {field.state.meta.isTouched && <FieldError errors={field.state.meta.errors} />}
             </Field>

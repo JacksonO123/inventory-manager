@@ -2,7 +2,7 @@ import { tsrFactory } from '../../../../../server/tsr-factory';
 import { InitItems } from '../../../../../stores/client-helpers/InitItems';
 import { InitOrgs } from '../../../../../stores/client-helpers/InitOrgs';
 import { InitReservations } from '../../../../../stores/client-helpers/InitReservations';
-import { Org, ReservationWithOptionalBorrowerName } from '../../../../../types/types';
+import { Org, ReservationWithOptionalBorrowerDetails } from '../../../../../types/types';
 import { extractBodyOrDefault, groupItems } from '../../../../../utils/utils';
 import { CalendarAndItemsTabGroup } from '../CalendarAndItemsTabGroup';
 
@@ -27,7 +27,7 @@ export async function AdminPage({ org }: AdminContentsProps) {
       acc[curr.itemId] = arr;
       return acc;
     },
-    {} as Record<number, ReservationWithOptionalBorrowerName[]>
+    {} as Record<number, ReservationWithOptionalBorrowerDetails[]>
   );
 
   return (

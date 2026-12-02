@@ -3,7 +3,7 @@ import { useReservationCrudForItem } from './use-reservation-crud';
 import { tsr } from '../server/tsr';
 import { toast } from '../components/ui/toast';
 import { useReservations } from '../stores/reservations';
-import { ReservationWithOptionalBorrowerName } from '../types/types';
+import { ReservationWithOptionalBorrowerDetails } from '../types/types';
 
 // The hook calls useGT() (gt-next), which requires a <GTProvider> at the root of
 // the tree. In unit tests we render the hook in isolation, so we stub useGT to a
@@ -35,7 +35,7 @@ const orgId = 1;
 const itemId = 1;
 const start = new Date('2026-01-01T00:00:00Z');
 const end = new Date('2026-01-01T01:00:00Z');
-const reservation: ReservationWithOptionalBorrowerName = {
+const reservation: ReservationWithOptionalBorrowerDetails = {
   id: '5',
   orgId,
   itemId,

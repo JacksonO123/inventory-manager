@@ -33,7 +33,7 @@ import { OTHER_RESERVATION_COLOR, PENDING_CLASS_NAME } from './constants';
 import { hoursBetween, formatDuration, formatReservationRange } from '../../utils/date';
 import { toast } from '../ui/toast';
 import { BookingTargetForm } from './BookingTargetForm';
-import { Org, Reservation, ReservationWithOptionalBorrowerName } from '../../types/types';
+import { Org, Reservation, ReservationWithOptionalBorrowerDetails } from '../../types/types';
 import { authClient } from '../../client/auth-client';
 import { env } from '../../env';
 import { QrCodeDialog } from './QrCodeDialog';
@@ -95,7 +95,7 @@ function isInsidePopupSurface(target: EventTarget | null): boolean {
  * reservation without a name is someone else's booking seen by a regular member.
  */
 function reservationTitle(
-  reservation: Pick<ReservationWithOptionalBorrowerName, 'borrowerName'>,
+  reservation: Pick<ReservationWithOptionalBorrowerDetails, 'borrowerName'>,
   gt: GTFunction
 ) {
   return reservation.borrowerName !== undefined
@@ -120,7 +120,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
   const { editItemFields, setLentOut } = useItemCrudFor(org.id);
   const liveItem = items.find((item) => item.id === itemId);
   const [selected, setSelected] = useState<{
-    reservation: ReservationWithOptionalBorrowerName;
+    reservation: ReservationWithOptionalBorrowerDetails;
     x: number;
     y: number;
   } | null>(null);
@@ -128,7 +128,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
   // the draft sits on the calendar (movable and resizable) until the user hits reserve
   const [confirmingDraft, setConfirmingDraft] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [qrReservation, setQrReservation] = useState<ReservationWithOptionalBorrowerName | null>(
+  const [qrReservation, setQrReservation] = useState<ReservationWithOptionalBorrowerDetails | null>(
     null
   );
 
@@ -143,7 +143,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
   const { theme } = useTheme();
 
   // Admins manage every booking; regular members only their own (the server enforces the same)
-  const canModify = (reservation: ReservationWithOptionalBorrowerName) =>
+  const canModify = (reservation: ReservationWithOptionalBorrowerDetails) =>
     admin || superAdmin || reservation.borrower === userId;
 
   const statusForDuration = (start: Date, end: Date, isSelf: boolean) =>
@@ -152,7 +152,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
       : 'accepted';
 
   const events = useMemo(() => {
-    const all: ReservationWithOptionalBorrowerName[] = tempReservation
+    const all: ReservationWithOptionalBorrowerDetails[] = tempReservation
       ? [...reservations, tempReservation]
       : reservations;
     return all
@@ -475,6 +475,9 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
           {(admin || superAdmin) && liveItem !== undefined ? (
             <ReservationActions
               item={liveItem}
+              reservationEnd={selected.reservation.end}
+              borrowerName={selected.reservation.borrowerName}
+              borrowerEmail={selected.reservation.borrowerEmail}
               onSetLentOut={(isLentOut) => setLentOut(liveItem.id, isLentOut)}
               onEditItem={(edits) => editItemFields(liveItem.id, edits)}
               onShowQr={() => setQrReservation(selected.reservation)}
@@ -635,11 +638,11 @@ export function OrgItemCalendarSummary({
   const { admin, superAdmin } = useAdmin();
   const userId = session.data?.user.id ?? null;
   const [selected, setSelected] = useState<{
-    reservation: ReservationWithOptionalBorrowerName;
+    reservation: ReservationWithOptionalBorrowerDetails;
     x: number;
     y: number;
   } | null>(null);
-  const [qrReservation, setQrReservation] = useState<ReservationWithOptionalBorrowerName | null>(
+  const [qrReservation, setQrReservation] = useState<ReservationWithOptionalBorrowerDetails | null>(
     null
   );
   const detailRef = useRef<HTMLDivElement>(null);
@@ -782,6 +785,9 @@ export function OrgItemCalendarSummary({
           {(admin || superAdmin) && liveItem !== undefined && (
             <ReservationActions
               item={liveItem}
+              reservationEnd={selected.reservation.end}
+              borrowerName={selected.reservation.borrowerName}
+              borrowerEmail={selected.reservation.borrowerEmail}
               onSetLentOut={(isLentOut) => setLentOut(liveItem.id, isLentOut)}
               onEditItem={(edits) => editItemFields(liveItem.id, edits)}
               onShowQr={() => setQrReservation(selected.reservation)}

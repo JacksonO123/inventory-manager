@@ -40,10 +40,10 @@ export function useItemCrudFor(orgId: number) {
 
     setItems((prev) => prev.map((item) => (item.id === updatedItem.id ? updatedItem : item)));
 
-    const { name, description, is_available, is_damaged } = updatedItem;
+    const { name, description, is_available, is_damaged, svgDataUrl } = updatedItem;
     const res = await tsr.item.editItem.mutate({
       params: { id: updatedItem.id },
-      body: { name, description, is_available, is_damaged }
+      body: { name, description, is_available, is_damaged, svgDataUrl }
     });
 
     if (res.status !== 200) {

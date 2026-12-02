@@ -3,13 +3,13 @@
 import { T, useGT } from 'gt-next';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
 import { formatReservationRange } from '../../utils/date';
-import { ReservationWithOptionalBorrowerName } from '../../types/types';
+import { ReservationWithOptionalBorrowerDetails } from '../../types/types';
 import { QrCode } from './QrCode';
 
 type QrCodeDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  reservation: ReservationWithOptionalBorrowerName;
+  reservation: ReservationWithOptionalBorrowerDetails;
   verifyUrl: string;
 };
 
