@@ -127,7 +127,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
         const mine = admin || superAdmin || res.borrower === userId;
         const event = {
           ...res,
-          title: reservationTitle(res),
+          title: reservationTitle(res) + (status === 'pending' ? ' (Waiting for approval)' : ''),
           editable: mine,
           ...(mine ? {} : { color: OTHER_RESERVATION_COLOR })
         };

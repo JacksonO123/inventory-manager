@@ -14,7 +14,7 @@ export function Items({ items, org, onEditSubmit, onDelete }: ItemsProps) {
   const listId = useId();
 
   return (
-    <div className="flex gap-6 flex-wrap">
+    <div className="grid gap-6 grid-cols-[repeat(auto-fill,minmax(min(288px,100%),1fr))]">
       {items.length === 0 && <span className="text-muted-foreground mt-8">No Items</span>}
       {items.map((item, index) => (
         <Item

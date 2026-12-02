@@ -5,6 +5,7 @@ import { Item, Org } from '../../../../types/types';
 import { OrgSidebar } from '../../../../components/OrgSidebar';
 import { PageContentWrapper } from '../../../../components/PageContentWrapper';
 import { ResponsiveSidebar } from '../../../../components/ResponsiveSidebar';
+import { BackLink } from '../../../../components/BackLink';
 
 type ItemPageContentsProps = {
   itemId: number;
@@ -14,6 +15,8 @@ type ItemPageContentsProps = {
 };
 
 export function ItemPageContents({ itemId, org, itemsByOrg, initialDate }: ItemPageContentsProps) {
+  const itemName = itemsByOrg[org.id]?.find((item) => item.id === itemId)?.name ?? 'Unknown';
+
   return (
     <ResponsiveSidebar
       sidebar={
@@ -26,9 +29,8 @@ export function ItemPageContents({ itemId, org, itemsByOrg, initialDate }: ItemP
     >
       <PageContentWrapper>
         <div className="flex flex-col h-full gap-4">
-          <h1 className="text-3xl font-medium">
-            {itemsByOrg[org.id]?.find((item) => item.id === itemId)?.name}
-          </h1>
+          <BackLink href={`/orgs/${org.path}`}>{itemName}'s org</BackLink>
+          <h1 className="text-3xl font-medium">{itemName}</h1>
           <ItemCalendar
             className="h-full w-full"
             itemId={itemId}
