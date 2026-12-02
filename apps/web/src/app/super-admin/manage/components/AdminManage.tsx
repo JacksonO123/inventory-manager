@@ -169,7 +169,11 @@ export function AdminManage({
       }
     } else {
       setAdmins((prev) =>
-        prev.map((item) => (item.email === email ? { ...item, user_id: result.body.userId } : item))
+        prev.map((item) =>
+          item.email === email
+            ? ({ ...item, userId: result.body.userId } satisfies PartialAdminAndEmail)
+            : item
+        )
       );
       toast.add({
         type: 'success',
