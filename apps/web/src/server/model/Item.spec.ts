@@ -179,3 +179,25 @@ describe('Item.isInOrg', () => {
     await expect(Item.isInOrg(10, 1)).resolves.toBe(false);
   });
 });
+
+describe('Item.isBookable', () => {
+  it('returns true for an available, undamaged item', async () => {
+    fakeDb.queue([{ is_available: true, is_damaged: false }]);
+    await expect(Item.isBookable(1)).resolves.toBe(true);
+  });
+
+  it('returns false for a damaged item', async () => {
+    fakeDb.queue([{ is_available: true, is_damaged: true }]);
+    await expect(Item.isBookable(1)).resolves.toBe(false);
+  });
+
+  it('returns false for an item marked unavailable', async () => {
+    fakeDb.queue([{ is_available: false, is_damaged: false }]);
+    await expect(Item.isBookable(1)).resolves.toBe(false);
+  });
+
+  it('returns false when the item does not exist', async () => {
+    fakeDb.queue([]);
+    await expect(Item.isBookable(1)).resolves.toBe(false);
+  });
+});

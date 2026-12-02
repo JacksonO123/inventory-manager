@@ -49,7 +49,7 @@ jest.mock('../model/User', () => ({
 }));
 jest.mock('../model/Admin', () => ({ Admin: { isAdmin: jest.fn() } }));
 jest.mock('../model/Item', () => ({
-  Item: { isInOrg: jest.fn(), edit: jest.fn(), getOrgId: jest.fn() }
+  Item: { isInOrg: jest.fn(), edit: jest.fn(), getOrgId: jest.fn(), isBookable: jest.fn() }
 }));
 
 const mockedGetSession = (auth as unknown as { api: { getSession: jest.Mock } }).api.getSession;
@@ -73,6 +73,7 @@ const mockedGetByEmail = (User as unknown as { getByEmail: jest.Mock }).getByEma
 const mockedIsInOrg = (Item as unknown as { isInOrg: jest.Mock }).isInOrg;
 const mockedItemEdit = (Item as unknown as { edit: jest.Mock }).edit;
 const mockedItemGetOrgId = (Item as unknown as { getOrgId: jest.Mock }).getOrgId;
+const mockedIsBookable = (Item as unknown as { isBookable: jest.Mock }).isBookable;
 
 const session = { user: { id: 'u1', email: 'a@b.com' } };
 const req = { headers: {} } as unknown as Request;
@@ -104,6 +105,7 @@ const routes = reservationRoute as unknown as {
 beforeEach(() => {
   jest.resetAllMocks();
   mockedGetSession.mockResolvedValue(session);
+  mockedIsBookable.mockResolvedValue(true);
 });
 
 describe('addReservation', () => {
@@ -472,6 +474,23 @@ describe('addReservation', () => {
       expect(result).toEqual({
         status: 400,
         body: { message: 'Item does not belong to this org' }
+      });
+      expect(mockedReservation.create).not.toHaveBeenCalled();
+    });
+
+    it('returns 409 when the item is damaged or unavailable', async () => {
+      mockedGetByEmail.mockResolvedValue(selfUser);
+      mockedIsBookable.mockResolvedValue(false);
+
+      const result = await routes.addReservation({
+        body: { ...ids, event, borrowerEmail: 'a@b.com' },
+        req
+      });
+
+      expect(mockedIsBookable).toHaveBeenCalledWith(1);
+      expect(result).toEqual({
+        status: 409,
+        body: { message: 'This item is damaged or unavailable and cannot be reserved' }
       });
       expect(mockedReservation.create).not.toHaveBeenCalled();
     });
@@ -861,6 +880,21 @@ describe('accept', () => {
     expect(mockedReservation.accept).not.toHaveBeenCalled();
   });
 
+  it('returns 409 when the item is damaged or unavailable', async () => {
+    mockedIsAdmin.mockResolvedValue(true);
+    mockedIsSuperAdmin.mockResolvedValue(false);
+    mockedReservation.getByIdAndItem.mockResolvedValue(existing);
+    mockedIsBookable.mockResolvedValue(false);
+
+    const result = await routes.accept({ body: { itemId: 1, reservationId: '5' }, req });
+
+    expect(result).toEqual({
+      status: 409,
+      body: { message: 'This item is damaged or unavailable and cannot be reserved' }
+    });
+    expect(mockedReservation.accept).not.toHaveBeenCalled();
+  });
+
   it('accepts the reservation for admins', async () => {
     mockedIsAdmin.mockResolvedValue(true);
     mockedIsSuperAdmin.mockResolvedValue(false);
@@ -1125,6 +1159,19 @@ describe('checkOut', () => {
     expect(result).toEqual({
       status: 400,
       body: { message: 'This reservation is not accepted' }
+    });
+    expect(mockedItemEdit).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 when the item is damaged or unavailable', async () => {
+    mockedReservation.getById.mockResolvedValue(reservation);
+    mockedIsBookable.mockResolvedValue(false);
+
+    const result = await routes.checkOut({ body: { reservationId: 5 }, req });
+
+    expect(result).toEqual({
+      status: 400,
+      body: { message: 'This item is damaged or unavailable and cannot be checked out' }
     });
     expect(mockedItemEdit).not.toHaveBeenCalled();
   });

@@ -102,6 +102,17 @@ export class Item {
     return res.length > 0;
   }
 
+  // false when missing, marked unavailable, or damaged
+  static async isBookable(itemId: number) {
+    const [res] = await db
+      .select({ is_available: itemTable.is_available, is_damaged: itemTable.is_damaged })
+      .from(itemTable)
+      .where(eq(itemTable.id, itemId))
+      .limit(1);
+
+    return res !== undefined && res.is_available && !res.is_damaged;
+  }
+
   static async getAllGroupByOrgs() {
     const rows = await db
       .select({
