@@ -2,7 +2,7 @@
 
 import { useLocalStorage } from '@mantine/hooks';
 import { cn } from 'cn';
-import { useGT } from 'gt-next';
+import { T } from 'gt-next';
 import { useRef } from 'react';
 import { OrgItemCalendarSummary } from '../../../../../components/Calendar';
 import { Tab, TabContent, TabGroup, Tabs } from '../../../../../components/Tabs';
@@ -20,7 +20,6 @@ type UserTabGroupProps = {
 };
 
 export function UserTabGroup({ org }: UserTabGroupProps) {
-  const gt = useGT();
   const session = authClient.useSession();
   const userId = session.data?.user.id ?? null;
   const { items } = useItemsFor(org.id);
@@ -42,10 +41,14 @@ export function UserTabGroup({ org }: UserTabGroupProps) {
     <div className="relative flex flex-col gap-4 h-full">
       <Tabs onTabChange={setTab} tab={tab}>
         <TabGroup>
-          <Tab value="items">{gt('Items')}</Tab>
-          <Tab value="calendar">{gt('Calendar')}</Tab>
+          <Tab value="items">
+            <T>Items</T>
+          </Tab>
+          <Tab value="calendar">
+            <T>Calendar</T>
+          </Tab>
           <Tab value="my-reservations" className="flex gap-2 items-center">
-            {gt('My Reservations')}{' '}
+            <T>My Reservations</T>{' '}
             <div
               className={cn(
                 'text-[0.7rem] w-4 h-4 flex items-center justify-center rounded-full',
@@ -58,7 +61,7 @@ export function UserTabGroup({ org }: UserTabGroupProps) {
         </TabGroup>
         <TabContent tab="items">
           <p className="text-sm text-muted-foreground">
-            {gt('Pick an item to see when it is free and reserve it.')}
+            <T>Pick an item to see when it is free and reserve it.</T>
           </p>
           <div className="w-full">
             <Items items={items} org={org} />

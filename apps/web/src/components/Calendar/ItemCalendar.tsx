@@ -50,7 +50,7 @@ import { useAdmin } from '../../hooks/use-admin';
 import { tsr } from '../../server/tsr';
 import { tsrErrorMessage } from '../../utils/utils';
 import { ReservationActions } from './ReservationActions';
-import { useGT } from 'gt-next';
+import { T, Var, useGT } from 'gt-next';
 
 const DETAIL_PANEL_WIDTH = 288;
 const DETAIL_PANEL_GAP = 12;
@@ -379,9 +379,11 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {tempReservation?.status === 'pending'
-                ? gt('Request reservation?')
-                : gt('Confirm reservation?')}
+              {tempReservation?.status === 'pending' ? (
+                <T>Request reservation?</T>
+              ) : (
+                <T>Confirm reservation?</T>
+              )}
             </DialogTitle>
             {tempReservation !== null && (
               <div className="flex flex-col gap-2 text-sm">
@@ -397,9 +399,9 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
                 </p>
                 {tempReservation.status === 'pending' && (
                   <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
-                    {gt('Reservations longer than {hours} hours need an admin to approve them.', {
-                      hours: MAX_FREE_RESERVE_HOURS
-                    })}
+                    <T>
+                      Reservations longer than <Var>{MAX_FREE_RESERVE_HOURS}</Var> hours need an admin to approve them.
+                    </T>
                   </p>
                 )}
               </div>
@@ -448,20 +450,22 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
             {formatReservationRange(selected.reservation, gt)}
           </p>
           <p className="text-muted-foreground">
-            {gt('Status: {status}', { status: selected.reservation.status })}
+            <T>
+              Status: <Var>{selected.reservation.status}</Var>
+            </T>
           </p>
           {liveItem !== undefined ? (
             <div className="flex flex-wrap gap-1.5">
               <Badge variant={liveItem.is_damaged ? 'destructive' : 'secondary'}>
-                {liveItem.is_damaged ? gt('Damaged') : gt('Not damaged')}
+                {liveItem.is_damaged ? <T>Damaged</T> : <T>Not damaged</T>}
               </Badge>
               <Badge variant={liveItem.is_available ? 'success' : 'destructive'}>
-                {liveItem.is_available ? gt('Available') : gt('Not available')}
+                {liveItem.is_available ? <T>Available</T> : <T>Not available</T>}
               </Badge>
             </div>
           ) : (
             <p className="text-muted-foreground">
-              {gt('This item is no longer in the organization.')}
+              <T>This item is no longer in the organization.</T>
             </p>
           )}
           {(admin || superAdmin) && liveItem !== undefined ? (
@@ -480,7 +484,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
                 className="w-full"
                 disabled={deleting}
               >
-                {gt('Delete')}
+                <T>Delete</T>
               </Button>
             )
           )}
@@ -499,7 +503,9 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
       <Dialog open={confirmDelete} onOpenChange={(open) => !open && setConfirmDelete(false)}>
         <DialogContent ref={confirmDialogRef}>
           <DialogHeader>
-            <DialogTitle>{gt('Delete reservation?')}</DialogTitle>
+            <DialogTitle>
+              <T>Delete reservation?</T>
+            </DialogTitle>
             <div className="flex gap-4">
               <Button
                 variant="destructive"
@@ -507,7 +513,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
                 className="flex-1"
                 disabled={deleting}
               >
-                {deleting ? gt('Deleting…') : gt('Delete')}
+                {deleting ? <T>Deleting…</T> : <T>Delete</T>}
               </Button>
               <Button
                 onClick={() => setConfirmDelete(false)}
@@ -515,7 +521,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
                 className="flex-1"
                 disabled={deleting}
               >
-                {gt('Cancel')}
+                <T>Cancel</T>
               </Button>
             </div>
           </DialogHeader>
@@ -532,7 +538,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
       >
         {tempReservation === null ? (
           <p className="text-sm text-muted-foreground">
-            {gt('Click a time to start a reservation, or drag across the times you want.')}
+            <T>Click a time to start a reservation, or drag across the times you want.</T>
           </p>
         ) : (
           <div
@@ -541,7 +547,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
           >
             <div className="flex flex-col">
               <span className="font-medium">
-                {gt('New reservation:')}{' '}
+                <T>New reservation:</T>{' '}
                 {formatReservationRange(tempReservation, gt)} (
                 {formatDuration(
                   tempReservation.start,
@@ -552,15 +558,15 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
                 )
               </span>
               <span className="text-muted-foreground">
-                {gt('Drag the block to move it, or pull its bottom edge to change the length.')}
+                <T>Drag the block to move it, or pull its bottom edge to change the length.</T>
               </span>
             </div>
             <div className="ml-auto flex gap-2">
               <Button variant="outline" size="sm" onClick={cancelDraft}>
-                {gt('Cancel')}
+                <T>Cancel</T>
               </Button>
               <Button size="sm" onClick={() => setConfirmingDraft(true)}>
-                {gt('Reserve')}
+                <T>Reserve</T>
               </Button>
             </div>
           </div>
@@ -753,15 +759,17 @@ export function OrgItemCalendarSummary({
             {formatReservationRange(selected.reservation, gt)}
           </p>
           <p className="text-muted-foreground">
-            {gt('Status: {status}', { status: selected.reservation.status })}
+            <T>
+              Status: <Var>{selected.reservation.status}</Var>
+            </T>
           </p>
           {liveItem !== undefined && (
             <div className="flex flex-wrap gap-1.5">
               <Badge variant={liveItem.is_damaged ? 'destructive' : 'secondary'}>
-                {liveItem.is_damaged ? gt('Damaged') : gt('Not damaged')}
+                {liveItem.is_damaged ? <T>Damaged</T> : <T>Not damaged</T>}
               </Badge>
               <Badge variant={liveItem.is_available ? 'success' : 'destructive'}>
-                {liveItem.is_available ? gt('Available') : gt('Not available')}
+                {liveItem.is_available ? <T>Available</T> : <T>Not available</T>}
               </Badge>
             </div>
           )}

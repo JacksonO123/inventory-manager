@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { cn } from 'cn';
 import { XIcon } from 'lucide-react';
-import { useGT } from 'gt-next';
+import { T } from 'gt-next';
 
 import { Button } from './button';
 
@@ -45,7 +45,6 @@ function DialogContent({
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
 }) {
-  const gt = useGT();
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -64,7 +63,9 @@ function DialogContent({
             render={
               <Button variant="ghost" className="absolute top-2 right-2" size="icon-sm">
                 <XIcon />
-                <span className="sr-only">{gt('Close')}</span>
+                <span className="sr-only">
+                  <T>Close</T>
+                </span>
               </Button>
             }
           />
@@ -88,7 +89,6 @@ function DialogFooter({
 }: React.ComponentProps<'div'> & {
   showCloseButton?: boolean;
 }) {
-  const gt = useGT();
   return (
     <div
       data-slot="dialog-footer"
@@ -100,7 +100,7 @@ function DialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline">{gt('Close')}</Button>} />
+        <DialogPrimitive.Close render={<Button variant="outline"><T>Close</T></Button>} />
       )}
     </div>
   );

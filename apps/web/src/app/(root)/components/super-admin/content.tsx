@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { CreateOrgButton } from '../../../../components/CreateOrgButton';
 import { Orgs } from '../../../../components/Orgs';
 import { useOrgCrud } from '../../../../hooks/use-org-crud';
-import { useGT } from 'gt-next';
+import { T, useGT } from 'gt-next';
 import { Input } from '../../../../components/ui/input';
 
 export function SuperAdminContent() {
@@ -21,7 +21,7 @@ export function SuperAdminContent() {
         <CreateOrgButton onCreate={createOrg} />
         {editing ? (
           <Button variant="outline" onClick={() => setEditing(false)}>
-            <Check /> {gt('Done')}
+            <Check /> <T>Done</T>
           </Button>
         ) : (
           <div className="flex gap-4">
@@ -32,7 +32,7 @@ export function SuperAdminContent() {
               className="max-w-xs flex-1"
             />
             <Button variant="outline" onClick={() => setEditing(true)}>
-              <Pencil /> {gt('Edit orgs')}
+              <Pencil /> <T>Edit orgs</T>
             </Button>
           </div>
         )}

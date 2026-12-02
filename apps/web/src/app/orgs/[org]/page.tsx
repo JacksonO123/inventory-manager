@@ -9,6 +9,7 @@ import { ResponsiveSidebar } from '../../../components/ResponsiveSidebar';
 import { SuperAdminSidebar } from './components/super-admin/SuperAdminSidebar';
 import { AdminSidebar } from './components/admin/AdminSidebar';
 import { getGT } from 'gt-next/server';
+import { T } from 'gt-next';
 import { MemberOrgPage } from './components/user/MemberOrgPage';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,7 @@ export default async function OrgPage({ params }: OrgPageProps) {
   if (adminStatus.status !== 200) {
     return (
       <ErrorCardPage title={gt('Error fetching admin status')}>
-        {gt('There was an error while fetching your admin status')}
+        <T>There was an error while fetching your admin status</T>
       </ErrorCardPage>
     );
   }
@@ -43,14 +44,14 @@ export default async function OrgPage({ params }: OrgPageProps) {
   if (org.status !== 200) {
     return (
       <ErrorCardPage title={gt('Error fetching organization')}>
-        {gt('Failed fetch for org at')}{' '}
+        <T>Failed fetch for org at</T>{' '}
         <span className="font-mono">/org/{orgPath}</span>.
       </ErrorCardPage>
     );
   } else if (org.body.org === null) {
     return (
       <ErrorCardPage title={gt('Organization not found')}>
-        {gt('Organization does not exists at')}{' '}
+        <T>Organization does not exists at</T>{' '}
         <span className="font-mono">/org/{orgPath}</span>.
       </ErrorCardPage>
     );

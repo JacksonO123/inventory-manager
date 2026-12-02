@@ -241,9 +241,9 @@ export function AdminManage({
             <DialogTrigger
               render={
                 <Button>
-                  {gt('Add {type}', {
-                    type: adminType === 'super' ? gt('super admin') : gt('admin')
-                  })}{' '}
+                  <T>
+                    Add <Var>{adminType === 'super' ? gt('super admin') : gt('admin')}</Var>
+                  </T>{' '}
                   <Plus />
                 </Button>
               }
@@ -314,7 +314,9 @@ export function AdminManage({
         </DialogContent>
       </Dialog>
       {filteredAdmins.length === 0 && (
-        <div className="w-full text-center text-muted-foreground pt-4">{gt('No items')}</div>
+        <div className="w-full text-center text-muted-foreground pt-4">
+          <T>No items</T>
+        </div>
       )}
       {filteredAdmins.length > 0 && (
         <AdminEmailList
@@ -332,27 +334,31 @@ export function AdminManage({
                 <DialogTrigger
                   render={
                     <Button variant="destructive" size="sm" disabled={session.isPending}>
-                      {gt('Revoke')}
+                      <T>Revoke</T>
                     </Button>
                   }
                 />
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>{gt('Are you sure?')}</DialogTitle>
-                    <DialogDescription>{gt('This action is not reversible')}</DialogDescription>
+                    <DialogTitle>
+                      <T>Are you sure?</T>
+                    </DialogTitle>
+                    <DialogDescription>
+                      <T>This action is not reversible</T>
+                    </DialogDescription>
                   </DialogHeader>
                   <div className="flex gap-4 w-full">
                     <DialogClose
                       render={
                         <Button variant="outline" className="flex-1">
-                          {gt('Cancel')}
+                          <T>Cancel</T>
                         </Button>
                       }
                     />
                     <DialogClose
                       render={
                         <Button className="flex-1" onClick={() => handleRevokeEmail(userId)}>
-                          {gt('Yes')}
+                          <T>Yes</T>
                         </Button>
                       }
                     />

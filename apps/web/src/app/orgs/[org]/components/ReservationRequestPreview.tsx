@@ -2,7 +2,7 @@ import { ArrowRight, CalendarDays, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { Org, Reservation, ReservationWithOptionalBorrowerName } from '../../../../types/types';
 import { Button } from '../../../../components/ui/button';
-import { useGT } from 'gt-next';
+import { T, useGT } from 'gt-next';
 import {
   formatDay,
   formatTime,
@@ -36,13 +36,15 @@ export function ReservationRequestCard({
           >
             <Button variant="ghost">
               <CalendarDays className="h-4 w-4" />
-              {gt('View')}
+              <T>View</T>
             </Button>
           </Link>
           <Button variant="destructive" onClick={onReject}>
-            {gt('Reject')}
+            <T>Reject</T>
           </Button>
-          <Button onClick={onAccept}>{gt('Accept')}</Button>
+          <Button onClick={onAccept}>
+            <T>Accept</T>
+          </Button>
         </>
       }
     />
@@ -80,7 +82,7 @@ export function ReservationCard({ reservation: req, title, actions }: Reservatio
               <CalendarDays className="h-4 w-4" />
               {single ? (
                 <span>
-                  {formatDay(req.start, gt)}, {gt('all day')}
+                  {formatDay(req.start, gt)}, <T>all day</T>
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1">

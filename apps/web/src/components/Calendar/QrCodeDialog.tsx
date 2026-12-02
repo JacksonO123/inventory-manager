@@ -1,6 +1,6 @@
 'use client';
 
-import { useGT } from 'gt-next';
+import { T, useGT } from 'gt-next';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
 import { formatReservationRange } from '../../utils/date';
 import { ReservationWithOptionalBorrowerName } from '../../types/types';
@@ -19,9 +19,11 @@ export function QrCodeDialog({ open, onOpenChange, reservation, verifyUrl }: QrC
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-6">
         <DialogHeader>
-          <DialogTitle>{gt('Check-out QR code')}</DialogTitle>
+          <DialogTitle>
+            <T>Check-out QR code</T>
+          </DialogTitle>
           <DialogDescription>
-            {gt('The borrower scans this code to verify their identity and check the item out.')}
+            <T>The borrower scans this code to verify their identity and check the item out.</T>
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col items-center gap-4">

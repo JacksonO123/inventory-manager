@@ -90,7 +90,10 @@ export function OrgMembers({
               <DialogTrigger
                 render={
                   <Button>
-                    <Plus /> {gt('Add {name}', { name: memberName })}
+                    <Plus />
+                    <T>
+                      Add <Var>{memberName}</Var>
+                    </T>
                   </Button>
                 }
               />
@@ -133,13 +136,15 @@ export function OrgMembers({
               <DialogTrigger
                 render={
                   <Button variant="destructive" size="sm">
-                    {gt('Remove')}
+                    <T>Remove</T>
                   </Button>
                 }
               />
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>{gt('Remove member?')}</DialogTitle>
+                  <DialogTitle>
+                    <T>Remove member?</T>
+                  </DialogTitle>
                   <DialogDescription>
                     <T>
                       This will remove <Var>{member.email}</Var> from the organization.
@@ -150,7 +155,7 @@ export function OrgMembers({
                   <DialogClose
                     render={
                       <Button variant="outline" className="flex-1">
-                        {gt('Cancel')}
+                        <T>Cancel</T>
                       </Button>
                     }
                   />
@@ -161,7 +166,7 @@ export function OrgMembers({
                         variant="destructive"
                         onClick={() => onRemoveMember(member.userId)}
                       >
-                        {gt('Yes')}
+                        <T>Yes</T>
                       </Button>
                     }
                   />

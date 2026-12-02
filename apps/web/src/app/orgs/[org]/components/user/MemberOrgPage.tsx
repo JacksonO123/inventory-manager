@@ -1,4 +1,5 @@
 import { getGT } from 'gt-next/server';
+import { T } from 'gt-next';
 import { tsrFactory } from '../../../../../server/tsr-factory';
 import { ErrorCardPage } from '../../../../../components/ErrorCardPage';
 import { PageContentWrapper } from '../../../../../components/PageContentWrapper';
@@ -23,7 +24,7 @@ export async function MemberOrgPage({ orgPath }: MemberOrgPageProps) {
   if (memberOrgsRes.status !== 200) {
     return (
       <ErrorCardPage title={gt('Error fetching organizations')}>
-        {gt('There was an error while fetching the orgs you belong to')}
+        <T>There was an error while fetching the orgs you belong to</T>
       </ErrorCardPage>
     );
   }
@@ -34,7 +35,7 @@ export async function MemberOrgPage({ orgPath }: MemberOrgPageProps) {
   if (current === undefined) {
     return (
       <ErrorCardPage title={gt('Organization not found')}>
-        {gt('You are not a member of an organization at')}{' '}
+        <T>You are not a member of an organization at</T>{' '}
         <span className="font-mono">/orgs/{orgPath}</span>.
       </ErrorCardPage>
     );

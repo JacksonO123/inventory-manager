@@ -7,7 +7,7 @@ import { Button } from '../../../../components/ui/button';
 import { LabeledSwitch } from '../../../../components/LabeledSwitch';
 import { PartialItem } from '../../../../types/types';
 import { z } from 'zod';
-import { useGT } from 'gt-next';
+import { T, useGT } from 'gt-next';
 
 type CreateItemFormProps = {
   defaultValues?: PartialItem;
@@ -57,7 +57,9 @@ export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProp
         {(field) => (
           <div className="w-full">
             <Field>
-              <FieldLabel htmlFor={`entry-name-${formId}`}>{gt('Name')}</FieldLabel>
+              <FieldLabel htmlFor={`entry-name-${formId}`}>
+                <T>Name</T>
+              </FieldLabel>
               <Input
                 id={`entry-name-${formId}`}
                 placeholder={gt('Name')}
@@ -74,7 +76,7 @@ export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProp
           <div className="w-full">
             <Field>
               <FieldLabel htmlFor={`entry-description-${formId}`}>
-                {gt('Description (optional)')}
+                <T>Description (optional)</T>
               </FieldLabel>
               <Textarea
                 id={`entry-description-${formId}`}
@@ -108,12 +110,12 @@ export function ItemForm({ defaultValues, onSave, onCancel }: CreateItemFormProp
       </form.Field>
       <div className="flex gap-4 justify-end">
         <Button variant="outline" onClick={onCancel}>
-          {gt('Cancel')}
+          <T>Cancel</T>
         </Button>
         <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
           {([canSubmit, isSubmitting]) => (
             <Button type="submit" disabled={!canSubmit}>
-              {isSubmitting ? gt('Saving...') : gt('Save')}
+              {isSubmitting ? <T>Saving...</T> : <T>Save</T>}
             </Button>
           )}
         </form.Subscribe>

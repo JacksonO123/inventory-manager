@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { Field, FieldError } from './ui/field';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
-import { useGT } from 'gt-next';
+import { T, useGT } from 'gt-next';
 
 type NewAdminFormProps = {
   externalValidator?: (email: string) => Promise<true | string>;
@@ -70,13 +70,13 @@ export function NewAdminForm({ externalValidator, onCancel, onSubmit }: NewAdmin
 
       <div className="flex gap-4 w-full justify-end">
         <Button variant="outline" onClick={onCancel}>
-          {gt('Cancel')}
+          <T>Cancel</T>
         </Button>
 
         <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
           {([canSubmit, isSubmitting]) => (
             <Button type="submit" disabled={!canSubmit}>
-              {isSubmitting ? gt('Saving...') : gt('Save')}
+              {isSubmitting ? <T>Saving...</T> : <T>Save</T>}
             </Button>
           )}
         </form.Subscribe>

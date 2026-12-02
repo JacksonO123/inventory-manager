@@ -6,7 +6,7 @@ import { Button } from '../ui/button';
 import { Field, FieldError, FieldLabel } from '../ui/field';
 import { Input } from '../ui/input';
 import { Tabs, TabGroup, Tab, TabContent } from '../Tabs';
-import { useGT } from 'gt-next';
+import { T, useGT } from 'gt-next';
 
 export type BookingTargetFormResult = {
   borrowerEmail?: string;
@@ -88,19 +88,25 @@ export function BookingTargetForm({
               onTabChange={(tab) => field.handleChange(tab === 'other' ? 'other' : 'me')}
             >
               <TabGroup>
-                <Tab value="me">{gt('For me')}</Tab>
-                <Tab value="other">{gt('For another user')}</Tab>
+                <Tab value="me">
+                  <T>For me</T>
+                </Tab>
+                <Tab value="other">
+                  <T>For another user</T>
+                </Tab>
               </TabGroup>
               <TabContent tab="me">
                 <p className="text-sm text-muted-foreground">
-                  {gt('This will be attributed to your admin account.')}
+                  <T>This will be attributed to your admin account.</T>
                 </p>
               </TabContent>
               <form.Field name="email">
                 {(emailField) => (
                   <TabContent tab="other">
                     <Field>
-                      <FieldLabel htmlFor={emailField.name}>{gt('User email')}</FieldLabel>
+                      <FieldLabel htmlFor={emailField.name}>
+                        <T>User email</T>
+                      </FieldLabel>
                       <Input
                         id={emailField.name}
                         type="email"
@@ -127,12 +133,12 @@ export function BookingTargetForm({
         <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
           {([canSubmit, isSubmitting]) => (
             <Button type="submit" disabled={!canSubmit || isSubmitting} className="flex-1">
-              {gt('Yes')}
+              <T>Yes</T>
             </Button>
           )}
         </form.Subscribe>
         <Button type="button" onClick={onCancel} variant="outline" className="flex-1">
-          {gt('Cancel')}
+          <T>Cancel</T>
         </Button>
       </div>
     </form>

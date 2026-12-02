@@ -26,7 +26,7 @@ import {
 import { CreateOrgForm } from './Orgs';
 import { useOrgs } from '../stores/orgs';
 import { useSidebarToggle } from '../hooks/use-sidebar-toggle';
-import { useGT } from 'gt-next';
+import { T, useGT } from 'gt-next';
 
 type OrgSidebar = {
   current: string;
@@ -105,7 +105,6 @@ function SidebarLink({ org, current, onEditSubmit, onDelete }: SidebarLinkProps)
   const [hovering, setHovering] = useState(false);
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const gt = useGT();
 
   return (
     <div
@@ -152,7 +151,7 @@ function SidebarLink({ org, current, onEditSubmit, onDelete }: SidebarLinkProps)
                   setHovering(false);
                 }}
               >
-                {gt('Edit')}
+                <T>Edit</T>
                 <Pencil />
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -163,7 +162,7 @@ function SidebarLink({ org, current, onEditSubmit, onDelete }: SidebarLinkProps)
                   setHovering(false);
                 }}
               >
-                {gt('Remove')}
+                <T>Remove</T>
                 <Trash />
               </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -270,7 +269,7 @@ function SidebarOrgDropdown({
                     setHovering(false);
                   }}
                 >
-                  {gt('Edit')}
+                  <T>Edit</T>
                   <Pencil />
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -281,7 +280,7 @@ function SidebarOrgDropdown({
                     setHovering(false);
                   }}
                 >
-                  {gt('Remove')}
+                  <T>Remove</T>
                   <Trash />
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -351,21 +350,24 @@ function OrgActionDialogs({
   onEditSubmit,
   onDelete
 }: OrgActionDialogsProps) {
-  const gt = useGT();
   return (
     <>
       <Dialog open={removing} onOpenChange={onRemovingChange}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>{gt('Are you sure?')}</DialogTitle>
-            <DialogDescription>{gt('Are you sure you want to delete this org?')}</DialogDescription>
+            <DialogTitle>
+              <T>Are you sure?</T>
+            </DialogTitle>
+            <DialogDescription>
+              <T>Are you sure you want to delete this org?</T>
+            </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline">{gt('Cancel')}</Button>} />
+            <DialogClose render={<Button variant="outline"><T>Cancel</T></Button>} />
             <DialogClose
               render={
                 <Button onClick={() => onDelete?.(org.id)} variant="destructive">
-                  {gt('Delete')}
+                  <T>Delete</T>
                 </Button>
               }
             />

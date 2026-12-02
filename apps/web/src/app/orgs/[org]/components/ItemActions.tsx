@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { EllipsisVertical, Pencil, Trash } from 'lucide-react';
-import { useGT } from 'gt-next';
+import { T, useGT } from 'gt-next';
 import { Item as ItemType } from '../../../../types/types';
 import { Button } from '../../../../components/ui/button';
 import {
@@ -53,7 +53,7 @@ export function ItemActions({ item, onEditSubmit, onDelete }: ItemActionsProps) 
           <DropdownMenuContent>
             <DropdownMenuGroup>
               <DropdownMenuItem className="flex justify-between" onClick={() => setEditing(true)}>
-                {gt('Edit')}
+                <T>Edit</T>
                 <Pencil />
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -61,7 +61,7 @@ export function ItemActions({ item, onEditSubmit, onDelete }: ItemActionsProps) 
                 className="flex justify-between"
                 onClick={() => setRemoving(true)}
               >
-                {gt('Remove')}
+                <T>Remove</T>
                 <Trash />
               </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -101,21 +101,24 @@ function ItemActionDialogs({
   onEditSubmit,
   onDelete
 }: ItemActionDialogsProps) {
-  const gt = useGT();
   return (
     <>
       <Dialog open={removing} onOpenChange={onRemovingChange}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>{gt('Are you sure?')}</DialogTitle>
-            <DialogDescription>{gt('Are you sure you want to delete this item?')}</DialogDescription>
+            <DialogTitle>
+              <T>Are you sure?</T>
+            </DialogTitle>
+            <DialogDescription>
+              <T>Are you sure you want to delete this item?</T>
+            </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline">{gt('Cancel')}</Button>} />
+            <DialogClose render={<Button variant="outline"><T>Cancel</T></Button>} />
             <DialogClose
               render={
                 <Button onClick={() => onDelete(item.id)} variant="destructive">
-                  {gt('Delete')}
+                  <T>Delete</T>
                 </Button>
               }
             />
@@ -126,7 +129,9 @@ function ItemActionDialogs({
       <Dialog open={editing} onOpenChange={onEditingChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{gt('Edit Item')}</DialogTitle>
+            <DialogTitle>
+              <T>Edit Item</T>
+            </DialogTitle>
           </DialogHeader>
           <ItemForm
             defaultValues={item}

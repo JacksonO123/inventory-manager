@@ -12,7 +12,7 @@ import { useId, useRef } from 'react';
 import { ReservationRequestCard } from './ReservationRequestPreview';
 import { useReservationCrudForOrg } from '../../../../hooks/use-reservation-crud';
 import { useRequests } from '../../../../hooks/use-requests';
-import { useGT } from 'gt-next';
+import { T } from 'gt-next';
 import { usePushStream } from '../../../../hooks/use-push-stream';
 
 type SuperAdminTabGroupProps = {
@@ -23,7 +23,6 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
   const requests = useRequests();
   const { accept, setCanceled, fetchReservationsBetweenDates } = useReservationCrudForOrg(org.id);
   const calendarId = useId();
-  const gt = useGT();
   const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
 
   usePushStream([`org:${org.id}`, 'orgs'], () => {
@@ -41,10 +40,14 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
     <div className="relative flex flex-col gap-4 h-full">
       <Tabs onTabChange={setTab} tab={tab}>
         <TabGroup className="absolute" ref={tabRef}>
-          <Tab value="calendar">{gt('Calendar')}</Tab>
-          <Tab value="items">{gt('Items')}</Tab>
+          <Tab value="calendar">
+            <T>Calendar</T>
+          </Tab>
+          <Tab value="items">
+            <T>Items</T>
+          </Tab>
           <Tab value="reservation-requests" className="flex gap-2 items-center">
-            {gt('Reservation Requests')}{' '}
+            <T>Reservation Requests</T>{' '}
             <div
               className={cn(
                 'text-[0.7rem] w-4 h-4 flex items-center justify-center rounded-full',
@@ -70,7 +73,7 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
               <div className="flex justify-between flex-wrap gap-4 w-full">
                 <div style={{ minWidth: `${tabWidth}px` }} className="h-8" />
                 <Button onClick={createItem}>
-                  {gt('Create Item')} <Plus />
+                  <T>Create Item</T> <Plus />
                 </Button>
               </div>
             )}
@@ -80,7 +83,7 @@ export function CalendarAndItemsTabGroup({ org }: SuperAdminTabGroupProps) {
           <div className="h-8 shrink-0" />
           {requests.length === 0 && (
             <div className="w-full text-center text-muted-foreground pt-8">
-              {gt('No reservation requests yet')}
+              <T>No reservation requests yet</T>
             </div>
           )}
           {requests.map((req, index) => (

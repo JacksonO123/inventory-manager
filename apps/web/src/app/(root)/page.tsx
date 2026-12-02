@@ -8,6 +8,7 @@ import { SuperAdminPage } from './components/super-admin/SuperAdminPage';
 import { LandingPage } from './components/landing/LandingPage';
 import { redirect } from 'next/navigation';
 import { getGT } from 'gt-next/server';
+import { T } from 'gt-next';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +32,7 @@ export default async function Index() {
   if (adminStatusRes.status !== 200) {
     return (
       <ErrorCardPage title={gt('Failed to fetch admin status')}>
-        {gt('There was a problem requesting your admin status')}
+        <T>There was a problem requesting your admin status</T>
       </ErrorCardPage>
     );
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useGT } from 'gt-next';
+import { T, Var, useGT } from 'gt-next';
 import { ItemCalendar } from '../../../../components/Calendar';
 import { Item, Org } from '../../../../types/types';
 import { OrgSidebar } from '../../../../components/OrgSidebar';
@@ -32,7 +32,11 @@ export function ItemPageContents({ itemId, org, itemsByOrg, initialDate }: ItemP
     >
       <PageContentWrapper>
         <div className="flex flex-col h-full gap-4">
-          <BackLink href={`/orgs/${org.path}`}>{gt("{name}'s org", { name: itemName })}</BackLink>
+          <BackLink href={`/orgs/${org.path}`}>
+            <T>
+              <Var>{itemName}</Var>'s org
+            </T>
+          </BackLink>
           <h1 className="text-3xl font-medium">{itemName}</h1>
           <ItemCalendar
             className="h-full w-full"

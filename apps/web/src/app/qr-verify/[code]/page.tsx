@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { z } from 'zod';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { getGT } from 'gt-next/server';
+import { T } from 'gt-next';
 import { auth } from '../../../server/auth';
 import { tsrFactory } from '../../../server/tsr-factory';
 import { PageWrapper } from '../../../components/PageWrapper';
@@ -77,11 +78,13 @@ export default async function QrVerifyPage({ params }: PageProps) {
               <>
                 <QrCode value={result.verifyUrl} />
                 <div className="flex flex-col gap-4 max-w-xl">
-                  <h1 className="text-xl font-medium">{gt('Not your reservation')}</h1>
+                  <h1 className="text-xl font-medium">
+                    <T>Not your reservation</T>
+                  </h1>
                   <p className="text-sm text-muted-foreground">
-                    {gt(
-                      'This reservation belongs to someone else. The borrower can scan this code to check the item out.'
-                    )}
+                    <T>
+                      This reservation belongs to someone else. The borrower can scan this code to check the item out.
+                    </T>
                   </p>
                 </div>
               </>
@@ -101,13 +104,15 @@ export default async function QrVerifyPage({ params }: PageProps) {
                 </div>
                 <div className="flex flex-col gap-4 max-w-xl">
                   <h1 className="text-xl font-medium">
-                    {result.kind === 'success' ? gt('Checked out') : gt('Check-out failed')}
+                    {result.kind === 'success' ? <T>Checked out</T> : <T>Check-out failed</T>}
                   </h1>
                   <p className="text-sm text-muted-foreground">{result.message}</p>
                 </div>
               </>
             )}
-            <BackLink href="/">{gt('Dashboard')}</BackLink>
+            <BackLink href="/">
+              <T>Dashboard</T>
+            </BackLink>
           </CardContent>
         </Card>
       </PageContentWrapper>

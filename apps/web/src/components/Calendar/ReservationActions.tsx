@@ -1,7 +1,7 @@
 'use client';
 
 import { Ban, EllipsisVertical, QrCode, Trash, Wrench } from 'lucide-react';
-import { useGT } from 'gt-next';
+import { T, useGT } from 'gt-next';
 import { Item } from '../../types/types';
 import { Button } from '../ui/button';
 import {
@@ -36,7 +36,7 @@ export function ReservationActions({
         className="flex-1"
         onClick={() => onSetLentOut(!item.is_lent_out)}
       >
-        {item.is_lent_out ? gt('Return') : gt('Check out')}
+        {item.is_lent_out ? <T>Return</T> : <T>Check out</T>}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -57,14 +57,14 @@ export function ReservationActions({
               className="flex justify-between whitespace-nowrap"
               onClick={() => onEditItem({ is_damaged: !item.is_damaged })}
             >
-              {item.is_damaged ? gt('Set as repaired') : gt('Set as damaged')}
+              {item.is_damaged ? <T>Set as repaired</T> : <T>Set as damaged</T>}
               <Wrench />
             </DropdownMenuItem>
             <DropdownMenuItem
               className="flex justify-between whitespace-nowrap"
               onClick={() => onEditItem({ is_available: !item.is_available })}
             >
-              {item.is_available ? gt('Set as unavailable') : gt('Set as available')}
+              {item.is_available ? <T>Set as unavailable</T> : <T>Set as available</T>}
               <Ban />
             </DropdownMenuItem>
             {onShowQr !== undefined && (
@@ -72,7 +72,7 @@ export function ReservationActions({
                 className="flex justify-between whitespace-nowrap"
                 onClick={onShowQr}
               >
-                {gt('QR code')}
+                <T>QR code</T>
                 <QrCode />
               </DropdownMenuItem>
             )}
@@ -82,7 +82,7 @@ export function ReservationActions({
                 className="flex justify-between whitespace-nowrap"
                 onClick={onDelete}
               >
-                {gt('Delete')}
+                <T>Delete</T>
                 <Trash />
               </DropdownMenuItem>
             )}

@@ -10,6 +10,7 @@ import {
   Users
 } from 'lucide-react';
 import { getGT } from 'gt-next/server';
+import { T } from 'gt-next';
 import { cn } from 'cn';
 import { SignInButton } from './SignInButton';
 
@@ -100,15 +101,15 @@ function Hero({ gt }: { gt: GTFunction }) {
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 md:px-12 lg:grid-cols-2 lg:py-28">
         <div className="flex flex-col gap-6">
           <span className="w-fit rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
-            {gt('For university clubs and residence halls')}
+            <T>For university clubs and residence halls</T>
           </span>
           <h2 className="text-4xl font-semibold tracking-tight text-balance md:text-5xl">
-            {gt('Borrow what your campus already owns.')}
+            <T>Borrow what your campus already owns.</T>
           </h2>
           <p className="max-w-xl text-lg text-muted-foreground text-pretty">
-            {gt(
-              'Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.'
-            )}
+            <T>
+              Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.
+            </T>
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <SignInButton />
@@ -116,7 +117,7 @@ function Hero({ gt }: { gt: GTFunction }) {
               href="#how-it-works"
               className="text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
-              {gt('See how it works')}
+              <T>See how it works</T>
             </a>
           </div>
         </div>
@@ -157,8 +158,12 @@ function ProductPreview({ gt }: { gt: GTFunction }) {
     <div aria-hidden className="relative">
       <div className="rounded-2xl border bg-card p-4 shadow-xl">
         <div className="mb-3 flex items-center justify-between">
-          <span className="text-sm font-medium">{gt('Items')}</span>
-          <span className="text-xs text-muted-foreground">{gt('4 organizations')}</span>
+          <span className="text-sm font-medium">
+            <T>Items</T>
+          </span>
+          <span className="text-xs text-muted-foreground">
+            <T>4 organizations</T>
+          </span>
         </div>
         <ul className="flex flex-col divide-y rounded-xl border">
           {previewItems.map((item) => (
@@ -182,18 +187,18 @@ function ProductPreview({ gt }: { gt: GTFunction }) {
       <div className="absolute -bottom-8 -left-6 hidden w-72 rounded-2xl border bg-card p-4 shadow-xl sm:block">
         <div className="mb-3 flex items-center gap-2 text-sm font-medium">
           <CalendarDays className="size-4 text-primary" />
-          {gt('Portable projector')}
+          <T>Portable projector</T>
         </div>
         <div className="grid grid-cols-5 gap-1 text-center text-[0.7rem] text-muted-foreground">
           {days.map((d) => (
             <span key={d}>{d}</span>
           ))}
           <div className="col-span-2 rounded-md bg-primary/15 py-2 text-primary">
-            {gt('Accepted')}
+            <T>Accepted</T>
           </div>
           <div className="rounded-md bg-muted py-2">—</div>
           <div className="col-span-2 rounded-md border border-dashed border-primary/40 py-2 text-primary">
-            {gt('Pending')}
+            <T>Pending</T>
           </div>
         </div>
       </div>
@@ -258,13 +263,17 @@ function Features({ gt }: { gt: GTFunction }) {
 function ClosingCta({ gt }: { gt: GTFunction }) {
   return (
     <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 py-20 text-center">
-      <h2 className="text-3xl font-semibold tracking-tight">{gt('Ready to borrow something?')}</h2>
+      <h2 className="text-3xl font-semibold tracking-tight">
+        <T>Ready to borrow something?</T>
+      </h2>
       <p className="text-muted-foreground">
-        {gt(
-          'Sign in with your Google account to see the items and organizations you have access to.'
-        )}
+        <T>
+          Sign in with your Google account to see the items and organizations you have access to.
+        </T>
       </p>
-      <SignInButton>{gt('Get started')}</SignInButton>
+      <SignInButton>
+        <T>Get started</T>
+      </SignInButton>
     </section>
   );
 }

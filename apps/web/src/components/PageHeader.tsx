@@ -9,14 +9,13 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAdmin } from '../hooks/use-admin';
 import { Badge } from './ui/badge';
-import { T, useGT } from 'gt-next';
+import { T } from 'gt-next';
 import { LocaleDropdown } from './LocaleDropdown';
 import { SquareArrowUpRightExit } from 'lucide-react';
 
 export function PageHeader() {
   const session = authClient.useSession();
   const { admin, superAdmin } = useAdmin();
-  const gt = useGT();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -83,14 +82,14 @@ export function PageHeader() {
                   })
                 }
               >
-                {gt('Sign out')}
+                <T>Sign out</T>
               </Button>
             </PopoverContent>
           </Popover>
         ) : (
           <div className="flex gap-4">
             <Button onClick={() => authClient.signIn.social({ provider: 'google' })}>
-              {gt('Log In')}
+              <T>Log In</T>
             </Button>
           </div>
         )}

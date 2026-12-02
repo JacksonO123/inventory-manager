@@ -6,7 +6,7 @@ export default function AuthError() {
   const gt = useGT();
   return (
     <ErrorCardPage title={gt('Auth Error')}>
-      {gt('Whoops, looks like something went wrong.')}{' '}
+      <T>Whoops, looks like something went wrong.</T>{' '}
       <Link href="/">
         <T>Try again</T>
       </Link>
