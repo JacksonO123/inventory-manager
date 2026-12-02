@@ -117,6 +117,11 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
   const canModify = (reservation: ReservationWithOptionalBorrowerName) =>
     admin || superAdmin || reservation.borrower === userId;
 
+  const statusForDuration = (start: Date, end: Date, isSelf: boolean) =>
+    hoursBetween(start, end) > MAX_FREE_RESERVE_HOURS && !((admin || superAdmin) && !isSelf)
+      ? 'pending'
+      : 'accepted';
+
   const events = useMemo(() => {
     const all: ReservationWithOptionalBorrowerName[] = tempReservation
       ? [...reservations, tempReservation]
@@ -157,7 +162,6 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
     }
 
     const eventId = crypto.randomUUID();
-    const numHours = hoursBetween(info.start, info.end);
 
     const reservation: Reservation = {
       id: eventId,
@@ -165,7 +169,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
       itemId: itemId,
       start: info.start,
       end: info.end,
-      status: numHours > MAX_FREE_RESERVE_HOURS ? 'pending' : 'accepted',
+      status: statusForDuration(info.start, info.end, true),
       allDay: info.allDay ?? false,
       borrower: session.data.user.id
     };
@@ -176,7 +180,13 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
   async function commitEvent(borrowerEmail?: string) {
     if (session.data === null || tempReservation === null) return;
 
-    const res = await addReservation(tempReservation, borrowerEmail ?? session.data.user.email);
+    const isSelf = borrowerEmail === undefined;
+    const reservation: Reservation = {
+      ...tempReservation,
+      status: statusForDuration(tempReservation.start, tempReservation.end, isSelf)
+    };
+
+    const res = await addReservation(reservation, borrowerEmail ?? session.data.user.email);
 
     setTempReservation(null);
 
@@ -201,7 +211,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
       ...tempReservation,
       start,
       end,
-      status: hoursBetween(start, end) > MAX_FREE_RESERVE_HOURS ? 'pending' : 'accepted'
+      status: statusForDuration(start, end, true)
     });
     return true;
   }
