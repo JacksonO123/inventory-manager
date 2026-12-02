@@ -28,10 +28,15 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
         setTempReservation(null);
       }
 
-      toast.add({
-        type: 'success',
-        title: 'Successfully added item reservation'
-      });
+      toast.add(
+        res.body.status === 'pending'
+          ? {
+              type: 'success',
+              title: 'Reservation requested',
+              description: 'An admin needs to approve it before it is confirmed'
+            }
+          : { type: 'success', title: 'Successfully added item reservation' }
+      );
       return { status: 'success', body: res.body.id };
     }
 

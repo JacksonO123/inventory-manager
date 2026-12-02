@@ -8,22 +8,31 @@ import { useOrgPositions, useOrgs } from '../../stores/orgs';
 
 type DraggableLinkEntryListProps = {
   managing: boolean;
+  nameFilter: string;
 
   onUpdate: (org: OrgType) => void;
   onDelete: (id: number) => void;
   onReorder: (newPositions: number[]) => void;
 };
 
-export function Orgs({ managing, onUpdate, onDelete, onReorder }: DraggableLinkEntryListProps) {
+export function Orgs({
+  managing,
+  nameFilter,
+  onUpdate,
+  onDelete,
+  onReorder
+}: DraggableLinkEntryListProps) {
   const { orgs } = useOrgs();
   const { positions } = useOrgPositions();
 
   const dragId = useId();
 
-  const sortedEntries = useMemo(
-    () => orgs.sort((a, b) => positions.indexOf(a.id) - positions.indexOf(b.id)),
-    [orgs, positions]
-  );
+  const sortedEntries = useMemo(() => {
+    const sorted = orgs.sort((a, b) => positions.indexOf(a.id) - positions.indexOf(b.id));
+    return nameFilter.trim().length > 0
+      ? sorted.filter((item) => item.name.toLowerCase().includes(nameFilter.toLowerCase()))
+      : sorted;
+  }, [orgs, positions, nameFilter]);
 
   return (
     <>
