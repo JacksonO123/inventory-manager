@@ -6,11 +6,13 @@ import { useState } from 'react';
 import { CreateOrgButton } from '../../../../components/CreateOrgButton';
 import { Orgs } from '../../../../components/Orgs';
 import { useOrgCrud } from '../../../../hooks/use-org-crud';
+import { T, useGT } from 'gt-next';
 import { Input } from '../../../../components/ui/input';
 
 export function SuperAdminContent() {
   const [editing, setEditing] = useState(false);
   const { createOrg, setOrgPositions, updateOrg, deleteOrg } = useOrgCrud();
+  const gt = useGT();
   const [nameFilter, setNameFilter] = useState('');
 
   return (
@@ -19,18 +21,18 @@ export function SuperAdminContent() {
         <CreateOrgButton onCreate={createOrg} />
         {editing ? (
           <Button variant="outline" onClick={() => setEditing(false)}>
-            <Check /> Done
+            <Check /> <T>Done</T>
           </Button>
         ) : (
           <div className="flex gap-4">
             <Input
               value={nameFilter}
               onChange={(e) => setNameFilter(e.target.value)}
-              placeholder="Filter email"
+              placeholder={gt('Filter email')}
               className="max-w-xs flex-1"
             />
             <Button variant="outline" onClick={() => setEditing(true)}>
-              <Pencil /> Edit orgs
+              <Pencil /> <T>Edit orgs</T>
             </Button>
           </div>
         )}

@@ -2,6 +2,7 @@ import { ArrowRight, CalendarDays, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { Org, Reservation, ReservationWithOptionalBorrowerName } from '../../../../types/types';
 import { Button } from '../../../../components/ui/button';
+import { T, useGT } from 'gt-next';
 import {
   formatDay,
   formatTime,
@@ -23,10 +24,11 @@ export function ReservationRequestCard({
   onAccept,
   onReject
 }: ReservationRequestCardProps) {
+  const gt = useGT();
   return (
     <ReservationCard
       reservation={req}
-      title={req.borrowerName ?? 'Unknown'}
+      title={req.borrowerName ?? gt('Unknown')}
       actions={
         <>
           <Link
@@ -34,13 +36,15 @@ export function ReservationRequestCard({
           >
             <Button variant="ghost">
               <CalendarDays className="h-4 w-4" />
-              View
+              <T>View</T>
             </Button>
           </Link>
           <Button variant="destructive" onClick={onReject}>
-            Reject
+            <T>Reject</T>
           </Button>
-          <Button onClick={onAccept}>Accept</Button>
+          <Button onClick={onAccept}>
+            <T>Accept</T>
+          </Button>
         </>
       }
     />
@@ -57,11 +61,12 @@ type ReservationCardProps = {
 /** Date tile, title and time range for one reservation; shared by admin and member views */
 export function ReservationCard({ reservation: req, title, actions }: ReservationCardProps) {
   const single = sameDay(req.start, req.end);
+  const gt = useGT();
 
   return (
     <div className="flex items-start gap-4 rounded-md border p-4">
       <div className="flex w-14 shrink-0 flex-col items-center rounded-md bg-muted py-2 text-center">
-        <span className="text-xs text-muted-foreground">{formatMonth(req.start)}</span>
+        <span className="text-xs text-muted-foreground">{formatMonth(req.start, gt)}</span>
         <span className="text-xl font-semibold leading-none">{req.start.getDate()}</span>
       </div>
 
@@ -76,12 +81,14 @@ export function ReservationCard({ reservation: req, title, actions }: Reservatio
             <>
               <CalendarDays className="h-4 w-4" />
               {single ? (
-                <span>{formatDay(req.start)}, all day</span>
+                <span>
+                  {formatDay(req.start, gt)}, <T>all day</T>
+                </span>
               ) : (
                 <span className="inline-flex items-center gap-1">
-                  {formatDay(req.start)}
+                  {formatDay(req.start, gt)}
                   <ArrowRight className="h-3.5 w-3.5" />
-                  {formatDay(req.end)}
+                  {formatDay(req.end, gt)}
                 </span>
               )}
             </>
@@ -89,23 +96,23 @@ export function ReservationCard({ reservation: req, title, actions }: Reservatio
             <>
               <Clock className="h-4 w-4" />
               <span className="inline-flex items-center gap-1">
-                {formatTime(req.start)}
+                {formatTime(req.start, gt)}
                 <ArrowRight className="h-3.5 w-3.5" />
-                {formatTime(req.end)}
+                {formatTime(req.end, gt)}
               </span>
             </>
           ) : (
             <>
               <CalendarDays className="h-4 w-4" />
               <span className="inline-flex items-center gap-1">
-                {formatDay(req.start)}, {formatTime(req.start)}
+                {formatDay(req.start, gt)}, {formatTime(req.start, gt)}
                 <ArrowRight className="h-3.5 w-3.5" />
-                {formatDay(req.end)}, {formatTime(req.end)}
+                {formatDay(req.end, gt)}, {formatTime(req.end, gt)}
               </span>
             </>
           )}
           <span aria-hidden>·</span>
-          <span>{formatDuration(req.start, req.end, req.allDay)}</span>
+          <span>{formatDuration(req.start, req.end, req.allDay, gt)}</span>
         </div>
       </div>
     </div>

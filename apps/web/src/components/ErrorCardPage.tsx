@@ -4,6 +4,7 @@ import { Card, CardContent } from './ui/card';
 import { PageWrapper } from './PageWrapper';
 import { PageContentWrapper } from './PageContentWrapper';
 import { BackLink } from './BackLink';
+import { T } from 'gt-next';
 
 type ErrorCardProps = {
   children: React.ReactNode;
@@ -36,7 +37,11 @@ export function ErrorCard({ children, title, icon, showDashboardLink = true }: E
           <h1 className="text-xl font-medium">{title}</h1>
           <p className="text-sm text-muted-foreground">{children}</p>
         </div>
-        {showDashboardLink && <BackLink href="/">Dashboard</BackLink>}
+        {showDashboardLink && (
+          <BackLink href="/">
+            <T>Dashboard</T>
+          </BackLink>
+        )}
       </CardContent>
     </Card>
   );

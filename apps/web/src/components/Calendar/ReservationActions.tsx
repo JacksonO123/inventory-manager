@@ -1,6 +1,7 @@
 'use client';
 
 import { Ban, EllipsisVertical, QrCode, Trash, Wrench } from 'lucide-react';
+import { T, useGT } from 'gt-next';
 import { Item } from '../../types/types';
 import { Button } from '../ui/button';
 import {
@@ -26,6 +27,7 @@ export function ReservationActions({
   onShowQr,
   onDelete
 }: ReservationActionsProps) {
+  const gt = useGT();
   return (
     <div className="flex items-center gap-2">
       <Button
@@ -34,7 +36,7 @@ export function ReservationActions({
         className="flex-1"
         onClick={() => onSetLentOut(!item.is_lent_out)}
       >
-        {item.is_lent_out ? 'Return' : 'Check out'}
+        {item.is_lent_out ? <T>Return</T> : <T>Check out</T>}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -43,7 +45,7 @@ export function ReservationActions({
               size="icon"
               variant="ghost"
               className="size-7 shrink-0 rounded-full hover:bg-black/15"
-              aria-label="More actions"
+              aria-label={gt('More actions')}
             >
               <EllipsisVertical className="size-4" />
             </Button>
@@ -55,14 +57,14 @@ export function ReservationActions({
               className="flex justify-between whitespace-nowrap"
               onClick={() => onEditItem({ is_damaged: !item.is_damaged })}
             >
-              {item.is_damaged ? 'Set as repaired' : 'Set as damaged'}
+              {item.is_damaged ? <T>Set as repaired</T> : <T>Set as damaged</T>}
               <Wrench />
             </DropdownMenuItem>
             <DropdownMenuItem
               className="flex justify-between whitespace-nowrap"
               onClick={() => onEditItem({ is_available: !item.is_available })}
             >
-              {item.is_available ? 'Set as unavailable' : 'Set as available'}
+              {item.is_available ? <T>Set as unavailable</T> : <T>Set as available</T>}
               <Ban />
             </DropdownMenuItem>
             {onShowQr !== undefined && (
@@ -70,7 +72,7 @@ export function ReservationActions({
                 className="flex justify-between whitespace-nowrap"
                 onClick={onShowQr}
               >
-                QR code
+                <T>QR code</T>
                 <QrCode />
               </DropdownMenuItem>
             )}
@@ -80,7 +82,7 @@ export function ReservationActions({
                 className="flex justify-between whitespace-nowrap"
                 onClick={onDelete}
               >
-                Delete
+                <T>Delete</T>
                 <Trash />
               </DropdownMenuItem>
             )}

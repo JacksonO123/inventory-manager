@@ -9,6 +9,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAdmin } from '../hooks/use-admin';
 import { Badge } from './ui/badge';
+import { T } from 'gt-next';
+import { LocaleDropdown } from './LocaleDropdown';
 import { SquareArrowUpRightExit } from 'lucide-react';
 
 export function PageHeader() {
@@ -24,15 +26,17 @@ export function PageHeader() {
       <div className="h-full flex gap-4 justify-between items-center flex-1">
         <div className="h-full flex gap-2 items-center max-md:flex-col max-md:items-start max-md:justify-center max-md:gap-0.5 max-md:pl-2">
           <Link href="/" className="h-full max-md:h-auto flex items-center px-4 max-md:px-0">
-            <h1 className="text-lg text-nowrap">Inventory Manager</h1>
+            <h1 className="text-lg text-nowrap">
+              <T>Inventory Manager</T>
+            </h1>
           </Link>
           {superAdmin ? (
             <Badge className="p-2" variant="outline">
-              Super Admin
+              <T>Super Admin</T>
             </Badge>
           ) : admin ? (
             <Badge className="p-2" variant="outline">
-              Admin
+              <T>Admin</T>
             </Badge>
           ) : (
             <></>
@@ -43,13 +47,14 @@ export function PageHeader() {
           !dontShowManageAdminLinkPathnames.includes(pathname) && (
             <Link href="/super-admin/manage">
               <Button className="underline" size="sm" variant="ghost">
-                Manage Admins
+                <T>Manage Admins</T>
                 <SquareArrowUpRightExit />
               </Button>
             </Link>
           )}
       </div>
       <div className="flex gap-6 items-center text-md p-4">
+        <LocaleDropdown />
         {session.isPending ? (
           <LoadingSpinner className="size-8" />
         ) : session.data ? (
@@ -77,13 +82,15 @@ export function PageHeader() {
                   })
                 }
               >
-                Sign out
+                <T>Sign out</T>
               </Button>
             </PopoverContent>
           </Popover>
         ) : (
           <div className="flex gap-4">
-            <Button onClick={() => authClient.signIn.social({ provider: 'google' })}>Log In</Button>
+            <Button onClick={() => authClient.signIn.social({ provider: 'google' })}>
+              <T>Log In</T>
+            </Button>
           </div>
         )}
       </div>

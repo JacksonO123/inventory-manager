@@ -6,6 +6,7 @@ import { Button } from '../ui/button';
 import { Field, FieldError, FieldLabel } from '../ui/field';
 import { Input } from '../ui/input';
 import { Tabs, TabGroup, Tab, TabContent } from '../Tabs';
+import { T, useGT } from 'gt-next';
 
 export type BookingTargetFormResult = {
   borrowerEmail?: string;
@@ -29,6 +30,7 @@ export function BookingTargetForm({
   onCancel,
   externalValidator
 }: BookingTargetFormProps) {
+  const gt = useGT();
   const form = useForm({
     defaultValues: {
       target: 'me' as z.infer<typeof formSchema.shape.target>,
@@ -40,9 +42,9 @@ export function BookingTargetForm({
         if (value.target === 'other') {
           if (value.email === null) {
             return {
-              form: 'Email validation error',
+              form: gt('Email validation error'),
               fields: {
-                email: 'Email expected'
+                email: gt('Email expected')
               }
             };
           }
@@ -52,7 +54,7 @@ export function BookingTargetForm({
           if (validatorRes === true) return undefined;
 
           return {
-            form: 'Email validation error',
+            form: gt('Email validation error'),
             fields: {
               email: validatorRes
             }
@@ -86,19 +88,25 @@ export function BookingTargetForm({
               onTabChange={(tab) => field.handleChange(tab === 'other' ? 'other' : 'me')}
             >
               <TabGroup>
-                <Tab value="me">For me</Tab>
-                <Tab value="other">For another user</Tab>
+                <Tab value="me">
+                  <T>For me</T>
+                </Tab>
+                <Tab value="other">
+                  <T>For another user</T>
+                </Tab>
               </TabGroup>
               <TabContent tab="me">
                 <p className="text-sm text-muted-foreground">
-                  This will be attributed to your admin account.
+                  <T>This will be attributed to your admin account.</T>
                 </p>
               </TabContent>
               <form.Field name="email">
                 {(emailField) => (
                   <TabContent tab="other">
                     <Field>
-                      <FieldLabel htmlFor={emailField.name}>User email</FieldLabel>
+                      <FieldLabel htmlFor={emailField.name}>
+                        <T>User email</T>
+                      </FieldLabel>
                       <Input
                         id={emailField.name}
                         type="email"
@@ -125,12 +133,12 @@ export function BookingTargetForm({
         <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
           {([canSubmit, isSubmitting]) => (
             <Button type="submit" disabled={!canSubmit || isSubmitting} className="flex-1">
-              Yes
+              <T>Yes</T>
             </Button>
           )}
         </form.Subscribe>
         <Button type="button" onClick={onCancel} variant="outline" className="flex-1">
-          Cancel
+          <T>Cancel</T>
         </Button>
       </div>
     </form>

@@ -2,6 +2,7 @@ import { Fragment, useId } from 'react';
 import { Separator } from './ui/separator';
 import { cn } from 'cn';
 import { PartialAdminAndEmail } from '../types/types';
+import { T } from 'gt-next';
 
 type AdminEmailListProps = React.ComponentProps<'div'> & {
   userEmail: string | null;
@@ -16,7 +17,9 @@ export function AdminEmailList({ userEmail, admins, actionRender, ...props }: Ad
   return (
     <div className="flex flex-col gap-2" {...props}>
       {admins.length === 0 && (
-        <div className="w-full text-center text-muted-foreground">No items</div>
+        <div className="w-full text-center text-muted-foreground">
+          <T>No items</T>
+        </div>
       )}
       {admins.map((admin, index) => (
         <Fragment key={`email-${index}-${listId}`}>

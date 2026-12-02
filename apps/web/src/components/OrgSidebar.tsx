@@ -26,6 +26,7 @@ import {
 import { CreateOrgForm } from './Orgs';
 import { useOrgs } from '../stores/orgs';
 import { useSidebarToggle } from '../hooks/use-sidebar-toggle';
+import { T, useGT } from 'gt-next';
 
 type OrgSidebar = {
   current: string;
@@ -150,7 +151,7 @@ function SidebarLink({ org, current, onEditSubmit, onDelete }: SidebarLinkProps)
                   setHovering(false);
                 }}
               >
-                Edit
+                <T>Edit</T>
                 <Pencil />
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -161,7 +162,7 @@ function SidebarLink({ org, current, onEditSubmit, onDelete }: SidebarLinkProps)
                   setHovering(false);
                 }}
               >
-                Remove
+                <T>Remove</T>
                 <Trash />
               </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -205,6 +206,7 @@ function SidebarOrgDropdown({
   const [hovering, setHovering] = useState(false);
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const gt = useGT();
 
   return (
     <div className="flex flex-col">
@@ -222,7 +224,7 @@ function SidebarOrgDropdown({
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
-          aria-label={open ? 'Collapse items' : 'Expand items'}
+          aria-label={open ? gt('Collapse items') : gt('Expand items')}
           className={cn(
             'inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground',
             'transition-all outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50',
@@ -267,7 +269,7 @@ function SidebarOrgDropdown({
                     setHovering(false);
                   }}
                 >
-                  Edit
+                  <T>Edit</T>
                   <Pencil />
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -278,7 +280,7 @@ function SidebarOrgDropdown({
                     setHovering(false);
                   }}
                 >
-                  Remove
+                  <T>Remove</T>
                   <Trash />
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -353,15 +355,19 @@ function OrgActionDialogs({
       <Dialog open={removing} onOpenChange={onRemovingChange}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Are you sure?</DialogTitle>
-            <DialogDescription>Are you sure you want to delete this org?</DialogDescription>
+            <DialogTitle>
+              <T>Are you sure?</T>
+            </DialogTitle>
+            <DialogDescription>
+              <T>Are you sure you want to delete this org?</T>
+            </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline">Cancel</Button>} />
+            <DialogClose render={<Button variant="outline"><T>Cancel</T></Button>} />
             <DialogClose
               render={
                 <Button onClick={() => onDelete?.(org.id)} variant="destructive">
-                  Delete
+                  <T>Delete</T>
                 </Button>
               }
             />

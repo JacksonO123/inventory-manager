@@ -1,4 +1,7 @@
+'use client';
+
 import { useId } from 'react';
+import { T } from 'gt-next';
 import { Org } from '../../../../types/types';
 import { Item } from './Item';
 import { Item as ItemType } from '../../../../types/types';
@@ -15,7 +18,11 @@ export function Items({ items, org, onEditSubmit, onDelete }: ItemsProps) {
 
   return (
     <div className="grid gap-6 grid-cols-[repeat(auto-fill,minmax(min(288px,100%),1fr))]">
-      {items.length === 0 && <span className="text-muted-foreground mt-8">No Items</span>}
+      {items.length === 0 && (
+        <span className="text-muted-foreground mt-8">
+          <T>No Items</T>
+        </span>
+      )}
       {items.map((item, index) => (
         <Item
           item={item}

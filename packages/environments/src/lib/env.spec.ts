@@ -1,6 +1,7 @@
 const mockDevSecrets = {
   inventory_db: {
     host: 'localhost',
+    directHost: 'localhost',
     port: '5432',
     dbName: 'inventory_db',
     username: 'dev_user',
@@ -19,6 +20,7 @@ const mockDevSecrets = {
 const mockStagingSecrets = {
   inventory_db: {
     host: 'staging-host',
+    directHost: 'staging-host',
     port: '5433',
     dbName: 'staging_db',
     username: 'staging_user',
@@ -37,6 +39,7 @@ const mockStagingSecrets = {
 const mockProdSecrets = {
   inventory_db: {
     host: 'prod-host',
+    directHost: 'prod-host',
     port: '5432',
     dbName: 'prod_db',
     username: 'prod_user',

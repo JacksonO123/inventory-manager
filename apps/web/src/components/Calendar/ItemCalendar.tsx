@@ -50,6 +50,7 @@ import { useAdmin } from '../../hooks/use-admin';
 import { tsr } from '../../server/tsr';
 import { tsrErrorMessage } from '../../utils/utils';
 import { ReservationActions } from './ReservationActions';
+import { T, Var, useGT } from 'gt-next';
 
 const DETAIL_PANEL_WIDTH = 288;
 const DETAIL_PANEL_GAP = 12;
@@ -61,6 +62,8 @@ const CLICK_JITTER_PX = 10;
 const CLICK_BOOKING_MINUTES = 30;
 // a reservation that has been picked on the calendar but not submitted yet (styled in style.css)
 const DRAFT_CLASS_NAME = 'event-draft';
+
+type GTFunction = (message: string, options?: Record<string, unknown>) => string;
 
 function positionDetailPanel(x: number, y: number, panelHeight: number) {
   const left = Math.min(
@@ -86,6 +89,19 @@ function isInsidePopupSurface(target: EventTarget | null): boolean {
   );
 }
 
+/**
+ * The server only sends a borrower's name to admins and to the borrower themselves, so a
+ * reservation without a name is someone else's booking seen by a regular member.
+ */
+function reservationTitle(
+  reservation: Pick<ReservationWithOptionalBorrowerName, 'borrowerName'>,
+  gt: GTFunction
+) {
+  return reservation.borrowerName !== undefined
+    ? gt("{name}'s reservation", { name: reservation.borrowerName })
+    : gt('Reserved');
+}
+
 type CalendarProps = React.ComponentProps<'div'> & {
   org: Org;
   itemId: number;
@@ -95,6 +111,7 @@ type CalendarProps = React.ComponentProps<'div'> & {
 export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarProps) {
   const session = authClient.useSession();
   const { admin, superAdmin } = useAdmin();
+  const gt = useGT();
   const { reservations, setTempReservation, tempReservation } = useReservationsFor(itemId);
   const { addReservation, fetchReservationsBetweenDates, updateReservation, deleteReservation } =
     useReservationCrudForItem(org.id, itemId);
@@ -143,8 +160,9 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
           ...res,
           title:
             res.id === tempReservation?.id
-              ? 'New reservation'
-              : reservationTitle(res) + (status === 'pending' ? ' (Waiting for approval)' : ''),
+              ? gt('New reservation')
+              : reservationTitle(res, gt) +
+                (status === 'pending' ? gt(' (Waiting for approval)') : ''),
           editable: mine,
           ...(mine ? {} : { color: OTHER_RESERVATION_COLOR })
         };
@@ -154,7 +172,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
         ].filter((name) => name !== null);
         return classNames.length > 0 ? { ...event, className: classNames.join(' ') } : event;
       });
-  }, [reservations, tempReservation, admin, superAdmin, userId]);
+  }, [reservations, tempReservation, admin, superAdmin, userId, gt]);
 
   const visibleRangeRef = useRef<{ start: Date; end: Date } | null>(null);
 
@@ -235,7 +253,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
     if (res.status === 'error') {
       toast.add({
         type: 'error',
-        title: res.error ?? 'Failed to add reservation'
+        title: res.error ?? gt('Failed to add reservation')
       });
     }
   }
@@ -348,8 +366,8 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
     return isValidMemberRes.status === 200
       ? isValidMemberRes.body.exists
         ? true
-        : 'Not a valid new member'
-      : tsrErrorMessage(isValidMemberRes.body, 'Failed to validate new member email');
+        : gt('Not a valid new member')
+      : tsrErrorMessage(isValidMemberRes.body, gt('Failed to validate new member email'));
   }
 
   return (
@@ -361,25 +379,29 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {tempReservation?.status === 'pending'
-                ? 'Request reservation?'
-                : 'Confirm reservation?'}
+              {tempReservation?.status === 'pending' ? (
+                <T>Request reservation?</T>
+              ) : (
+                <T>Confirm reservation?</T>
+              )}
             </DialogTitle>
             {tempReservation !== null && (
               <div className="flex flex-col gap-2 text-sm">
                 <p className="text-muted-foreground">
-                  {formatReservationRange(tempReservation)} (
+                  {formatReservationRange(tempReservation, gt)} (
                   {formatDuration(
                     tempReservation.start,
                     tempReservation.end,
-                    tempReservation.allDay
+                    tempReservation.allDay,
+                    gt
                   )}
                   )
                 </p>
                 {tempReservation.status === 'pending' && (
                   <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
-                    Reservations longer than {MAX_FREE_RESERVE_HOURS} hours need an admin to approve
-                    them. It will show as awaiting approval until then.
+                    <T>
+                      Reservations longer than <Var>{MAX_FREE_RESERVE_HOURS}</Var> hours need an admin to approve them.
+                    </T>
                   </p>
                 )}
               </div>
@@ -398,7 +420,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
         <div
           ref={detailRef}
           role="dialog"
-          aria-label="Reservation details"
+          aria-label={gt('Reservation details')}
           className="fixed z-50 grid gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10"
           style={{
             ...positionDetailPanel(
@@ -412,29 +434,39 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
           }}
         >
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-medium leading-tight">{reservationTitle(selected.reservation)}</h3>
+            <h3 className="font-medium leading-tight">
+              {reservationTitle(selected.reservation, gt)}
+            </h3>
             <button
               type="button"
               onClick={() => setSelected(null)}
-              aria-label="Close"
+              aria-label={gt('Close')}
               className="rounded p-0.5 text-muted-foreground hover:bg-muted"
             >
               <XIcon className="h-4 w-4" />
             </button>
           </div>
-          <p className="text-muted-foreground">{formatReservationRange(selected.reservation)}</p>
-          <p className="text-muted-foreground">Status: {selected.reservation.status}</p>
+          <p className="text-muted-foreground">
+            {formatReservationRange(selected.reservation, gt)}
+          </p>
+          <p className="text-muted-foreground">
+            <T>
+              Status: <Var>{selected.reservation.status}</Var>
+            </T>
+          </p>
           {liveItem !== undefined ? (
             <div className="flex flex-wrap gap-1.5">
               <Badge variant={liveItem.is_damaged ? 'destructive' : 'secondary'}>
-                {liveItem.is_damaged ? 'Damaged' : 'Not damaged'}
+                {liveItem.is_damaged ? <T>Damaged</T> : <T>Not damaged</T>}
               </Badge>
               <Badge variant={liveItem.is_available ? 'success' : 'destructive'}>
-                {liveItem.is_available ? 'Available' : 'Not available'}
+                {liveItem.is_available ? <T>Available</T> : <T>Not available</T>}
               </Badge>
             </div>
           ) : (
-            <p className="text-muted-foreground">This item is no longer in the organization.</p>
+            <p className="text-muted-foreground">
+              <T>This item is no longer in the organization.</T>
+            </p>
           )}
           {(admin || superAdmin) && liveItem !== undefined ? (
             <ReservationActions
@@ -452,7 +484,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
                 className="w-full"
                 disabled={deleting}
               >
-                Delete
+                <T>Delete</T>
               </Button>
             )
           )}
@@ -471,7 +503,9 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
       <Dialog open={confirmDelete} onOpenChange={(open) => !open && setConfirmDelete(false)}>
         <DialogContent ref={confirmDialogRef}>
           <DialogHeader>
-            <DialogTitle>Delete reservation?</DialogTitle>
+            <DialogTitle>
+              <T>Delete reservation?</T>
+            </DialogTitle>
             <div className="flex gap-4">
               <Button
                 variant="destructive"
@@ -479,7 +513,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
                 className="flex-1"
                 disabled={deleting}
               >
-                {deleting ? 'Deleting…' : 'Delete'}
+                {deleting ? <T>Deleting…</T> : <T>Delete</T>}
               </Button>
               <Button
                 onClick={() => setConfirmDelete(false)}
@@ -487,7 +521,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
                 className="flex-1"
                 disabled={deleting}
               >
-                Cancel
+                <T>Cancel</T>
               </Button>
             </div>
           </DialogHeader>
@@ -504,7 +538,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
       >
         {tempReservation === null ? (
           <p className="text-sm text-muted-foreground">
-            Click a time to start a reservation, or drag across the times you want.
+            <T>Click a time to start a reservation, or drag across the times you want.</T>
           </p>
         ) : (
           <div
@@ -513,20 +547,26 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
           >
             <div className="flex flex-col">
               <span className="font-medium">
-                New reservation: {formatReservationRange(tempReservation)} (
-                {formatDuration(tempReservation.start, tempReservation.end, tempReservation.allDay)}
+                <T>New reservation:</T>{' '}
+                {formatReservationRange(tempReservation, gt)} (
+                {formatDuration(
+                  tempReservation.start,
+                  tempReservation.end,
+                  tempReservation.allDay,
+                  gt
+                )}
                 )
               </span>
               <span className="text-muted-foreground">
-                Drag the block to move it, or pull its bottom edge to change the length.
+                <T>Drag the block to move it, or pull its bottom edge to change the length.</T>
               </span>
             </div>
             <div className="ml-auto flex gap-2">
               <Button variant="outline" size="sm" onClick={cancelDraft}>
-                Cancel
+                <T>Cancel</T>
               </Button>
               <Button size="sm" onClick={() => setConfirmingDraft(true)}>
-                Reserve
+                <T>Reserve</T>
               </Button>
             </div>
           </div>
@@ -577,22 +617,13 @@ type OrgItemCalendarSummaryProps = React.ComponentProps<'div'> & {
   visibleRangeRef: React.RefObject<{ start: Date; end: Date } | null>;
 };
 
-/**
- * The server only sends a borrower's name to admins and to the borrower themselves, so a
- * reservation without a name is someone else's booking seen by a regular member.
- */
-function reservationTitle(reservation: Pick<ReservationWithOptionalBorrowerName, 'borrowerName'>) {
-  return reservation.borrowerName !== undefined
-    ? `${reservation.borrowerName}'s reservation`
-    : 'Reserved';
-}
-
 export function OrgItemCalendarSummary({
   org,
   visibleRangeRef,
   ...props
 }: OrgItemCalendarSummaryProps) {
   const session = authClient.useSession();
+  const gt = useGT();
   const { items } = useItemsFor(org.id);
   const { editItemFields, setLentOut } = useItemCrudFor(org.id);
   const { reservations } = useReservations();
@@ -650,7 +681,7 @@ export function OrgItemCalendarSummary({
     const withResourceId = {
       ...reservation,
       resourceId: reservation.itemId + '',
-      title: reservationTitle(reservation),
+      title: reservationTitle(reservation, gt),
       ...(admin || superAdmin || reservation.borrower === userId
         ? {}
         : { color: OTHER_RESERVATION_COLOR })
@@ -698,7 +729,7 @@ export function OrgItemCalendarSummary({
         <div
           ref={detailRef}
           role="dialog"
-          aria-label="Reservation details"
+          aria-label={gt('Reservation details')}
           className="fixed z-50 grid gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10"
           style={{
             ...positionDetailPanel(
@@ -712,25 +743,33 @@ export function OrgItemCalendarSummary({
           }}
         >
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-medium leading-tight">{reservationTitle(selected.reservation)}</h3>
+            <h3 className="font-medium leading-tight">
+              {reservationTitle(selected.reservation, gt)}
+            </h3>
             <button
               type="button"
               onClick={() => setSelected(null)}
-              aria-label="Close"
+              aria-label={gt('Close')}
               className="rounded p-0.5 text-muted-foreground hover:bg-muted"
             >
               <XIcon className="h-4 w-4" />
             </button>
           </div>
-          <p className="text-muted-foreground">{formatReservationRange(selected.reservation)}</p>
-          <p className="text-muted-foreground">Status: {selected.reservation.status}</p>
+          <p className="text-muted-foreground">
+            {formatReservationRange(selected.reservation, gt)}
+          </p>
+          <p className="text-muted-foreground">
+            <T>
+              Status: <Var>{selected.reservation.status}</Var>
+            </T>
+          </p>
           {liveItem !== undefined && (
             <div className="flex flex-wrap gap-1.5">
               <Badge variant={liveItem.is_damaged ? 'destructive' : 'secondary'}>
-                {liveItem.is_damaged ? 'Damaged' : 'Not damaged'}
+                {liveItem.is_damaged ? <T>Damaged</T> : <T>Not damaged</T>}
               </Badge>
               <Badge variant={liveItem.is_available ? 'success' : 'destructive'}>
-                {liveItem.is_available ? 'Available' : 'Not available'}
+                {liveItem.is_available ? <T>Available</T> : <T>Not available</T>}
               </Badge>
             </div>
           )}

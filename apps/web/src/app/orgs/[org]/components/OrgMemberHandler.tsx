@@ -7,6 +7,7 @@ import { tsr } from '../../../../server/tsr';
 import { toast } from '../../../../components/ui/toast';
 import { tsrErrorMessage } from '../../../../utils/utils';
 import { useOrgMembersFor } from '../../../../hooks/use-org-members-for';
+import { useGT } from 'gt-next';
 
 type OrgMemberHandlerProps = {
   org: Org;
@@ -16,6 +17,7 @@ export function OrgMemberHandler({ org }: OrgMemberHandlerProps) {
   const { adminMembers, userMembers, setAdminMembers, setUserMembers } = useOrgMembersFor(org.id);
   const [addAdminMemberOpen, setAddAdminMemberOpen] = useState(false);
   const [addUserMemberOpen, setAddUserMemberOpen] = useState(false);
+  const gt = useGT();
 
   async function handleAddAdminMember(email: string) {
     setAdminMembers((prev) => [{ email, userId: '' }, ...prev]);
@@ -30,7 +32,7 @@ export function OrgMemberHandler({ org }: OrgMemberHandlerProps) {
       setAdminMembers((prev) => prev.filter((item) => item.email !== email));
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to add member')
+        title: tsrErrorMessage(res.body, gt('Failed to add member'))
       });
     } else {
       setAdminMembers((prev) =>
@@ -38,7 +40,7 @@ export function OrgMemberHandler({ org }: OrgMemberHandlerProps) {
       );
       toast.add({
         type: 'success',
-        title: 'Successfully added member'
+        title: gt('Successfully added member')
       });
     }
   }
@@ -56,12 +58,12 @@ export function OrgMemberHandler({ org }: OrgMemberHandlerProps) {
       setAdminMembers(before);
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to remove member')
+        title: tsrErrorMessage(res.body, gt('Failed to remove member'))
       });
     } else {
       toast.add({
         type: 'success',
-        title: 'Successfully removed member'
+        title: gt('Successfully removed member')
       });
     }
   }
@@ -75,8 +77,8 @@ export function OrgMemberHandler({ org }: OrgMemberHandlerProps) {
         ? true
         : isValidMemberRes.body.error !== undefined
           ? isValidMemberRes.body.error
-          : 'Not a valid new member'
-      : tsrErrorMessage(isValidMemberRes.body, 'Failed to validate new member email');
+          : gt('Not a valid new member')
+      : tsrErrorMessage(isValidMemberRes.body, gt('Failed to validate new member email'));
   }
 
   async function handleAddUserMember(email: string) {
@@ -92,7 +94,7 @@ export function OrgMemberHandler({ org }: OrgMemberHandlerProps) {
       setUserMembers((prev) => prev.filter((item) => item.email !== email));
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to add member')
+        title: tsrErrorMessage(res.body, gt('Failed to add member'))
       });
     } else {
       setUserMembers((prev) =>
@@ -100,7 +102,7 @@ export function OrgMemberHandler({ org }: OrgMemberHandlerProps) {
       );
       toast.add({
         type: 'success',
-        title: 'Successfully added member'
+        title: gt('Successfully added member')
       });
     }
   }
@@ -118,12 +120,12 @@ export function OrgMemberHandler({ org }: OrgMemberHandlerProps) {
       setUserMembers(before);
       toast.add({
         type: 'error',
-        title: tsrErrorMessage(res.body, 'Failed to remove member')
+        title: tsrErrorMessage(res.body, gt('Failed to remove member'))
       });
     } else {
       toast.add({
         type: 'success',
-        title: 'Successfully removed member'
+        title: gt('Successfully removed member')
       });
     }
   }
@@ -137,8 +139,8 @@ export function OrgMemberHandler({ org }: OrgMemberHandlerProps) {
         ? true
         : isValidMemberRes.body.error !== undefined
           ? isValidMemberRes.body.error
-          : 'Not a valid new member'
-      : tsrErrorMessage(isValidMemberRes.body, 'Failed to validate new member email');
+          : gt('Not a valid new member')
+      : tsrErrorMessage(isValidMemberRes.body, gt('Failed to validate new member email'));
   }
 
   return (
@@ -146,7 +148,7 @@ export function OrgMemberHandler({ org }: OrgMemberHandlerProps) {
       <OrgMembers
         className="flex-1 min-w-xs"
         members={adminMembers}
-        title="Admins"
+        title={gt('Admins')}
         addFormOpen={addAdminMemberOpen}
         memberType="admin"
         setAddFormOpen={setAddAdminMemberOpen}
@@ -157,7 +159,7 @@ export function OrgMemberHandler({ org }: OrgMemberHandlerProps) {
       <OrgMembers
         className="flex-1 min-w-xs"
         members={userMembers}
-        title="Users"
+        title={gt('Users')}
         addFormOpen={addUserMemberOpen}
         memberType="user"
         setAddFormOpen={setAddUserMemberOpen}

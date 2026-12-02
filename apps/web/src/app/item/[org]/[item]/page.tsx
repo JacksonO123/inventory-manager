@@ -7,6 +7,8 @@ import { z } from 'zod';
 import { PageHeader } from '../../../../components/PageHeader';
 import { PageWrapper } from '../../../../components/PageWrapper';
 import { ErrorCardPage } from '../../../../components/ErrorCardPage';
+import { getGT } from 'gt-next/server';
+import { T } from 'gt-next';
 import { extractBodyOrDefault, groupItems } from '../../../../utils/utils';
 import { InitOrgs } from '../../../../stores/client-helpers/InitOrgs';
 import { InitItems } from '../../../../stores/client-helpers/InitItems';
@@ -38,7 +40,11 @@ export default async function OrgPage({ params, searchParams }: OrgPageProps) {
   const itemIdParseRes = idSchema.safeParse(+itemIdString);
 
   if (!itemIdParseRes.success) {
-    return <div>Invalid item id</div>;
+    return (
+      <div>
+        <T>Invalid item id</T>
+      </div>
+    );
   }
 
   const session = await auth.api.getSession({ headers: await headers() });
@@ -56,7 +62,12 @@ export default async function OrgPage({ params, searchParams }: OrgPageProps) {
   ]);
 
   if (item.status !== 200 || org.status !== 200 || org.body.org === null) {
-    return <ErrorCardPage title="Item not found">That item could not be found</ErrorCardPage>;
+    const gt = await getGT();
+    return (
+      <ErrorCardPage title={gt('Item not found')}>
+        <T>That item could not be found</T>
+      </ErrorCardPage>
+    );
   }
 
   let orgs: Org[];

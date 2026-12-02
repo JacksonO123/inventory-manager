@@ -1,5 +1,6 @@
 import path from 'path';
 import type { NextConfig } from 'next';
+import { withGTConfig } from 'gt-next/config';
 
 const nextConfig: NextConfig = {
   // Next.js options go here
@@ -17,4 +18,4 @@ const nextConfig: NextConfig = {
   }
 };
 
-export default nextConfig;
+export default withGTConfig(nextConfig);

@@ -5,6 +5,15 @@ import { toast } from '../components/ui/toast';
 import { useReservations } from '../stores/reservations';
 import { ReservationWithOptionalBorrowerName } from '../types/types';
 
+// The hook calls useGT() (gt-next), which requires a <GTProvider> at the root of
+// the tree. In unit tests we render the hook in isolation, so we stub useGT to a
+// passthrough (source strings are returned unchanged) while preserving the rest
+// of the gt-next module.
+jest.mock('gt-next', () => ({
+  ...jest.requireActual('gt-next'),
+  useGT: () => (message: string) => message
+}));
+
 jest.mock('../server/tsr', () => ({
   tsr: {
     reservation: {

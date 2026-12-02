@@ -9,6 +9,7 @@ import { Items } from '../components/Items';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../../components/ui/dialog';
 import { useItemCrudFor } from '../../../../hooks/use-item-crud';
 import { useItemsFor } from '../../../../hooks/use-items-for';
+import { T } from 'gt-next';
 
 type ItemsManagerProps = {
   org: Org;
@@ -26,7 +27,9 @@ export function ItemsManager({ org, customActionBarRenderFn }: ItemsManagerProps
       <Dialog open={creatingItem} onOpenChange={setCreatingItem}>
         <DialogContent className="pr-4">
           <DialogHeader>
-            <DialogTitle>Create new Item</DialogTitle>
+            <DialogTitle>
+              <T>Create new Item</T>
+            </DialogTitle>
           </DialogHeader>
           <div className="w-full max-w-full">
             <ItemForm
@@ -45,7 +48,7 @@ export function ItemsManager({ org, customActionBarRenderFn }: ItemsManagerProps
       ) : (
         <div className="w-full p-4 rounded-md border flex gap-4 justify-end">
           <Button className="w-fit" onClick={() => setCreatingItem(true)}>
-            Create Item <Plus />
+            <T>Create Item</T> <Plus />
           </Button>
         </div>
       )}
