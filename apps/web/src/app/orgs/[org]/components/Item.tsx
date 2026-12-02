@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Org, Item as ItemType } from '../../../../types/types';
 import { ItemActions } from './ItemActions';
+import { Badge } from '../../../../components/ui/badge';
+import { T } from 'gt-next';
 import { cn } from 'cn';
 
 type ItemProps = {
@@ -17,7 +19,7 @@ export function Item({ item, org, onEditSubmit, onDelete }: ItemProps) {
       <Link href={`/item/${org.path}/${item.id}`} className="flex flex-col">
         <div
           className={cn(
-            'w-full h-36 max-h-36',
+            'relative z-10 w-full h-36 max-h-36 shadow-[0_0px_8px_-2px_rgba(0,0,0,0.25)]',
             item.svgDataUrl === null && 'bg-linear-to-br from-primary to-primary/50'
           )}
         >
@@ -37,6 +39,22 @@ export function Item({ item, org, onEditSubmit, onDelete }: ItemProps) {
           {showActions && <div className="size-9 shrink-0" aria-hidden="true" />}
         </div>
       </Link>
+      <div className="pointer-events-none absolute top-1 right-1 flex gap-1">
+        {item.is_damaged && (
+          <Badge variant="destructive" className="bg-red-300/70 text-black backdrop-blur-sm">
+            <T>Damaged</T>
+          </Badge>
+        )}
+        <Badge
+          variant={item.is_available ? 'success' : 'secondary'}
+          className={cn(
+            'backdrop-blur-sm bg-emerald-300 dark:text-black',
+            item.is_available && 'bg-green-500/40 text-black'
+          )}
+        >
+          {item.is_available ? <T>Available</T> : <T>Not available</T>}
+        </Badge>
+      </div>
       {showActions && (
         <div className="absolute bottom-1 right-1">
           <ItemActions item={item} onEditSubmit={onEditSubmit} onDelete={onDelete} />

@@ -158,6 +158,35 @@ describe('Reservation.update', () => {
     });
   });
 
+  it('includes the status in the update when one is provided', async () => {
+    const movedStart = new Date('2026-01-02T00:00:00Z');
+    const movedEnd = new Date('2026-01-02T01:00:00Z');
+    fakeDb.queue(
+      [], // no conflicts
+      [
+        {
+          id: 7,
+          orgId: 1,
+          itemId: 1,
+          status: 'pending',
+          start: movedStart,
+          end: movedEnd,
+          allDay: false,
+          borrower: 'u1'
+        }
+      ]
+    );
+
+    const reservation = await Reservation.update(1, 7, movedStart, movedEnd, 'pending');
+
+    expect(reservation?.values.status).toBe('pending');
+    expect(fakeDb.lastBuilder.set).toHaveBeenCalledWith({
+      start: movedStart,
+      end: movedEnd,
+      status: 'pending'
+    });
+  });
+
   it('throws a 404 when the reservation does not exist', async () => {
     fakeDb.queue(
       [], // no conflicts

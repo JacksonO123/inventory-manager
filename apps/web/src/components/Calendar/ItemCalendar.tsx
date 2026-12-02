@@ -483,6 +483,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
             <ReservationActions
               item={liveItem}
               reservationEnd={selected.reservation.end}
+              reservationStatus={selected.reservation.status}
               borrowerName={selected.reservation.borrowerName}
               borrowerEmail={selected.reservation.borrowerEmail}
               onSetLentOut={(isLentOut) => setLentOut(liveItem.id, isLentOut)}
@@ -551,12 +552,20 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
         }}
       >
         {!bookable ? (
-          <p
-            role="status"
-            className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-          >
-            <T>This item is damaged or unavailable, so it can&apos;t be reserved right now.</T>
-          </p>
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <p role="status" className="min-w-0 flex-1">
+              <T>This item is damaged or unavailable, so it can&apos;t be reserved right now.</T>
+            </p>
+            {liveItem !== undefined && (admin || superAdmin) && (
+              <Button
+                size="sm"
+                className="shrink-0"
+                onClick={() => editItemFields(liveItem.id, { is_available: true })}
+              >
+                <T>Set as available</T>
+              </Button>
+            )}
+          </div>
         ) : tempReservation === null ? (
           <p className="text-sm text-muted-foreground">
             <T>Click a time to start a reservation, or drag across the times you want.</T>
@@ -800,6 +809,7 @@ export function OrgItemCalendarSummary({
             <ReservationActions
               item={liveItem}
               reservationEnd={selected.reservation.end}
+              reservationStatus={selected.reservation.status}
               borrowerName={selected.reservation.borrowerName}
               borrowerEmail={selected.reservation.borrowerEmail}
               onSetLentOut={(isLentOut) => setLentOut(liveItem.id, isLentOut)}

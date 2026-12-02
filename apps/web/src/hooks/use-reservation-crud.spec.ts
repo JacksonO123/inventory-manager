@@ -71,7 +71,7 @@ describe('updateReservation', () => {
   });
 
   it('optimistically updates the store, calls the api, and toasts on success', async () => {
-    mockedUpdate.mockResolvedValue({ status: 200, body: { id: '5' } });
+    mockedUpdate.mockResolvedValue({ status: 200, body: { id: '5', status: 'accepted' } });
     const { result } = renderCrudHook();
 
     const newStart = new Date('2026-01-02T00:00:00Z');
@@ -88,9 +88,31 @@ describe('updateReservation', () => {
     });
     expect(useReservations.getState().reservations[itemId]![0]!.start).toBe(newStart);
     expect(useReservations.getState().reservations[itemId]![0]!.end).toBe(newEnd);
+    expect(useReservations.getState().reservations[itemId]![0]!.status).toBe('accepted');
     expect(mockedToastAdd).toHaveBeenCalledWith({
       type: 'success',
       title: 'Successfully updated reservation'
+    });
+  });
+
+  it('syncs the store to pending and toasts the approval notice when the update converts to a request', async () => {
+    mockedUpdate.mockResolvedValue({ status: 200, body: { id: '5', status: 'pending' } });
+    const { result } = renderCrudHook();
+
+    const newStart = new Date('2026-01-02T00:00:00Z');
+    const newEnd = new Date('2026-01-02T05:00:00Z');
+
+    let ok = false;
+    await act(async () => {
+      ok = await result.current.updateReservation('5', newStart, newEnd);
+    });
+
+    expect(ok).toBe(true);
+    expect(useReservations.getState().reservations[itemId]![0]!.status).toBe('pending');
+    expect(mockedToastAdd).toHaveBeenCalledWith({
+      type: 'success',
+      title: 'Reservation requested',
+      description: 'An admin needs to approve it before it is confirmed'
     });
   });
 

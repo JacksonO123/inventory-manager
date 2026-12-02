@@ -91,10 +91,24 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
       return false;
     }
 
-    toast.add({
-      type: 'success',
-      title: gt('Successfully updated reservation')
-    });
+    setReservations((reservations) =>
+      reservations.map((reservation) =>
+        reservation.id === reservationId ? { ...reservation, status: res.body.status } : reservation
+      )
+    );
+
+    if (res.body.status === 'pending') {
+      toast.add({
+        type: 'success',
+        title: gt('Reservation requested'),
+        description: gt('An admin needs to approve it before it is confirmed')
+      });
+    } else {
+      toast.add({
+        type: 'success',
+        title: gt('Successfully updated reservation')
+      });
+    }
 
     return true;
   }
