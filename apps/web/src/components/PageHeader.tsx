@@ -9,7 +9,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAdmin } from '../hooks/use-admin';
 import { Badge } from './ui/badge';
-import { T, LocaleSelector, useGT } from 'gt-next';
+import { T, useGT } from 'gt-next';
+import { LocaleDropdown } from './LocaleDropdown';
 import { SquareArrowUpRightExit } from 'lucide-react';
 
 export function PageHeader() {
@@ -54,7 +55,7 @@ export function PageHeader() {
           )}
       </div>
       <div className="flex gap-6 items-center text-md p-4">
-        <LocaleSelector />
+        <LocaleDropdown />
         {session.isPending ? (
           <LoadingSpinner className="size-8" />
         ) : session.data ? (
