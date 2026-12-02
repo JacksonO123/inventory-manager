@@ -33,7 +33,10 @@ export class User {
       .select({ user: user })
       .from(user)
       .innerJoin(orgTable, eq(orgTable.path, orgPath))
-      .innerJoin(orgMemberTable, eq(orgMemberTable.orgId, orgTable.id))
+      .innerJoin(
+        orgMemberTable,
+        and(eq(orgMemberTable.orgId, orgTable.id), eq(orgMemberTable.userId, user.id))
+      )
       .leftJoin(adminTable, eq(adminTable.userId, user.id))
       .leftJoin(superAdminTable, eq(superAdminTable.userId, user.id))
       .where(
