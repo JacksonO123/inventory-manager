@@ -5,6 +5,13 @@ import { db } from '../db';
 import { HttpError } from '../errors';
 import { PartialItem, Item as ItemType } from '../../types/types';
 
+export type RawItemRow = Omit<ItemType, 'svgDataUrl'> & { svg_data_url: string | null };
+
+export function rawItemRowToItem(row: RawItemRow): ItemType {
+  const { svg_data_url, ...rest } = row;
+  return { ...rest, svgDataUrl: svg_data_url };
+}
+
 export class Item {
   values: ItemType;
 
@@ -29,6 +36,7 @@ export class Item {
         id: itemTable.id,
         name: itemTable.name,
         description: itemTable.description,
+        svgDataUrl: itemTable.svgDataUrl,
         is_available: itemTable.is_available,
         is_lent_out: itemTable.is_lent_out,
         is_damaged: itemTable.is_damaged
@@ -95,13 +103,17 @@ export class Item {
   }
 
   static async getAllGroupByOrgs() {
-    return await db
+    const rows = await db
       .select({
         orgId: orgItemTable.orgId,
-        items: sql<ItemType[]>`coalesce(json_agg(${itemTable}.*), '[]'::json)`
+        items: sql<RawItemRow[]>`coalesce(json_agg(${itemTable}.*), '[]'::json)`
       })
       .from(itemTable)
       .innerJoin(orgItemTable, eq(orgItemTable.itemId, itemTable.id))
       .groupBy(orgItemTable.orgId);
+    return rows.map(({ orgId, items }) => ({
+      orgId,
+      items: items.map(rawItemRowToItem)
+    }));
   }
 }

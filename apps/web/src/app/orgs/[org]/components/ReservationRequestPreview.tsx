@@ -1,8 +1,8 @@
 import { ArrowRight, CalendarDays, Clock } from 'lucide-react';
 import Link from 'next/link';
-import { Org, Reservation, ReservationWithOptionalBorrowerName } from '../../../../types/types';
+import { Org, Reservation, ReservationWithOptionalBorrowerDetails } from '../../../../types/types';
 import { Button } from '../../../../components/ui/button';
-import { T, useGT } from 'gt-next';
+import { T, Var, useGT } from 'gt-next';
 import {
   formatDay,
   formatTime,
@@ -12,8 +12,9 @@ import {
 } from '../../../../utils/date';
 
 type ReservationRequestCardProps = {
-  req: ReservationWithOptionalBorrowerName;
+  req: ReservationWithOptionalBorrowerDetails;
   org: Org;
+  itemName?: string;
   onAccept: () => void;
   onReject: () => void;
 };
@@ -21,6 +22,7 @@ type ReservationRequestCardProps = {
 export function ReservationRequestCard({
   req,
   org,
+  itemName,
   onAccept,
   onReject
 }: ReservationRequestCardProps) {
@@ -29,6 +31,15 @@ export function ReservationRequestCard({
     <ReservationCard
       reservation={req}
       title={req.borrowerName ?? gt('Unknown')}
+      item={
+        <Link href={`/item/${org.path}/${req.itemId}`} className="hover:underline">
+          {itemName ?? (
+            <T>
+              Item <Var>{req.itemId}</Var>
+            </T>
+          )}
+        </Link>
+      }
       actions={
         <>
           <Link
@@ -54,12 +65,14 @@ export function ReservationRequestCard({
 type ReservationCardProps = {
   reservation: Reservation;
   title: React.ReactNode;
+  /** The item this reservation is for, rendered below the title */
+  item?: React.ReactNode;
   /** Rendered at the right of the title row, e.g. buttons or a status badge */
   actions?: React.ReactNode;
 };
 
 /** Date tile, title and time range for one reservation; shared by admin and member views */
-export function ReservationCard({ reservation: req, title, actions }: ReservationCardProps) {
+export function ReservationCard({ reservation: req, title, item, actions }: ReservationCardProps) {
   const single = sameDay(req.start, req.end);
   const gt = useGT();
 
@@ -75,6 +88,8 @@ export function ReservationCard({ reservation: req, title, actions }: Reservatio
           <h3 className="truncate font-medium">{title}</h3>
           {actions !== undefined && <div className="flex gap-2 items-center">{actions}</div>}
         </div>
+
+        {item !== undefined && <div className="truncate text-sm">{item}</div>}
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           {req.allDay ? (

@@ -11,6 +11,7 @@ const itemRow = {
   id: 1,
   name: 'HDMI cable',
   description: null,
+  svgDataUrl: null,
   is_available: true,
   is_lent_out: false,
   is_damaged: false
@@ -26,7 +27,13 @@ describe('Item.create', () => {
     fakeDb.queue([itemRow], [{ itemId: itemRow.id, orgId: 5 }]);
 
     const item = await Item.create(
-      { name: 'HDMI cable', description: null, is_available: true, is_damaged: false },
+      {
+        name: 'HDMI cable',
+        description: null,
+        svgDataUrl: null,
+        is_available: true,
+        is_damaged: false
+      },
       5
     );
 
@@ -40,6 +47,7 @@ describe('Item.create', () => {
     expect(tx.values).toHaveBeenNthCalledWith(1, {
       name: 'HDMI cable',
       description: null,
+      svgDataUrl: null,
       is_available: true,
       is_damaged: false
     });
@@ -49,7 +57,10 @@ describe('Item.create', () => {
   it('rejects when the partial item fails schema validation', async () => {
     // name is required (min 1 after trim); an empty name must be rejected before any db write.
     await expect(
-      Item.create({ name: '   ', description: null, is_available: true, is_damaged: false }, 5)
+      Item.create(
+        { name: '   ', description: null, svgDataUrl: null, is_available: true, is_damaged: false },
+        5
+      )
     ).rejects.toMatchObject({
       name: 'ZodError'
     });
@@ -76,14 +87,27 @@ describe('Item.getByIdAndOrgPath', () => {
 });
 
 describe('Item.getAllGroupByOrgs', () => {
-  it('returns the grouped rows', async () => {
+  it('returns the grouped rows, mapping the raw svg_data_url column to svgDataUrl', async () => {
+    // json_agg(itemTable.*) returns DB column names, so the SVG field is snake_case.
+    const rawItemRow = {
+      id: 1,
+      name: 'HDMI cable',
+      description: null,
+      svg_data_url: 'data:image/svg+xml;base64,abc',
+      is_available: true,
+      is_lent_out: false,
+      is_damaged: false
+    };
     const rows = [
-      { orgId: 1, items: [itemRow] },
+      { orgId: 1, items: [rawItemRow] },
       { orgId: 2, items: [] }
     ];
     fakeDb.queue(rows);
 
-    await expect(Item.getAllGroupByOrgs()).resolves.toEqual(rows);
+    await expect(Item.getAllGroupByOrgs()).resolves.toEqual([
+      { orgId: 1, items: [{ ...itemRow, svgDataUrl: 'data:image/svg+xml;base64,abc' }] },
+      { orgId: 2, items: [] }
+    ]);
   });
 });
 

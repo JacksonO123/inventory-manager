@@ -109,7 +109,7 @@ beforeEach(() => {
 describe('addReservation', () => {
   const event = { start, end, allDay: false, itemId: 1, orgId: 5, status: 'accepted' };
   const ids = { orgId: 5, itemId: 1 };
-  const selfUser = { values: { id: 'u1', name: 'Alice' } };
+  const selfUser = { values: { id: 'u1', name: 'Alice', email: 'a@b.com' } };
 
   beforeEach(() => {
     mockedIsMemberOfOrgById.mockResolvedValue(true);
@@ -176,12 +176,15 @@ describe('addReservation', () => {
       'u1',
       'pending'
     );
-    expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Alice' } });
+    expect(result).toEqual({
+      status: 200,
+      body: { id: '5', borrowerName: 'Alice', borrowerEmail: 'a@b.com' }
+    });
   });
 
   describe('too-long events for admins', () => {
     const longEnd = new Date('2026-01-01T05:00:00Z'); // 5h > 4h free limit
-    const otherUser = { values: { id: 'u2', name: 'Bob' } };
+    const otherUser = { values: { id: 'u2', name: 'Bob', email: 'other@b.com' } };
 
     it('lets an admin directly reserve a too-long event for another user', async () => {
       mockedIsAdmin.mockResolvedValue(true);
@@ -203,7 +206,10 @@ describe('addReservation', () => {
         'u2',
         'accepted'
       );
-      expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Bob' } });
+      expect(result).toEqual({
+        status: 200,
+        body: { id: '5', borrowerName: 'Bob', borrowerEmail: 'other@b.com' }
+      });
     });
 
     it('lets a super admin directly reserve a too-long event for another user', async () => {
@@ -221,7 +227,10 @@ describe('addReservation', () => {
         req
       });
 
-      expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Bob' } });
+      expect(result).toEqual({
+        status: 200,
+        body: { id: '5', borrowerName: 'Bob', borrowerEmail: 'other@b.com' }
+      });
     });
 
     it('requires an admin to send a request for a too-long event on themselves', async () => {
@@ -278,7 +287,10 @@ describe('addReservation', () => {
 
     expect(mockedGetByEmail).toHaveBeenCalledWith('a@b.com');
     expect(mockedReservation.create).toHaveBeenCalledWith(event, 'u1', 'accepted');
-    expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Alice' } });
+    expect(result).toEqual({
+      status: 200,
+      body: { id: '5', borrowerName: 'Alice', borrowerEmail: 'a@b.com' }
+    });
   });
 
   it('returns 409 when the reservation overlaps an existing one', async () => {
@@ -319,13 +331,18 @@ describe('addReservation', () => {
       });
 
       expect(mockedReservation.create).toHaveBeenCalledWith(event, 'u1', 'accepted');
-      expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Alice' } });
+      expect(result).toEqual({
+        status: 200,
+        body: { id: '5', borrowerName: 'Alice', borrowerEmail: 'a@b.com' }
+      });
     });
 
     it('books under the matching user when the session user is an admin', async () => {
       mockedIsAdmin.mockResolvedValue(true);
       mockedIsSuperAdmin.mockResolvedValue(false);
-      mockedGetByEmail.mockResolvedValue({ values: { id: 'u2', name: 'Bob' } });
+      mockedGetByEmail.mockResolvedValue({
+        values: { id: 'u2', name: 'Bob', email: 'other@b.com' }
+      });
       mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
 
       const result = await routes.addReservation({
@@ -335,13 +352,18 @@ describe('addReservation', () => {
 
       expect(mockedGetByEmail).toHaveBeenCalledWith('other@b.com');
       expect(mockedReservation.create).toHaveBeenCalledWith(event, 'u2', 'accepted');
-      expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Bob' } });
+      expect(result).toEqual({
+        status: 200,
+        body: { id: '5', borrowerName: 'Bob', borrowerEmail: 'other@b.com' }
+      });
     });
 
     it('books under the matching user when the session user is a super admin', async () => {
       mockedIsAdmin.mockResolvedValue(false);
       mockedIsSuperAdmin.mockResolvedValue(true);
-      mockedGetByEmail.mockResolvedValue({ values: { id: 'u2', name: 'Bob' } });
+      mockedGetByEmail.mockResolvedValue({
+        values: { id: 'u2', name: 'Bob', email: 'other@b.com' }
+      });
       mockedReservation.create.mockResolvedValue({ values: { id: '5' } });
 
       const result = await routes.addReservation({
@@ -350,7 +372,10 @@ describe('addReservation', () => {
       });
 
       expect(mockedReservation.create).toHaveBeenCalledWith(event, 'u2', 'accepted');
-      expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Bob' } });
+      expect(result).toEqual({
+        status: 200,
+        body: { id: '5', borrowerName: 'Bob', borrowerEmail: 'other@b.com' }
+      });
     });
 
     it('returns 401 when a non-admin books for another user', async () => {
@@ -408,12 +433,17 @@ describe('addReservation', () => {
         req
       });
 
-      expect(result).toEqual({ status: 200, body: { id: '5', borrowerName: 'Alice' } });
+      expect(result).toEqual({
+        status: 200,
+        body: { id: '5', borrowerName: 'Alice', borrowerEmail: 'a@b.com' }
+      });
     });
 
     it('returns 400 when an admin books for a user outside the org', async () => {
       mockedIsAdmin.mockResolvedValue(true);
-      mockedGetByEmail.mockResolvedValue({ values: { id: 'u2', name: 'Bob' } });
+      mockedGetByEmail.mockResolvedValue({
+        values: { id: 'u2', name: 'Bob', email: 'other@b.com' }
+      });
       mockedIsMemberOfOrgById.mockImplementation(async (userId: string) => userId === 'u1');
 
       const result = await routes.addReservation({

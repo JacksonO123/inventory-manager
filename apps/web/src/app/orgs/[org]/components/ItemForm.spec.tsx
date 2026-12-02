@@ -30,6 +30,7 @@ describe('ItemForm', () => {
       expect(onSave).toHaveBeenCalledWith({
         name: 'HDMI cable',
         description: null,
+        svgDataUrl: null,
         is_available: true,
         is_damaged: false
       })
@@ -47,6 +48,7 @@ describe('ItemForm', () => {
       expect(onSave).toHaveBeenCalledWith({
         name: 'HDMI cable',
         description: null,
+        svgDataUrl: null,
         is_available: true,
         is_damaged: true
       })
@@ -64,6 +66,7 @@ describe('ItemForm', () => {
       expect(onSave).toHaveBeenCalledWith({
         name: 'HDMI cable',
         description: null,
+        svgDataUrl: null,
         is_available: false,
         is_damaged: false
       })
@@ -73,6 +76,7 @@ describe('ItemForm', () => {
     const existingItem = {
       name: 'HDMI cable',
       description: null,
+      svgDataUrl: null,
       is_available: false,
       is_damaged: true
     };

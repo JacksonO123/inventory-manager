@@ -1,4 +1,4 @@
-import { ReservationWithOptionalBorrowerName } from '../types/types';
+import { ReservationWithOptionalBorrowerDetails } from '../types/types';
 
 type GTFunction = (message: string, options?: Record<string, unknown>) => string;
 
@@ -57,7 +57,7 @@ export function formatDuration(start: Date, end: Date, allDay: boolean, gt: GTFu
 }
 
 export function formatReservationRange(
-  res: Pick<ReservationWithOptionalBorrowerName, 'start' | 'end' | 'allDay'>,
+  res: Pick<ReservationWithOptionalBorrowerDetails, 'start' | 'end' | 'allDay'>,
   gt: GTFunction
 ) {
   const { start, end, allDay } = res;

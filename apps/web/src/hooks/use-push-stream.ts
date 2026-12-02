@@ -14,7 +14,7 @@ import type {
   Item,
   Org,
   PartialAdminAndEmail,
-  ReservationWithOptionalBorrowerName
+  ReservationWithOptionalBorrowerDetails
 } from '../types/types';
 import { tsr } from '../server/tsr';
 import { env } from '../env';
@@ -23,9 +23,9 @@ const RECONNECT_BASE_MS = 1000;
 const RECONNECT_MAX_MS = 15000;
 
 function upsertReservation(
-  prev: ReservationWithOptionalBorrowerName[],
-  next: ReservationWithOptionalBorrowerName
-): ReservationWithOptionalBorrowerName[] {
+  prev: ReservationWithOptionalBorrowerDetails[],
+  next: ReservationWithOptionalBorrowerDetails
+): ReservationWithOptionalBorrowerDetails[] {
   const index = prev.findIndex((reservation) => reservation.id === next.id);
   if (index === -1) return [...prev, next];
   const copy = [...prev];

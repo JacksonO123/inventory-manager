@@ -1,5 +1,5 @@
 import { reservationTable, orgTable, user } from '@invm/inventory-db-utils';
-import { ReservationWithOptionalBorrowerName, PartialReservation } from '../../types/types';
+import { ReservationWithOptionalBorrowerDetails, PartialReservation } from '../../types/types';
 import { db } from '../db';
 import { HttpError } from '../errors';
 import { z } from 'zod';
@@ -11,9 +11,9 @@ function overlapsWindow(start: Date, end: Date) {
 }
 
 export class Reservation {
-  values: ReservationWithOptionalBorrowerName;
+  values: ReservationWithOptionalBorrowerDetails;
 
-  constructor(values: ReservationWithOptionalBorrowerName) {
+  constructor(values: ReservationWithOptionalBorrowerDetails) {
     this.values = values;
   }
 
@@ -167,7 +167,8 @@ export class Reservation {
     const res = await db
       .select({
         reservations: reservationTable,
-        borrowerName: user.name
+        borrowerName: user.name,
+        borrowerEmail: user.email
       })
       .from(reservationTable)
       .leftJoin(user, eq(reservationTable.borrower, user.id))
@@ -179,9 +180,10 @@ export class Reservation {
         )
       );
 
-    return res.map(({ reservations, borrowerName }) => ({
+    return res.map(({ reservations, borrowerName, borrowerEmail }) => ({
       ...reservations,
-      borrowerName: borrowerName ?? undefined
+      borrowerName: borrowerName ?? undefined,
+      borrowerEmail: borrowerEmail ?? undefined
     }));
   }
 
@@ -194,7 +196,8 @@ export class Reservation {
     const res = await db
       .select({
         reservations: reservationTable,
-        borrowerName: user.name
+        borrowerName: user.name,
+        borrowerEmail: user.email
       })
       .from(reservationTable)
       .leftJoin(user, eq(reservationTable.borrower, user.id))
@@ -207,25 +210,31 @@ export class Reservation {
         )
       );
 
-    return res.map(({ reservations, borrowerName }) => ({
+    return res.map(({ reservations, borrowerName, borrowerEmail }) => ({
       ...reservations,
-      borrowerName: borrowerName ?? undefined
+      borrowerName: borrowerName ?? undefined,
+      borrowerEmail: borrowerEmail ?? undefined
     }));
   }
 
   static async getAllByOrgPath(orgPath: string) {
     const res = await db
-      .select({ reservation: reservationTable, borrowerName: user.name })
+      .select({
+        reservation: reservationTable,
+        borrowerName: user.name,
+        borrowerEmail: user.email
+      })
       .from(reservationTable)
       .innerJoin(orgTable, and(eq(reservationTable.orgId, orgTable.id), eq(orgTable.path, orgPath)))
       .leftJoin(user, eq(reservationTable.borrower, user.id))
       .where(ne(reservationTable.status, 'canceled'));
     return res.map(
-      ({ reservation, borrowerName }) =>
+      ({ reservation, borrowerName, borrowerEmail }) =>
         new Reservation({
           ...reservation,
           id: reservation.id + '',
-          borrowerName: borrowerName ?? undefined
+          borrowerName: borrowerName ?? undefined,
+          borrowerEmail: borrowerEmail ?? undefined
         })
     );
   }

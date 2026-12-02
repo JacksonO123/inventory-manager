@@ -1,0 +1,1 @@
+ALTER TABLE "item" ADD COLUMN "svg_data_url" text;

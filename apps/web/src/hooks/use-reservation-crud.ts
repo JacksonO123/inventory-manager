@@ -1,6 +1,10 @@
 import { toast } from '../components/ui/toast';
 import { dedupeReservations, tsrErrorMessage } from '../utils/utils';
-import { Reservation, ReservationWithOptionalBorrowerName, ServerErrorRes } from '../types/types';
+import {
+  Reservation,
+  ReservationWithOptionalBorrowerDetails,
+  ServerErrorRes
+} from '../types/types';
 import { tsr } from '../server/tsr';
 import { useReservationsFor } from './use-reservations-for';
 import { useReservations } from '../stores/reservations';
@@ -146,7 +150,7 @@ export function useReservationCrudForItem(orgId: number, itemId: number) {
             acc[curr.id] = curr;
             return acc;
           },
-          {} as Record<string, ReservationWithOptionalBorrowerName>
+          {} as Record<string, ReservationWithOptionalBorrowerDetails>
         )
       )
     );
@@ -180,12 +184,12 @@ export function useReservationCrudForOrg(orgId: number) {
     const fetchedReservations = fetched.body;
 
     setReservations((prev) => {
-      const fetchedByItem: Record<number, ReservationWithOptionalBorrowerName[]> = {};
+      const fetchedByItem: Record<number, ReservationWithOptionalBorrowerDetails[]> = {};
       for (const reservation of fetchedReservations) {
         (fetchedByItem[reservation.itemId] ??= []).push(reservation);
       }
 
-      const next: Record<number, ReservationWithOptionalBorrowerName[]> = { ...prev };
+      const next: Record<number, ReservationWithOptionalBorrowerDetails[]> = { ...prev };
       for (const [itemId, itemReservations] of Object.entries(fetchedByItem)) {
         const id = Number(itemId);
         next[id] = dedupeReservations([...(next[id] ?? []), ...itemReservations]);
@@ -220,7 +224,7 @@ export function useReservationCrudForOrg(orgId: number) {
 
   // soft cancel (the row stays with status canceled), used for admin rejects and member cancels
   async function setCanceled(
-    reservation: Pick<ReservationWithOptionalBorrowerName, 'itemId' | 'id' | 'status'>
+    reservation: Pick<ReservationWithOptionalBorrowerDetails, 'itemId' | 'id' | 'status'>
   ) {
     const { itemId, id, status: prevStatus } = reservation;
     setStatus(itemId, id, 'canceled');

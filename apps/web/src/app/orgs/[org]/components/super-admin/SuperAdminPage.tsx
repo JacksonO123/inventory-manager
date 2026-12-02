@@ -1,6 +1,6 @@
 import { Separator } from '../../../../../components/ui/separator';
 import { tsrFactory } from '../../../../../server/tsr-factory';
-import { Org, ReservationWithOptionalBorrowerName } from '../../../../../types/types';
+import { Org, ReservationWithOptionalBorrowerDetails } from '../../../../../types/types';
 import { OrgMemberHandler } from '../OrgMemberHandler';
 import { CalendarAndItemsTabGroup } from '../CalendarAndItemsTabGroup';
 import { InitOrgs } from '../../../../../stores/client-helpers/InitOrgs';
@@ -49,7 +49,7 @@ export async function SuperAdminPage({ org }: SuperAdminPageProps) {
       acc[curr.itemId] = arr;
       return acc;
     },
-    {} as Record<number, ReservationWithOptionalBorrowerName[]>
+    {} as Record<number, ReservationWithOptionalBorrowerDetails[]>
   );
 
   return (

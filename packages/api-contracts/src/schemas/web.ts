@@ -4,6 +4,7 @@ export const itemSchema = z.object({
   id: z.number().int().gte(0),
   name: z.string().trim().min(1),
   description: z.string().trim().min(1).nullable(),
+  svgDataUrl: z.string().trim().min(1).nullable(),
   is_available: z.boolean(),
   is_lent_out: z.boolean(),
   is_damaged: z.boolean()
@@ -67,7 +68,10 @@ export const unrefinedReservationSchema = z.object({
 });
 
 export const reservationSchema = unrefinedReservationSchema
-  .extend({ borrowerName: z.string().optional() })
+  .extend({
+    borrowerName: z.string().optional(),
+    borrowerEmail: z.string().email().optional()
+  })
   .refine((obj) => obj.start < obj.end, {
     message: 'End date must be after start date'
   });
