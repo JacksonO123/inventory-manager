@@ -175,6 +175,8 @@ describe('isValidAdminEmail', () => {
 
   it('reports success for a plain user', async () => {
     mockedUser.getByEmail.mockResolvedValue({ values: { id: 'u2', email: 'u2@b.com' } });
+    // First call: session check. Second call: the queried user (a plain user).
+    mockedSuperAdmin.isSuperAdmin.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
     mockedAdmin.isAdmin.mockResolvedValue(false);
 
     const result = await routes.isValidAdminEmail({ body: { email: 'u2@b.com' }, req });

@@ -49,7 +49,7 @@ jest.mock('../model/User', () => ({
 }));
 jest.mock('../model/Admin', () => ({ Admin: { isAdmin: jest.fn() } }));
 jest.mock('../model/Item', () => ({
-  Item: { isInOrg: jest.fn(), edit: jest.fn(), getOrgId: jest.fn() }
+  Item: { isInOrg: jest.fn(), edit: jest.fn(), getOrgId: jest.fn(), getByReservationId: jest.fn() }
 }));
 
 const mockedGetSession = (auth as unknown as { api: { getSession: jest.Mock } }).api.getSession;
@@ -73,6 +73,8 @@ const mockedGetByEmail = (User as unknown as { getByEmail: jest.Mock }).getByEma
 const mockedIsInOrg = (Item as unknown as { isInOrg: jest.Mock }).isInOrg;
 const mockedItemEdit = (Item as unknown as { edit: jest.Mock }).edit;
 const mockedItemGetOrgId = (Item as unknown as { getOrgId: jest.Mock }).getOrgId;
+const mockedItemGetByReservationId = (Item as unknown as { getByReservationId: jest.Mock })
+  .getByReservationId;
 
 const session = { user: { id: 'u1', email: 'a@b.com' } };
 const req = { headers: {} } as unknown as Request;
@@ -1043,6 +1045,10 @@ describe('getStreamToken', () => {
 
 describe('checkOut', () => {
   const reservation = { values: { id: '5', itemId: 1, borrower: 'u1', status: 'accepted' } };
+
+  beforeEach(() => {
+    mockedItemGetByReservationId.mockResolvedValue({ values: { id: 1, is_available: true } });
+  });
 
   it('returns 401 when there is no session', async () => {
     mockedGetSession.mockResolvedValue(null);
