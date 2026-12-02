@@ -1,4 +1,3 @@
-import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { z } from 'zod';
 import { CheckCircle2, XCircle } from 'lucide-react';
@@ -12,6 +11,7 @@ import { PageContentWrapper } from '../../../components/PageContentWrapper';
 import { BackLink } from '../../../components/BackLink';
 import { Card, CardContent } from '../../../components/ui/card';
 import { QrCode } from '../../../components/Calendar/QrCode';
+import { QrVerifyLogin } from './components/QrVerifyLogin';
 import { tsrErrorMessage } from '../../../utils/utils';
 
 export const dynamic = 'force-dynamic';
@@ -30,12 +30,23 @@ type Result =
 export default async function QrVerifyPage({ params }: PageProps) {
   const { code } = await params;
   const nextHeaders = await headers();
-  const [session, gt] = await Promise.all([
-    auth.api.getSession({ headers: nextHeaders }),
-    getGT()
-  ]);
+  const [session, gt] = await Promise.all([auth.api.getSession({ headers: nextHeaders }), getGT()]);
   if (session === null) {
-    redirect('/');
+    return (
+      <PageWrapper>
+        <PageHeader />
+        <PageContentWrapper>
+          <Card className="min-w-xl">
+            <CardContent className="flex flex-col items-center gap-6 py-16 text-center">
+              <QrVerifyLogin code={code} />
+              <BackLink href="/">
+                <T>Dashboard</T>
+              </BackLink>
+            </CardContent>
+          </Card>
+        </PageContentWrapper>
+      </PageWrapper>
+    );
   }
 
   const parsed = codeSchema.safeParse(code);
@@ -83,7 +94,8 @@ export default async function QrVerifyPage({ params }: PageProps) {
                   </h1>
                   <p className="text-sm text-muted-foreground">
                     <T>
-                      This reservation belongs to someone else. The borrower can scan this code to check the item out.
+                      This reservation belongs to someone else. The borrower can scan this code to
+                      check the item out.
                     </T>
                   </p>
                 </div>
