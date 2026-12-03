@@ -1,0 +1,785 @@
+[
+  {
+    "id": "try-again",
+    "jsx": "<T>Try again</T>",
+    "source": "Try again"
+  },
+  {
+    "id": "dashboard",
+    "jsx": "<T>Dashboard</T>",
+    "source": "Dashboard"
+  },
+  {
+    "id": "inventory-manager",
+    "jsx": "<T>Inventory Manager</T>",
+    "source": "Inventory Manager"
+  },
+  {
+    "id": "super-admin",
+    "jsx": "<T>Super Admin</T>",
+    "source": "Super Admin"
+  },
+  {
+    "id": "admin",
+    "jsx": "<T>Admin</T>",
+    "source": "Admin"
+  },
+  {
+    "id": "manage-admins",
+    "jsx": "<T>Manage Admins</T>",
+    "source": "Manage Admins"
+  },
+  {
+    "id": "back-link",
+    "jsx": "<T>\n  Back to <Var>{children}</Var>\n</T>",
+    "bindings": {
+      "children": "X"
+    },
+    "source": [
+      "Back to ",
+      {
+        "i": 1,
+        "k": "_gt_value_1",
+        "v": "v"
+      }
+    ]
+  },
+  {
+    "id": "remove-member",
+    "jsx": "<T>\n  This will remove <Var>{member.email}</Var> from the organization.\n</T>",
+    "bindings": {
+      "member": {
+        "email": "a@b.com"
+      }
+    },
+    "source": [
+      "This will remove ",
+      {
+        "i": 1,
+        "k": "_gt_value_1",
+        "v": "v"
+      },
+      " from the organization."
+    ]
+  },
+  {
+    "id": "enter-email-org",
+    "jsx": "<T>\n  Enter email of new{' '}\n  <span className=\"text-primary font-bold\">\n    Org <Var>{memberName}</Var>\n  </span>\n</T>",
+    "bindings": {
+      "memberName": "alice"
+    },
+    "source": [
+      "Enter email of new",
+      " ",
+      {
+        "t": "span",
+        "i": 1,
+        "c": [
+          "Org ",
+          {
+            "i": 2,
+            "k": "_gt_value_2",
+            "v": "v"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "enter-email-admin",
+    "jsx": "<T>\n  Enter email of new{' '}\n  <span className=\"text-primary font-bold\">\n    <Var>{adminType === 'super' ? gt('super admin') : gt('admin')}</Var>\n  </span>\n</T>",
+    "bindings": {
+      "adminType": "super"
+    },
+    "source": [
+      "Enter email of new",
+      " ",
+      {
+        "t": "span",
+        "i": 1,
+        "c": {
+          "i": 2,
+          "k": "_gt_value_2",
+          "v": "v"
+        }
+      }
+    ]
+  },
+  {
+    "id": "for-university-clubs-and-residence-halls",
+    "jsx": "<T>For university clubs and residence halls</T>",
+    "source": "For university clubs and residence halls"
+  },
+  {
+    "id": "borrow-what-your-campus-already-owns",
+    "jsx": "<T>Borrow what your campus already owns.</T>",
+    "source": "Borrow what your campus already owns."
+  },
+  {
+    "id": "inventory-manager-keeps-track-of-every-item-your-c",
+    "jsx": "<T>Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.</T>",
+    "source": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat."
+  },
+  {
+    "id": "see-how-it-works",
+    "jsx": "<T>See how it works</T>",
+    "source": "See how it works"
+  },
+  {
+    "id": "items",
+    "jsx": "<T>Items</T>",
+    "source": "Items"
+  },
+  {
+    "id": "4-organizations",
+    "jsx": "<T>4 organizations</T>",
+    "source": "4 organizations"
+  },
+  {
+    "id": "portable-projector",
+    "jsx": "<T>Portable projector</T>",
+    "source": "Portable projector"
+  },
+  {
+    "id": "accepted",
+    "jsx": "<T>Accepted</T>",
+    "source": "Accepted"
+  },
+  {
+    "id": "pending",
+    "jsx": "<T>Pending</T>",
+    "source": "Pending"
+  },
+  {
+    "id": "ready-to-borrow-something",
+    "jsx": "<T>Ready to borrow something?</T>",
+    "source": "Ready to borrow something?"
+  },
+  {
+    "id": "sign-in-with-your-google-account-to-see-the-items",
+    "jsx": "<T>Sign in with your Google account to see the items and organizations you have access to.</T>",
+    "source": "Sign in with your Google account to see the items and organizations you have access to."
+  },
+  {
+    "id": "get-started",
+    "jsx": "<T>Get started</T>",
+    "source": "Get started"
+  },
+  {
+    "id": "sign-in-with-google",
+    "jsx": "<T>Sign in with Google</T>",
+    "source": "Sign in with Google"
+  },
+  {
+    "id": "done",
+    "jsx": "<T>Done</T>",
+    "source": "Done"
+  },
+  {
+    "id": "edit-orgs",
+    "jsx": "<T>Edit orgs</T>",
+    "source": "Edit orgs"
+  },
+  {
+    "id": "there-was-a-problem-requesting-your-admin-status",
+    "jsx": "<T>There was a problem requesting your admin status</T>",
+    "source": "There was a problem requesting your admin status"
+  },
+  {
+    "id": "whoops-looks-like-something-went-wrong",
+    "jsx": "<T>Whoops, looks like something went wrong.</T>",
+    "source": "Whoops, looks like something went wrong."
+  },
+  {
+    "id": "invalid-item-id",
+    "jsx": "<T>Invalid item id</T>",
+    "source": "Invalid item id"
+  },
+  {
+    "id": "that-item-could-not-be-found",
+    "jsx": "<T>That item could not be found</T>",
+    "source": "That item could not be found"
+  },
+  {
+    "id": "calendar",
+    "jsx": "<T>Calendar</T>",
+    "source": "Calendar"
+  },
+  {
+    "id": "reservation-requests",
+    "jsx": "<T>Reservation Requests</T>",
+    "source": "Reservation Requests"
+  },
+  {
+    "id": "create-item",
+    "jsx": "<T>Create Item</T>",
+    "source": "Create Item"
+  },
+  {
+    "id": "no-reservation-requests-yet",
+    "jsx": "<T>No reservation requests yet</T>",
+    "source": "No reservation requests yet"
+  },
+  {
+    "id": "edit",
+    "jsx": "<T>Edit</T>",
+    "source": "Edit"
+  },
+  {
+    "id": "remove",
+    "jsx": "<T>Remove</T>",
+    "source": "Remove"
+  },
+  {
+    "id": "are-you-sure",
+    "jsx": "<T>Are you sure?</T>",
+    "source": "Are you sure?"
+  },
+  {
+    "id": "are-you-sure-you-want-to-delete-this-item",
+    "jsx": "<T>Are you sure you want to delete this item?</T>",
+    "source": "Are you sure you want to delete this item?"
+  },
+  {
+    "id": "cancel",
+    "jsx": "<T>Cancel</T>",
+    "source": "Cancel"
+  },
+  {
+    "id": "delete",
+    "jsx": "<T>Delete</T>",
+    "source": "Delete"
+  },
+  {
+    "id": "edit-item",
+    "jsx": "<T>Edit Item</T>",
+    "source": "Edit Item"
+  },
+  {
+    "id": "name",
+    "jsx": "<T>Name</T>",
+    "source": "Name"
+  },
+  {
+    "id": "description-optional",
+    "jsx": "<T>Description (optional)</T>",
+    "source": "Description (optional)"
+  },
+  {
+    "id": "saving",
+    "jsx": "<T>Saving...</T>",
+    "source": "Saving..."
+  },
+  {
+    "id": "save",
+    "jsx": "<T>Save</T>",
+    "source": "Save"
+  },
+  {
+    "id": "no-items",
+    "jsx": "<T>No Items</T>",
+    "source": "No Items"
+  },
+  {
+    "id": "create-new-item",
+    "jsx": "<T>Create new Item</T>",
+    "source": "Create new Item"
+  },
+  {
+    "id": "remove-member",
+    "jsx": "<T>Remove member?</T>",
+    "source": "Remove member?"
+  },
+  {
+    "id": "yes",
+    "jsx": "<T>Yes</T>",
+    "source": "Yes"
+  },
+  {
+    "id": "view",
+    "jsx": "<T>View</T>",
+    "source": "View"
+  },
+  {
+    "id": "reject",
+    "jsx": "<T>Reject</T>",
+    "source": "Reject"
+  },
+  {
+    "id": "accept",
+    "jsx": "<T>Accept</T>",
+    "source": "Accept"
+  },
+  {
+    "id": "all-day",
+    "jsx": "<T>all day</T>",
+    "source": "all day"
+  },
+  {
+    "id": "there-was-an-error-while-fetching-the-orgs-you-bel",
+    "jsx": "<T>There was an error while fetching the orgs you belong to</T>",
+    "source": "There was an error while fetching the orgs you belong to"
+  },
+  {
+    "id": "you-are-not-a-member-of-an-organization-at",
+    "jsx": "<T>You are not a member of an organization at</T>",
+    "source": "You are not a member of an organization at"
+  },
+  {
+    "id": "no-upcoming-reservations-pick-an-item-from-the-it",
+    "jsx": "<T>No upcoming reservations. Pick an item from the Items tab to reserve it.</T>",
+    "source": "No upcoming reservations. Pick an item from the Items tab to reserve it."
+  },
+  {
+    "id": "awaiting-approval",
+    "jsx": "<T>Awaiting approval</T>",
+    "source": "Awaiting approval"
+  },
+  {
+    "id": "canceled",
+    "jsx": "<T>Canceled</T>",
+    "source": "Canceled"
+  },
+  {
+    "id": "confirmed",
+    "jsx": "<T>Confirmed</T>",
+    "source": "Confirmed"
+  },
+  {
+    "id": "cancel-this-reservation",
+    "jsx": "<T>Cancel this reservation?</T>",
+    "source": "Cancel this reservation?"
+  },
+  {
+    "id": "the-item-will-be-free-for-others-to-book",
+    "jsx": "<T>The item will be free for others to book.</T>",
+    "source": "The item will be free for others to book."
+  },
+  {
+    "id": "keep-it",
+    "jsx": "<T>Keep it</T>",
+    "source": "Keep it"
+  },
+  {
+    "id": "cancel-reservation",
+    "jsx": "<T>Cancel reservation</T>",
+    "source": "Cancel reservation"
+  },
+  {
+    "id": "my-reservations",
+    "jsx": "<T>My Reservations</T>",
+    "source": "My Reservations"
+  },
+  {
+    "id": "pick-an-item-to-see-when-it-is-free-and-reserve-it",
+    "jsx": "<T>Pick an item to see when it is free and reserve it.</T>",
+    "source": "Pick an item to see when it is free and reserve it."
+  },
+  {
+    "id": "there-was-an-error-while-fetching-your-admin-statu",
+    "jsx": "<T>There was an error while fetching your admin status</T>",
+    "source": "There was an error while fetching your admin status"
+  },
+  {
+    "id": "failed-fetch-for-org-at",
+    "jsx": "<T>Failed fetch for org at</T>",
+    "source": "Failed fetch for org at"
+  },
+  {
+    "id": "organization-does-not-exists-at",
+    "jsx": "<T>Organization does not exists at</T>",
+    "source": "Organization does not exists at"
+  },
+  {
+    "id": "there-was-an-error-while-requesting-your-admin-sta",
+    "jsx": "<T>There was an error while requesting your admin status</T>",
+    "source": "There was an error while requesting your admin status"
+  },
+  {
+    "id": "thats-a-bummer-looks-like-you-just-might-have-to",
+    "jsx": "<T>Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.</T>",
+    "source": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that."
+  },
+  {
+    "id": "ask-an-admin-of-a-club-or-residence-hall-to-add-yo",
+    "jsx": "<T>Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.</T>",
+    "source": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here."
+  },
+  {
+    "id": "not-your-reservation",
+    "jsx": "<T>Not your reservation</T>",
+    "source": "Not your reservation"
+  },
+  {
+    "id": "this-reservation-belongs-to-someone-else-the-borr",
+    "jsx": "<T>This reservation belongs to someone else. The borrower can scan this code to check the item out.</T>",
+    "source": "This reservation belongs to someone else. The borrower can scan this code to check the item out."
+  },
+  {
+    "id": "checked-out",
+    "jsx": "<T>Checked out</T>",
+    "source": "Checked out"
+  },
+  {
+    "id": "check-out-failed",
+    "jsx": "<T>Check-out failed</T>",
+    "source": "Check-out failed"
+  },
+  {
+    "id": "dashboard",
+    "jsx": "<T>Dashboard</T>",
+    "source": "Dashboard"
+  },
+  {
+    "id": "no-items",
+    "jsx": "<T>No items</T>",
+    "source": "No items"
+  },
+  {
+    "id": "revoke",
+    "jsx": "<T>Revoke</T>",
+    "source": "Revoke"
+  },
+  {
+    "id": "this-action-is-not-reversible",
+    "jsx": "<T>This action is not reversible</T>",
+    "source": "This action is not reversible"
+  },
+  {
+    "id": "super-admin",
+    "jsx": "<T>Super Admin</T>",
+    "source": "Super Admin"
+  },
+  {
+    "id": "admin",
+    "jsx": "<T>Admin</T>",
+    "source": "Admin"
+  },
+  {
+    "id": "for-me",
+    "jsx": "<T>For me</T>",
+    "source": "For me"
+  },
+  {
+    "id": "for-another-user",
+    "jsx": "<T>For another user</T>",
+    "source": "For another user"
+  },
+  {
+    "id": "this-will-be-attributed-to-your-admin-account",
+    "jsx": "<T>This will be attributed to your admin account.</T>",
+    "source": "This will be attributed to your admin account."
+  },
+  {
+    "id": "user-email",
+    "jsx": "<T>User email</T>",
+    "source": "User email"
+  },
+  {
+    "id": "request-reservation",
+    "jsx": "<T>Request reservation?</T>",
+    "source": "Request reservation?"
+  },
+  {
+    "id": "confirm-reservation",
+    "jsx": "<T>Confirm reservation?</T>",
+    "source": "Confirm reservation?"
+  },
+  {
+    "id": "damaged",
+    "jsx": "<T>Damaged</T>",
+    "source": "Damaged"
+  },
+  {
+    "id": "not-damaged",
+    "jsx": "<T>Not damaged</T>",
+    "source": "Not damaged"
+  },
+  {
+    "id": "available",
+    "jsx": "<T>Available</T>",
+    "source": "Available"
+  },
+  {
+    "id": "not-available",
+    "jsx": "<T>Not available</T>",
+    "source": "Not available"
+  },
+  {
+    "id": "this-item-is-no-longer-in-the-organization",
+    "jsx": "<T>This item is no longer in the organization.</T>",
+    "source": "This item is no longer in the organization."
+  },
+  {
+    "id": "delete-reservation",
+    "jsx": "<T>Delete reservation?</T>",
+    "source": "Delete reservation?"
+  },
+  {
+    "id": "deleting",
+    "jsx": "<T>Deleting…</T>",
+    "source": "Deleting…"
+  },
+  {
+    "id": "click-a-time-to-start-a-reservation-or-drag-acros",
+    "jsx": "<T>Click a time to start a reservation, or drag across the times you want.</T>",
+    "source": "Click a time to start a reservation, or drag across the times you want."
+  },
+  {
+    "id": "new-reservation",
+    "jsx": "<T>New reservation:</T>",
+    "source": "New reservation:"
+  },
+  {
+    "id": "drag-the-block-to-move-it-or-pull-its-bottom-edge",
+    "jsx": "<T>Drag the block to move it, or pull its bottom edge to change the length.</T>",
+    "source": "Drag the block to move it, or pull its bottom edge to change the length."
+  },
+  {
+    "id": "reserve",
+    "jsx": "<T>Reserve</T>",
+    "source": "Reserve"
+  },
+  {
+    "id": "check-out-qr-code",
+    "jsx": "<T>Check-out QR code</T>",
+    "source": "Check-out QR code"
+  },
+  {
+    "id": "the-borrower-scans-this-code-to-verify-their-ident",
+    "jsx": "<T>The borrower scans this code to verify their identity and check the item out.</T>",
+    "source": "The borrower scans this code to verify their identity and check the item out."
+  },
+  {
+    "id": "return",
+    "jsx": "<T>Return</T>",
+    "source": "Return"
+  },
+  {
+    "id": "check-out",
+    "jsx": "<T>Check out</T>",
+    "source": "Check out"
+  },
+  {
+    "id": "set-as-repaired",
+    "jsx": "<T>Set as repaired</T>",
+    "source": "Set as repaired"
+  },
+  {
+    "id": "set-as-damaged",
+    "jsx": "<T>Set as damaged</T>",
+    "source": "Set as damaged"
+  },
+  {
+    "id": "set-as-unavailable",
+    "jsx": "<T>Set as unavailable</T>",
+    "source": "Set as unavailable"
+  },
+  {
+    "id": "set-as-available",
+    "jsx": "<T>Set as available</T>",
+    "source": "Set as available"
+  },
+  {
+    "id": "qr-code",
+    "jsx": "<T>QR code</T>",
+    "source": "QR code"
+  },
+  {
+    "id": "create-org",
+    "jsx": "<T>Create Org</T>",
+    "source": "Create Org"
+  },
+  {
+    "id": "create-organization",
+    "jsx": "<T>Create organization</T>",
+    "source": "Create organization"
+  },
+  {
+    "id": "error",
+    "jsx": "<T>Error</T>",
+    "source": "Error"
+  },
+  {
+    "id": "are-you-sure-you-want-to-delete-this-org",
+    "jsx": "<T>Are you sure you want to delete this org?</T>",
+    "source": "Are you sure you want to delete this org?"
+  },
+  {
+    "id": "description",
+    "jsx": "<T>Description</T>",
+    "source": "Description"
+  },
+  {
+    "id": "path-optional",
+    "jsx": "<T>Path (optional)</T>",
+    "source": "Path (optional)"
+  },
+  {
+    "id": "svg-data-url-optional",
+    "jsx": "<T>Svg data url (optional)</T>",
+    "source": "Svg data url (optional)"
+  },
+  {
+    "id": "no-orgs-yet",
+    "jsx": "<T>No orgs yet</T>",
+    "source": "No orgs yet"
+  },
+  {
+    "id": "inventory-manager",
+    "jsx": "<T>Inventory Manager</T>",
+    "source": "Inventory Manager"
+  },
+  {
+    "id": "sign-out",
+    "jsx": "<T>Sign out</T>",
+    "source": "Sign out"
+  },
+  {
+    "id": "log-in",
+    "jsx": "<T>Log In</T>",
+    "source": "Log In"
+  },
+  {
+    "id": "close",
+    "jsx": "<T>Close</T>",
+    "source": "Close"
+  },
+  {
+    "id": "names-org",
+    "jsx": "<T>\n              <Var>{itemName}</Var>'s org\n            </T>",
+    "bindings": {
+      "itemName": "X"
+    },
+    "source": [
+      {
+        "i": 1,
+        "k": "_gt_value_1",
+        "v": "v"
+      },
+      "'s org"
+    ]
+  },
+  {
+    "id": "add-var",
+    "jsx": "<T>\n                      Add <Var>{memberName}</Var>\n                    </T>",
+    "bindings": {
+      "memberName": "X"
+    },
+    "source": [
+      "Add ",
+      {
+        "i": 1,
+        "k": "_gt_value_1",
+        "v": "v"
+      }
+    ]
+  },
+  {
+    "id": "item-id",
+    "jsx": "<T>\n                      Item <Var>{reservation.itemId}</Var>\n                    </T>",
+    "bindings": {
+      "reservation": {
+        "itemId": "X"
+      }
+    },
+    "source": [
+      "Item ",
+      {
+        "i": 1,
+        "k": "_gt_value_1",
+        "v": "v"
+      }
+    ]
+  },
+  {
+    "id": "reservations-longer",
+    "jsx": "<T>\n                      Reservations longer than <Var>{MAX_FREE_RESERVE_HOURS}</Var> hours need an admin to approve them.\n                    </T>",
+    "bindings": {
+      "MAX_FREE_RESERVE_HOURS": "48"
+    },
+    "source": [
+      "Reservations longer than ",
+      {
+        "i": 1,
+        "k": "_gt_value_1",
+        "v": "v"
+      },
+      " hours need an admin to approve them."
+    ]
+  },
+  {
+    "id": "status-label",
+    "jsx": "<T>\n                      Status: <Var>{reservation.status}</Var>\n                    </T>",
+    "bindings": {
+      "reservation": {
+        "status": "X"
+      }
+    },
+    "source": [
+      "Status: ",
+      {
+        "i": 1,
+        "k": "_gt_value_1",
+        "v": "v"
+      }
+    ]
+  },
+  {
+    "id": "check-out-item",
+    "jsx": "<T>Check out <Var>{itemName}</Var>?</T>",
+    "bindings": {
+      "itemName": "X"
+    },
+    "source": [
+      "Check out ",
+      {
+        "i": 1,
+        "k": "_gt_value_1",
+        "v": "v"
+      },
+      "?"
+    ]
+  },
+  {
+    "id": "type-borrower-email-name",
+    "jsx": "<T>\n  Type the borrower's email to confirm this is <Var>{borrowerName}</Var>.\n</T>",
+    "bindings": {
+      "borrowerName": "X"
+    },
+    "source": [
+      "Type the borrower's email to confirm this is ",
+      {
+        "i": 1,
+        "k": "_gt_value_1",
+        "v": "v"
+      },
+      "."
+    ]
+  },
+  {
+    "id": "type-borrower-email-generic",
+    "jsx": "<T>Type the borrower's email to confirm this is the right person.</T>",
+    "source": "Type the borrower's email to confirm this is the right person."
+  },
+  {
+    "id": "borrower-email-label",
+    "jsx": "<T>Borrower email</T>",
+    "source": "Borrower email"
+  },
+  {
+    "id": "item-damaged-unavailable",
+    "jsx": "<T>This item is damaged or unavailable, so it can&apos;t be reserved right now.</T>",
+    "source": "This item is damaged or unavailable, so it can't be reserved right now."
+  },
+  {
+    "id": "sign-in-to-check-out",
+    "jsx": "<T>Sign in to check out</T>",
+    "source": "Sign in to check out"
+  },
+  {
+    "id": "sign-in-to-verify",
+    "jsx": "<T>Sign in to verify your identity and check out this item.</T>",
+    "source": "Sign in to verify your identity and check out this item."
+  }
+]

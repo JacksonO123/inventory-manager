@@ -1,0 +1,877 @@
+[
+  {
+    "id": "try-again",
+    "jsx": "<T>Try again</T>",
+    "kind": "string",
+    "en": "\"Try again\"",
+    "th": "\"ลองอีกครั้ง\""
+  },
+  {
+    "id": "dashboard",
+    "jsx": "<T>Dashboard</T>",
+    "kind": "string",
+    "en": "\"Dashboard\"",
+    "th": "\"แดชบอร์ด\""
+  },
+  {
+    "id": "inventory-manager",
+    "jsx": "<T>Inventory Manager</T>",
+    "kind": "string",
+    "en": "\"Inventory Manager\"",
+    "th": "\"ผู้จัดการคลังสินค้า\""
+  },
+  {
+    "id": "super-admin",
+    "jsx": "<T>Super Admin</T>",
+    "kind": "string",
+    "en": "\"Super Admin\"",
+    "th": "\"ซูเปอร์แอดมิน\""
+  },
+  {
+    "id": "admin",
+    "jsx": "<T>Admin</T>",
+    "kind": "string",
+    "en": "\"Admin\"",
+    "th": "\"แอดมิน\""
+  },
+  {
+    "id": "manage-admins",
+    "jsx": "<T>Manage Admins</T>",
+    "kind": "string",
+    "en": "\"Manage Admins\"",
+    "th": "\"จัดการแอดมิน\""
+  },
+  {
+    "id": "back-link",
+    "jsx": "<T>\n  Back to <Var>{children}</Var>\n</T>",
+    "kind": "array",
+    "en": "[\"Back to \", v1]",
+    "th": "[\"กลับไปยัง \", v1]"
+  },
+  {
+    "id": "remove-member",
+    "jsx": "<T>\n  This will remove <Var>{member.email}</Var> from the organization.\n</T>",
+    "kind": "array",
+    "en": "[\"This will remove \", v1, \" from the organization.\"]",
+    "th": "[\"สิ่งนี้จะลบ \", v1, \" ออกจากองค์กร\"]"
+  },
+  {
+    "id": "enter-email-org",
+    "jsx": "<T>\n  Enter email of new{' '}\n  <span className=\"text-primary font-bold\">\n    Org <Var>{memberName}</Var>\n  </span>\n</T>",
+    "kind": "array",
+    "en": "[\"Enter email of new\", \" \", span([\"Org \", v2])]",
+    "th": "[\"กรอกอีเมลของ\", \" \", span([\"สมาชิกองค์กรใหม่ \", v2])]"
+  },
+  {
+    "id": "enter-email-admin",
+    "jsx": "<T>\n  Enter email of new{' '}\n  <span className=\"text-primary font-bold\">\n    <Var>{adminType === 'super' ? gt('super admin') : gt('admin')}</Var>\n  </span>\n</T>",
+    "kind": "array",
+    "en": "[\"Enter email of new\", \" \", span(v2)]",
+    "th": "[\"กรอกอีเมลของ\", \" \", span(v2), \" ใหม่\"]"
+  },
+  {
+    "id": "for-university-clubs-and-residence-halls",
+    "jsx": "<T>For university clubs and residence halls</T>",
+    "kind": "string",
+    "en": "\"For university clubs and residence halls\"",
+    "th": "\"สำหรับชมรมมหาวิทยาลัยและหอพัก\""
+  },
+  {
+    "id": "borrow-what-your-campus-already-owns",
+    "jsx": "<T>Borrow what your campus already owns.</T>",
+    "kind": "string",
+    "en": "\"Borrow what your campus already owns.\"",
+    "th": "\"ยืมสิ่งที่วิทยาเขตของคุณมีอยู่แล้ว\""
+  },
+  {
+    "id": "inventory-manager-keeps-track-of-every-item-your-c",
+    "jsx": "<T>Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.</T>",
+    "kind": "string",
+    "en": "\"Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.\"",
+    "th": "\"Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.\""
+  },
+  {
+    "id": "see-how-it-works",
+    "jsx": "<T>See how it works</T>",
+    "kind": "string",
+    "en": "\"See how it works\"",
+    "th": "\"ดูวิธีการทำงาน\""
+  },
+  {
+    "id": "items",
+    "jsx": "<T>Items</T>",
+    "kind": "string",
+    "en": "\"Items\"",
+    "th": "\"รายการ\""
+  },
+  {
+    "id": "4-organizations",
+    "jsx": "<T>4 organizations</T>",
+    "kind": "string",
+    "en": "\"4 organizations\"",
+    "th": "\"4 องค์กร\""
+  },
+  {
+    "id": "portable-projector",
+    "jsx": "<T>Portable projector</T>",
+    "kind": "string",
+    "en": "\"Portable projector\"",
+    "th": "\"โปรเจกเตอร์พกพา\""
+  },
+  {
+    "id": "accepted",
+    "jsx": "<T>Accepted</T>",
+    "kind": "string",
+    "en": "\"Accepted\"",
+    "th": "\"ยอมรับแล้ว\""
+  },
+  {
+    "id": "pending",
+    "jsx": "<T>Pending</T>",
+    "kind": "string",
+    "en": "\"Pending\"",
+    "th": "\"รออนุมัติ\""
+  },
+  {
+    "id": "ready-to-borrow-something",
+    "jsx": "<T>Ready to borrow something?</T>",
+    "kind": "string",
+    "en": "\"Ready to borrow something?\"",
+    "th": "\"พร้อมจะยืมอะไรไหม?\""
+  },
+  {
+    "id": "sign-in-with-your-google-account-to-see-the-items",
+    "jsx": "<T>Sign in with your Google account to see the items and organizations you have access to.</T>",
+    "kind": "string",
+    "en": "\"Sign in with your Google account to see the items and organizations you have access to.\"",
+    "th": "\"Sign in with your Google account to see the items and organizations you have access to.\""
+  },
+  {
+    "id": "get-started",
+    "jsx": "<T>Get started</T>",
+    "kind": "string",
+    "en": "\"Get started\"",
+    "th": "\"เริ่มต้น\""
+  },
+  {
+    "id": "sign-in-with-google",
+    "jsx": "<T>Sign in with Google</T>",
+    "kind": "string",
+    "en": "\"Sign in with Google\"",
+    "th": "\"เข้าสู่ระบบด้วย Google\""
+  },
+  {
+    "id": "done",
+    "jsx": "<T>Done</T>",
+    "kind": "string",
+    "en": "\"Done\"",
+    "th": "\"เสร็จสิ้น\""
+  },
+  {
+    "id": "edit-orgs",
+    "jsx": "<T>Edit orgs</T>",
+    "kind": "string",
+    "en": "\"Edit orgs\"",
+    "th": "\"แก้ไของค์กร\""
+  },
+  {
+    "id": "there-was-a-problem-requesting-your-admin-status",
+    "jsx": "<T>There was a problem requesting your admin status</T>",
+    "kind": "string",
+    "en": "\"There was a problem requesting your admin status\"",
+    "th": "\"มีปัญหาในการขอสถานะผู้ดูแลของคุณ\""
+  },
+  {
+    "id": "whoops-looks-like-something-went-wrong",
+    "jsx": "<T>Whoops, looks like something went wrong.</T>",
+    "kind": "string",
+    "en": "\"Whoops, looks like something went wrong.\"",
+    "th": "\"อืม ดูเหมือนจะมีบางอย่างผิดพลาด\""
+  },
+  {
+    "id": "try-again",
+    "jsx": "<T>Try again</T>",
+    "kind": "string",
+    "en": "\"Try again\"",
+    "th": "\"Try again\""
+  },
+  {
+    "id": "invalid-item-id",
+    "jsx": "<T>Invalid item id</T>",
+    "kind": "string",
+    "en": "\"Invalid item id\"",
+    "th": "\"id รายการไม่ถูกต้อง\""
+  },
+  {
+    "id": "that-item-could-not-be-found",
+    "jsx": "<T>That item could not be found</T>",
+    "kind": "string",
+    "en": "\"That item could not be found\"",
+    "th": "\"ไม่พบรายการนั้น\""
+  },
+  {
+    "id": "calendar",
+    "jsx": "<T>Calendar</T>",
+    "kind": "string",
+    "en": "\"Calendar\"",
+    "th": "\"ปฏิทิน\""
+  },
+  {
+    "id": "reservation-requests",
+    "jsx": "<T>Reservation Requests</T>",
+    "kind": "string",
+    "en": "\"Reservation Requests\"",
+    "th": "\"คำขอจอง\""
+  },
+  {
+    "id": "create-item",
+    "jsx": "<T>Create Item</T>",
+    "kind": "string",
+    "en": "\"Create Item\"",
+    "th": "\"สร้างรายการ\""
+  },
+  {
+    "id": "no-reservation-requests-yet",
+    "jsx": "<T>No reservation requests yet</T>",
+    "kind": "string",
+    "en": "\"No reservation requests yet\"",
+    "th": "\"ยังไม่มีคำขอจอง\""
+  },
+  {
+    "id": "edit",
+    "jsx": "<T>Edit</T>",
+    "kind": "string",
+    "en": "\"Edit\"",
+    "th": "\"แก้ไข\""
+  },
+  {
+    "id": "remove",
+    "jsx": "<T>Remove</T>",
+    "kind": "string",
+    "en": "\"Remove\"",
+    "th": "\"ลบ\""
+  },
+  {
+    "id": "are-you-sure",
+    "jsx": "<T>Are you sure?</T>",
+    "kind": "string",
+    "en": "\"Are you sure?\"",
+    "th": "\"คุณแน่ใจหรือ?\""
+  },
+  {
+    "id": "are-you-sure-you-want-to-delete-this-item",
+    "jsx": "<T>Are you sure you want to delete this item?</T>",
+    "kind": "string",
+    "en": "\"Are you sure you want to delete this item?\"",
+    "th": "\"คุณแน่ใจหรือไม่ว่าต้องการลบรายการนี้?\""
+  },
+  {
+    "id": "cancel",
+    "jsx": "<T>Cancel</T>",
+    "kind": "string",
+    "en": "\"Cancel\"",
+    "th": "\"ยกเลิก\""
+  },
+  {
+    "id": "delete",
+    "jsx": "<T>Delete</T>",
+    "kind": "string",
+    "en": "\"Delete\"",
+    "th": "\"ลบ\""
+  },
+  {
+    "id": "edit-item",
+    "jsx": "<T>Edit Item</T>",
+    "kind": "string",
+    "en": "\"Edit Item\"",
+    "th": "\"แก้ไขรายการ\""
+  },
+  {
+    "id": "name",
+    "jsx": "<T>Name</T>",
+    "kind": "string",
+    "en": "\"Name\"",
+    "th": "\"ชื่อ\""
+  },
+  {
+    "id": "description-optional",
+    "jsx": "<T>Description (optional)</T>",
+    "kind": "string",
+    "en": "\"Description (optional)\"",
+    "th": "\"คำอธิบาย (ไม่บังคับ)\""
+  },
+  {
+    "id": "saving",
+    "jsx": "<T>Saving...</T>",
+    "kind": "string",
+    "en": "\"Saving...\"",
+    "th": "\"กำลังบันทึก...\""
+  },
+  {
+    "id": "save",
+    "jsx": "<T>Save</T>",
+    "kind": "string",
+    "en": "\"Save\"",
+    "th": "\"บันทึก\""
+  },
+  {
+    "id": "no-items",
+    "jsx": "<T>No Items</T>",
+    "kind": "string",
+    "en": "\"No Items\"",
+    "th": "\"ไม่มีรายการ\""
+  },
+  {
+    "id": "create-new-item",
+    "jsx": "<T>Create new Item</T>",
+    "kind": "string",
+    "en": "\"Create new Item\"",
+    "th": "\"สร้างรายการใหม่\""
+  },
+  {
+    "id": "remove-member",
+    "jsx": "<T>Remove member?</T>",
+    "kind": "string",
+    "en": "\"Remove member?\"",
+    "th": "\"ลบสมาชิก?\""
+  },
+  {
+    "id": "yes",
+    "jsx": "<T>Yes</T>",
+    "kind": "string",
+    "en": "\"Yes\"",
+    "th": "\"ใช่\""
+  },
+  {
+    "id": "view",
+    "jsx": "<T>View</T>",
+    "kind": "string",
+    "en": "\"View\"",
+    "th": "\"ดู\""
+  },
+  {
+    "id": "reject",
+    "jsx": "<T>Reject</T>",
+    "kind": "string",
+    "en": "\"Reject\"",
+    "th": "\"ปฏิเสธ\""
+  },
+  {
+    "id": "accept",
+    "jsx": "<T>Accept</T>",
+    "kind": "string",
+    "en": "\"Accept\"",
+    "th": "\"ยอมรับ\""
+  },
+  {
+    "id": "all-day",
+    "jsx": "<T>all day</T>",
+    "kind": "string",
+    "en": "\"all day\"",
+    "th": "\"ทั้งวัน\""
+  },
+  {
+    "id": "there-was-an-error-while-fetching-the-orgs-you-bel",
+    "jsx": "<T>There was an error while fetching the orgs you belong to</T>",
+    "kind": "string",
+    "en": "\"There was an error while fetching the orgs you belong to\"",
+    "th": "\"เกิดข้อผิดพลาดในการดึงองค์กรที่คุณอยู่\""
+  },
+  {
+    "id": "you-are-not-a-member-of-an-organization-at",
+    "jsx": "<T>You are not a member of an organization at</T>",
+    "kind": "string",
+    "en": "\"You are not a member of an organization at\"",
+    "th": "\"คุณไม่ใช่สมาชิกขององค์กรที่\""
+  },
+  {
+    "id": "no-upcoming-reservations-pick-an-item-from-the-it",
+    "jsx": "<T>No upcoming reservations. Pick an item from the Items tab to reserve it.</T>",
+    "kind": "string",
+    "en": "\"No upcoming reservations. Pick an item from the Items tab to reserve it.\"",
+    "th": "\"ยังไม่มีการจองที่จะมาถึง เลือกหนึ่งรายการจากแท็บรายการเพื่อจอง\""
+  },
+  {
+    "id": "awaiting-approval",
+    "jsx": "<T>Awaiting approval</T>",
+    "kind": "string",
+    "en": "\"Awaiting approval\"",
+    "th": "\"รออนุมัติ\""
+  },
+  {
+    "id": "canceled",
+    "jsx": "<T>Canceled</T>",
+    "kind": "string",
+    "en": "\"Canceled\"",
+    "th": "\"ยกเลิกแล้ว\""
+  },
+  {
+    "id": "confirmed",
+    "jsx": "<T>Confirmed</T>",
+    "kind": "string",
+    "en": "\"Confirmed\"",
+    "th": "\"ยืนยันแล้ว\""
+  },
+  {
+    "id": "cancel-this-reservation",
+    "jsx": "<T>Cancel this reservation?</T>",
+    "kind": "string",
+    "en": "\"Cancel this reservation?\"",
+    "th": "\"ยกเลิกการจองนี้?\""
+  },
+  {
+    "id": "the-item-will-be-free-for-others-to-book",
+    "jsx": "<T>The item will be free for others to book.</T>",
+    "kind": "string",
+    "en": "\"The item will be free for others to book.\"",
+    "th": "\"รายการจะว่างให้คนอื่นจอง\""
+  },
+  {
+    "id": "keep-it",
+    "jsx": "<T>Keep it</T>",
+    "kind": "string",
+    "en": "\"Keep it\"",
+    "th": "\"เก็บไว้\""
+  },
+  {
+    "id": "cancel-reservation",
+    "jsx": "<T>Cancel reservation</T>",
+    "kind": "string",
+    "en": "\"Cancel reservation\"",
+    "th": "\"ยกเลิกการจอง\""
+  },
+  {
+    "id": "my-reservations",
+    "jsx": "<T>My Reservations</T>",
+    "kind": "string",
+    "en": "\"My Reservations\"",
+    "th": "\"การจองของฉัน\""
+  },
+  {
+    "id": "pick-an-item-to-see-when-it-is-free-and-reserve-it",
+    "jsx": "<T>Pick an item to see when it is free and reserve it.</T>",
+    "kind": "string",
+    "en": "\"Pick an item to see when it is free and reserve it.\"",
+    "th": "\"เลือกรายการเพื่อดูว่าว่างเมื่อไหร่และจอง\""
+  },
+  {
+    "id": "there-was-an-error-while-fetching-your-admin-statu",
+    "jsx": "<T>There was an error while fetching your admin status</T>",
+    "kind": "string",
+    "en": "\"There was an error while fetching your admin status\"",
+    "th": "\"เกิดข้อผิดพลาดในการดึงสถานะผู้ดูแลของคุณ\""
+  },
+  {
+    "id": "failed-fetch-for-org-at",
+    "jsx": "<T>Failed fetch for org at</T>",
+    "kind": "string",
+    "en": "\"Failed fetch for org at\"",
+    "th": "\"ดึงองค์กรที่ล้มเหลว\""
+  },
+  {
+    "id": "organization-does-not-exists-at",
+    "jsx": "<T>Organization does not exists at</T>",
+    "kind": "string",
+    "en": "\"Organization does not exists at\"",
+    "th": "\"องค์กรไม่อยู่ที่\""
+  },
+  {
+    "id": "there-was-an-error-while-requesting-your-admin-sta",
+    "jsx": "<T>There was an error while requesting your admin status</T>",
+    "kind": "string",
+    "en": "\"There was an error while requesting your admin status\"",
+    "th": "\"เกิดข้อผิดพลาดในการขอสถานะผู้ดูแลของคุณ\""
+  },
+  {
+    "id": "thats-a-bummer-looks-like-you-just-might-have-to",
+    "jsx": "<T>Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.</T>",
+    "kind": "string",
+    "en": "\"Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.\"",
+    "th": "\"Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.\""
+  },
+  {
+    "id": "ask-an-admin-of-a-club-or-residence-hall-to-add-yo",
+    "jsx": "<T>Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.</T>",
+    "kind": "string",
+    "en": "\"Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.\"",
+    "th": "\"Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.\""
+  },
+  {
+    "id": "not-your-reservation",
+    "jsx": "<T>Not your reservation</T>",
+    "kind": "string",
+    "en": "\"Not your reservation\"",
+    "th": "\"ไม่ใช่การจองของคุณ\""
+  },
+  {
+    "id": "this-reservation-belongs-to-someone-else-the-borr",
+    "jsx": "<T>This reservation belongs to someone else. The borrower can scan this code to check the item out.</T>",
+    "kind": "string",
+    "en": "\"This reservation belongs to someone else. The borrower can scan this code to check the item out.\"",
+    "th": "\"This reservation belongs to someone else. The borrower can scan this code to check the item out.\""
+  },
+  {
+    "id": "checked-out",
+    "jsx": "<T>Checked out</T>",
+    "kind": "string",
+    "en": "\"Checked out\"",
+    "th": "\"ยืมแล้ว\""
+  },
+  {
+    "id": "check-out-failed",
+    "jsx": "<T>Check-out failed</T>",
+    "kind": "string",
+    "en": "\"Check-out failed\"",
+    "th": "\"ยืมไม่สำเร็จ\""
+  },
+  {
+    "id": "dashboard",
+    "jsx": "<T>Dashboard</T>",
+    "kind": "string",
+    "en": "\"Dashboard\"",
+    "th": "\"แดชบอร์ด\""
+  },
+  {
+    "id": "no-items",
+    "jsx": "<T>No items</T>",
+    "kind": "string",
+    "en": "\"No items\"",
+    "th": "\"ไม่มีรายการ\""
+  },
+  {
+    "id": "revoke",
+    "jsx": "<T>Revoke</T>",
+    "kind": "string",
+    "en": "\"Revoke\"",
+    "th": "\"เพิกถอน\""
+  },
+  {
+    "id": "this-action-is-not-reversible",
+    "jsx": "<T>This action is not reversible</T>",
+    "kind": "string",
+    "en": "\"This action is not reversible\"",
+    "th": "\"การดำเนินการนี้ไม่สามารถย้อนกลับได้\""
+  },
+  {
+    "id": "super-admin",
+    "jsx": "<T>Super Admin</T>",
+    "kind": "string",
+    "en": "\"Super Admin\"",
+    "th": "\"Super Admin\""
+  },
+  {
+    "id": "admin",
+    "jsx": "<T>Admin</T>",
+    "kind": "string",
+    "en": "\"Admin\"",
+    "th": "\"ผู้ดูแล\""
+  },
+  {
+    "id": "for-me",
+    "jsx": "<T>For me</T>",
+    "kind": "string",
+    "en": "\"For me\"",
+    "th": "\"สำหรับฉัน\""
+  },
+  {
+    "id": "for-another-user",
+    "jsx": "<T>For another user</T>",
+    "kind": "string",
+    "en": "\"For another user\"",
+    "th": "\"สำหรับผู้ใช้คนอื่น\""
+  },
+  {
+    "id": "this-will-be-attributed-to-your-admin-account",
+    "jsx": "<T>This will be attributed to your admin account.</T>",
+    "kind": "string",
+    "en": "\"This will be attributed to your admin account.\"",
+    "th": "\"สิ่งนี้จะถูกนับในบัญชีผู้ดูแลของคุณ\""
+  },
+  {
+    "id": "user-email",
+    "jsx": "<T>User email</T>",
+    "kind": "string",
+    "en": "\"User email\"",
+    "th": "\"อีเมลผู้ใช้\""
+  },
+  {
+    "id": "request-reservation",
+    "jsx": "<T>Request reservation?</T>",
+    "kind": "string",
+    "en": "\"Request reservation?\"",
+    "th": "\"ขอการจอง?\""
+  },
+  {
+    "id": "confirm-reservation",
+    "jsx": "<T>Confirm reservation?</T>",
+    "kind": "string",
+    "en": "\"Confirm reservation?\"",
+    "th": "\"ยืนยันการจอง?\""
+  },
+  {
+    "id": "damaged",
+    "jsx": "<T>Damaged</T>",
+    "kind": "string",
+    "en": "\"Damaged\"",
+    "th": "\"เสียหาย\""
+  },
+  {
+    "id": "not-damaged",
+    "jsx": "<T>Not damaged</T>",
+    "kind": "string",
+    "en": "\"Not damaged\"",
+    "th": "\"ไม่เสียหาย\""
+  },
+  {
+    "id": "available",
+    "jsx": "<T>Available</T>",
+    "kind": "string",
+    "en": "\"Available\"",
+    "th": "\"พร้อมใช้\""
+  },
+  {
+    "id": "not-available",
+    "jsx": "<T>Not available</T>",
+    "kind": "string",
+    "en": "\"Not available\"",
+    "th": "\"ไม่พร้อมใช้\""
+  },
+  {
+    "id": "this-item-is-no-longer-in-the-organization",
+    "jsx": "<T>This item is no longer in the organization.</T>",
+    "kind": "string",
+    "en": "\"This item is no longer in the organization.\"",
+    "th": "\"รายการนี้ไม่ได้อยู่ในองค์กรอีกต่อไป\""
+  },
+  {
+    "id": "delete-reservation",
+    "jsx": "<T>Delete reservation?</T>",
+    "kind": "string",
+    "en": "\"Delete reservation?\"",
+    "th": "\"ลบการจอง?\""
+  },
+  {
+    "id": "deleting",
+    "jsx": "<T>Deleting…</T>",
+    "kind": "string",
+    "en": "\"Deleting…\"",
+    "th": "\"กำลังลบ…\""
+  },
+  {
+    "id": "click-a-time-to-start-a-reservation-or-drag-acros",
+    "jsx": "<T>Click a time to start a reservation, or drag across the times you want.</T>",
+    "kind": "string",
+    "en": "\"Click a time to start a reservation, or drag across the times you want.\"",
+    "th": "\"คลิกเวลาเพื่อเริ่มการจอง หรือลากข้ามช่วงเวลาที่อยากได้\""
+  },
+  {
+    "id": "new-reservation",
+    "jsx": "<T>New reservation:</T>",
+    "kind": "string",
+    "en": "\"New reservation:\"",
+    "th": "\"การจองใหม่:\""
+  },
+  {
+    "id": "drag-the-block-to-move-it-or-pull-its-bottom-edge",
+    "jsx": "<T>Drag the block to move it, or pull its bottom edge to change the length.</T>",
+    "kind": "string",
+    "en": "\"Drag the block to move it, or pull its bottom edge to change the length.\"",
+    "th": "\"ลากบล็อกเพื่อขยับ หรือดึงขอบล่างเพื่อเปลี่ยนความยาว\""
+  },
+  {
+    "id": "reserve",
+    "jsx": "<T>Reserve</T>",
+    "kind": "string",
+    "en": "\"Reserve\"",
+    "th": "\"จอง\""
+  },
+  {
+    "id": "check-out-qr-code",
+    "jsx": "<T>Check-out QR code</T>",
+    "kind": "string",
+    "en": "\"Check-out QR code\"",
+    "th": "\"รหัส QR สำหรับยืม\""
+  },
+  {
+    "id": "the-borrower-scans-this-code-to-verify-their-ident",
+    "jsx": "<T>The borrower scans this code to verify their identity and check the item out.</T>",
+    "kind": "string",
+    "en": "\"The borrower scans this code to verify their identity and check the item out.\"",
+    "th": "\"ผู้ยืมสแกนรหัสเพื่อยืนยันตัวตนและยืมรายการ\""
+  },
+  {
+    "id": "return",
+    "jsx": "<T>Return</T>",
+    "kind": "string",
+    "en": "\"Return\"",
+    "th": "\"คืน\""
+  },
+  {
+    "id": "check-out",
+    "jsx": "<T>Check out</T>",
+    "kind": "string",
+    "en": "\"Check out\"",
+    "th": "\"ยืม\""
+  },
+  {
+    "id": "set-as-repaired",
+    "jsx": "<T>Set as repaired</T>",
+    "kind": "string",
+    "en": "\"Set as repaired\"",
+    "th": "\"ตั้งเป็นซ่อมแล้ว\""
+  },
+  {
+    "id": "set-as-damaged",
+    "jsx": "<T>Set as damaged</T>",
+    "kind": "string",
+    "en": "\"Set as damaged\"",
+    "th": "\"ตั้งเป็นเสียหาย\""
+  },
+  {
+    "id": "set-as-unavailable",
+    "jsx": "<T>Set as unavailable</T>",
+    "kind": "string",
+    "en": "\"Set as unavailable\"",
+    "th": "\"ตั้งเป็นไม่พร้อมใช้\""
+  },
+  {
+    "id": "set-as-available",
+    "jsx": "<T>Set as available</T>",
+    "kind": "string",
+    "en": "\"Set as available\"",
+    "th": "\"ตั้งเป็นพร้อมใช้\""
+  },
+  {
+    "id": "qr-code",
+    "jsx": "<T>QR code</T>",
+    "kind": "string",
+    "en": "\"QR code\"",
+    "th": "\"รหัส QR\""
+  },
+  {
+    "id": "create-org",
+    "jsx": "<T>Create Org</T>",
+    "kind": "string",
+    "en": "\"Create Org\"",
+    "th": "\"สร้างองค์กร\""
+  },
+  {
+    "id": "create-organization",
+    "jsx": "<T>Create organization</T>",
+    "kind": "string",
+    "en": "\"Create organization\"",
+    "th": "\"สร้างองค์กร\""
+  },
+  {
+    "id": "error",
+    "jsx": "<T>Error</T>",
+    "kind": "string",
+    "en": "\"Error\"",
+    "th": "\"ข้อผิดพลาด\""
+  },
+  {
+    "id": "are-you-sure-you-want-to-delete-this-org",
+    "jsx": "<T>Are you sure you want to delete this org?</T>",
+    "kind": "string",
+    "en": "\"Are you sure you want to delete this org?\"",
+    "th": "\"คุณแน่ใจหรือไม่ว่าต้องการลบองค์กรนี้?\""
+  },
+  {
+    "id": "description",
+    "jsx": "<T>Description</T>",
+    "kind": "string",
+    "en": "\"Description\"",
+    "th": "\"คำอธิบาย\""
+  },
+  {
+    "id": "path-optional",
+    "jsx": "<T>Path (optional)</T>",
+    "kind": "string",
+    "en": "\"Path (optional)\"",
+    "th": "\"พาธ (ไม่บังคับ)\""
+  },
+  {
+    "id": "svg-data-url-optional",
+    "jsx": "<T>Svg data url (optional)</T>",
+    "kind": "string",
+    "en": "\"Svg data url (optional)\"",
+    "th": "\"Url ข้อมูล Svg (ไม่บังคับ)\""
+  },
+  {
+    "id": "no-orgs-yet",
+    "jsx": "<T>No orgs yet</T>",
+    "kind": "string",
+    "en": "\"No orgs yet\"",
+    "th": "\"ยังไม่มีองค์กร\""
+  },
+  {
+    "id": "inventory-manager",
+    "jsx": "<T>Inventory Manager</T>",
+    "kind": "string",
+    "en": "\"Inventory Manager\"",
+    "th": "\"ผู้จัดการสินค้าคงคลัง\""
+  },
+  {
+    "id": "manage-admins",
+    "jsx": "<T>Manage Admins</T>",
+    "kind": "string",
+    "en": "\"Manage Admins\"",
+    "th": "\"Manage Admins\""
+  },
+  {
+    "id": "sign-out",
+    "jsx": "<T>Sign out</T>",
+    "kind": "string",
+    "en": "\"Sign out\"",
+    "th": "\"ออกจากระบบ\""
+  },
+  {
+    "id": "log-in",
+    "jsx": "<T>Log In</T>",
+    "kind": "string",
+    "en": "\"Log In\"",
+    "th": "\"เข้าสู่ระบบ\""
+  },
+  {
+    "id": "close",
+    "jsx": "<T>Close</T>",
+    "kind": "string",
+    "en": "\"Close\"",
+    "th": "\"ปิด\""
+  },
+  {
+    "id": "names-org",
+    "jsx": "<T>\\n              <Var>{itemName}</Var>'s org\\n            </T>",
+    "kind": "array",
+    "en": "[\"\", v1, \"'s org\"]",
+    "th": "[\"องค์กรของ \", v1, \"\"]"
+  },
+  {
+    "id": "add-var",
+    "jsx": "<T>\\n                      Add <Var>{memberName}</Var>\\n                    </T>",
+    "kind": "array",
+    "en": "[\"Add \", v1, \"\"]",
+    "th": "[\"เพิ่ม \", v1, \"\"]"
+  },
+  {
+    "id": "item-id",
+    "jsx": "<T>\\n                      Item <Var>{reservation.itemId}</Var>\\n                    </T>",
+    "kind": "array",
+    "en": "[\"Item \", v1, \"\"]",
+    "th": "[\"รายการ \", v1, \"\"]"
+  },
+  {
+    "id": "reservations-longer",
+    "jsx": "<T>\\n                      Reservations longer than <Var>{MAX_FREE_RESERVE_HOURS}</Var> hours need an admin to approve them.\\n                    </T>",
+    "kind": "array",
+    "en": "[\"Reservations longer than \", v1, \" hours need an admin to approve them.\"]",
+    "th": "[\"การจองที่ยาวเกิน \", v1, \" ชั่วโมงต้องให้ผู้ดูแลอนุมัติ\"]"
+  },
+  {
+    "id": "status-label",
+    "jsx": "<T>\\n                      Status: <Var>{reservation.status}</Var>\\n                    </T>",
+    "kind": "array",
+    "en": "[\"Status: \", v1, \"\"]",
+    "th": "[\"สถานะ: \", v1, \"\"]"
+  }
+]
