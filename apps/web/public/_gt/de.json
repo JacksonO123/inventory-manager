@@ -114,12 +114,19 @@
   "52dae7bc1dfd1961": "Benutzer",
   "ee3512d10a99ecc1": "Sie sind nicht berechtigt, diese Reservierung auszuleihen.",
   "87169f30ffbfdf60": "Sie gehören noch keiner Organisation an",
-  "be1da3273ffdb5bd": "Try again",
+  "11ff8b62a0654939": "Sieh dir an, was jeder Verein und jedes Wohnheim zum Verleihen hat, und schau in seinem Kalender, wann es frei ist.",
+  "980a58e9dd35272f": "Wähle eine Start- und Endzeit und sende eine Reservierungsanfrage. Sie bleibt ausstehend, bis jemand sie prüft.",
+  "73bcf11a9510a78e": "Ein Admin der Organisation nimmt die Anfrage an oder storniert sie, und der Kalender wird für alle aktualisiert.",
+  "6aa13864c473731b": "Jeder Verein und jedes Wohnheim hat seinen eigenen Bereich mit eigenen Artikeln, Mitgliedern und Admins.",
+  "4f96250931d1eaa1": "Füge einer Organisation Mitglieder hinzu und weise ihnen Rollen zu, damit nur deine Bewohner und Mitglieder ausleihen können.",
+  "2bcc0f9f483d8ad9": "Super-Admins erstellen Organisationen und bestellen Admins, die ihre eigenen Organisationen leiten.",
+  "72dec6297a48231a": "Dies stimmt nicht mit der E-Mail des Leihnehmers überein",
+  "be1da3273ffdb5bd": "Erneut versuchen",
   "f2b4af56025672c8": "Dashboard",
   "f4f3e9aec21ec737": "Inventar-Manager",
   "8559327b7873ab2e": "Super-Admin",
   "83d5f21bd2e8f44a": "Admin",
-  "9af6362c33c4573c": "Manage Admins",
+  "9af6362c33c4573c": "Admins verwalten",
   "4fae76516685c0a0": [
     "Zurück zu ",
     {
@@ -168,7 +175,7 @@
   ],
   "2e4001e8b9e31f17": "Für Uni-Vereine und Wohnheime",
   "72150fe25ac5303b": "Leihen Sie sich, was Ihr Campus bereits besitzt.",
-  "ebeb86ea92267cfc": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.",
+  "ebeb86ea92267cfc": "Inventory Manager verfolgt jeden Artikel, den deine Vereine und Wohnheime verleihen, wer ihn hat und wann er zurückkommt, damit Ausleihen eine Anfrage statt eines Gruppenchats erfordert.",
   "303cbad51307f3de": "So funktioniert es ansehen",
   "a8fc6ea2136520ab": "Artikel",
   "26bf77463c73b889": "4 Organisationen",
@@ -176,7 +183,7 @@
   "4d9177d1c4064d93": "Angenommen",
   "374dac09151d4578": "Ausstehend",
   "a1372238fd0da219": "Bereit, etwas auszuleihen?",
-  "1ba4bbaef97a7747": "Sign in with your Google account to see the items and organizations you have access to.",
+  "1ba4bbaef97a7747": "Melde dich mit deinem Google-Konto an, um die Artikel und Organisationen zu sehen, auf die du Zugriff hast.",
   "db5182b21c81f098": "Loslegen",
   "5beeeeaf6cb27bb8": "Mit Google anmelden",
   "fb4516dffeebe159": "Fertig",
@@ -224,10 +231,10 @@
   "61c2881d05cf4178": "Abrufen der Organisation unter fehlgeschlagen",
   "e969dd9bf8684495": "Organisation existiert nicht unter",
   "28c6918a89f6ed80": "Beim Abrufen Ihres Admin-Status ist ein Fehler aufgetreten",
-  "a568c2ef94072bcf": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.",
-  "4d611b41bd5255ab": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.",
+  "a568c2ef94072bcf": "Das ist schade. Es sieht so aus, als müsstest du einfach warten. Und hoffen, dass dir jemand hilft. Dich hinzufügt oder so. Naja, viel Glück damit.",
+  "4d611b41bd5255ab": "Bitte einen Admin eines Vereins oder Wohnheims, dich als Mitglied hinzuzufügen. Sobald sie das tun, werden seine Artikel hier angezeigt.",
   "7496913dbe2173b7": "Nicht Ihre Reservierung",
-  "6dc2f1420acbe6f5": "This reservation belongs to someone else. The borrower can scan this code to check the item out.",
+  "6dc2f1420acbe6f5": "Diese Reservierung gehört jemand anderem. Der Leihnehmer kann diesen Code scannen, um den Artikel auszuleihen.",
   "bedee64d4de65322": "Ausgeliehen",
   "c8f09f8c0d05375b": "Ausleihen fehlgeschlagen",
   "5cde7238fa9d38f0": "Keine Artikel",
@@ -314,5 +321,27 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " ausleihen?"
+  ],
+  "d4f43c3870026eb4": [
+    "Gib die E-Mail des Leihnehmers ein, um zu bestätigen, dass es ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " ist."
+  ],
+  "8cef8834d196a827": "Gib die E-Mail des Leihnehmers ein, um zu bestätigen, dass es die richtige Person ist.",
+  "918a4ef3247f5909": "E-Mail des Leihnehmers",
+  "b4c1a8fcac63ebce": "Dieser Artikel ist beschädigt oder nicht verfügbar und kann daher derzeit nicht reserviert werden.",
+  "6ad9d9a55407468c": "Anmelden zum Ausleihen",
+  "74e47a512ddbad05": "Melde dich an, um deine Identität zu bestätigen und diesen Artikel auszuleihen."
 }

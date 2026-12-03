@@ -114,6 +114,13 @@
   "52dae7bc1dfd1961": "Users",
   "ee3512d10a99ecc1": "You are not allowed to check out this reservation.",
   "87169f30ffbfdf60": "You are not part of any orgs yet",
+  "11ff8b62a0654939": "Browse what each club and residence hall has to lend, and check its calendar to see when it is free.",
+  "980a58e9dd35272f": "Pick a start and end time and send a reservation request. It stays pending until someone reviews it.",
+  "73bcf11a9510a78e": "An admin of the organization accepts or cancels the request, and the calendar updates for everyone.",
+  "6aa13864c473731b": "Every club and residence hall gets its own space, with its own items, members and admins.",
+  "4f96250931d1eaa1": "Add members to an organization and give them positions, so only your residents and members can borrow.",
+  "2bcc0f9f483d8ad9": "Super admins create organizations and appoint admins who run their own organizations.",
+  "72dec6297a48231a": "This does not match the borrower's email",
   "be1da3273ffdb5bd": "Try again",
   "f2b4af56025672c8": "Dashboard",
   "f4f3e9aec21ec737": "Inventory Manager",
@@ -314,5 +321,28 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    "Check out ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "?"
+  ],
+  "d4f43c3870026eb4": [
+    "Type the borrower's email to confirm this is ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "8cef8834d196a827": "Type the borrower's email to confirm this is the right person.",
+  "918a4ef3247f5909": "Borrower email",
+  "b4c1a8fcac63ebce": "This item is damaged or unavailable, so it can't be reserved right now.",
+  "6ad9d9a55407468c": "Sign in to check out",
+  "74e47a512ddbad05": "Sign in to verify your identity and check out this item."
 }

@@ -114,12 +114,19 @@
   "52dae7bc1dfd1961": "Usuarios",
   "ee3512d10a99ecc1": "No tienes permiso para retirar esta reserva.",
   "87169f30ffbfdf60": "Aún no eres parte de ninguna organización",
-  "be1da3273ffdb5bd": "Try again",
+  "11ff8b62a0654939": "Explora qué puede prestar cada club y residencia y consulta su calendario para ver cuándo está libre.",
+  "980a58e9dd35272f": "Elige una hora de inicio y una de fin y envía una solicitud de reserva. Se mantiene pendiente hasta que alguien la revise.",
+  "73bcf11a9510a78e": "Un administrador de la organización acepta o cancela la solicitud, y el calendario se actualiza para todos.",
+  "6aa13864c473731b": "Cada club y residencia tiene su propio espacio, con sus propios artículos, miembros y administradores.",
+  "4f96250931d1eaa1": "Añade miembros a una organización y asigna cargos, para que solo tus residentes y miembros puedan pedir prestado.",
+  "2bcc0f9f483d8ad9": "Los superadministradores crean organizaciones y nombran administradores que gestionan sus propias organizaciones.",
+  "72dec6297a48231a": "Esto no coincide con el correo del prestamista",
+  "be1da3273ffdb5bd": "Reintentar",
   "f2b4af56025672c8": "Panel",
   "f4f3e9aec21ec737": "Gestor de inventario",
   "8559327b7873ab2e": "Super Admin",
   "83d5f21bd2e8f44a": "Admin",
-  "9af6362c33c4573c": "Manage Admins",
+  "9af6362c33c4573c": "Gestionar admins",
   "4fae76516685c0a0": [
     "Volver a ",
     {
@@ -168,7 +175,7 @@
   ],
   "2e4001e8b9e31f17": "Para clubes universitarios y residencias",
   "72150fe25ac5303b": "Presta lo que tu campus ya posee.",
-  "ebeb86ea92267cfc": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.",
+  "ebeb86ea92267cfc": "Inventory Manager lleva el registro de cada artículo que tus clubes y residencias prestan, quién lo tiene y cuándo vuelve, así que pedir prestado requiere una solicitud en lugar de un chat grupal.",
   "303cbad51307f3de": "Ver cómo funciona",
   "a8fc6ea2136520ab": "Artículos",
   "26bf77463c73b889": "4 organizaciones",
@@ -176,7 +183,7 @@
   "4d9177d1c4064d93": "Aceptada",
   "374dac09151d4578": "Pendiente",
   "a1372238fd0da219": "¿Listo para prestar algo?",
-  "1ba4bbaef97a7747": "Sign in with your Google account to see the items and organizations you have access to.",
+  "1ba4bbaef97a7747": "Inicia sesión con tu cuenta de Google para ver los artículos y organizaciones a los que tienes acceso.",
   "db5182b21c81f098": "Comenzar",
   "5beeeeaf6cb27bb8": "Iniciar sesión con Google",
   "fb4516dffeebe159": "Listo",
@@ -224,10 +231,10 @@
   "61c2881d05cf4178": "Error al obtener la organización en",
   "e969dd9bf8684495": "La organización no existe en",
   "28c6918a89f6ed80": "Hubo un error al solicitar tu estado de admin",
-  "a568c2ef94072bcf": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.",
-  "4d611b41bd5255ab": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.",
+  "a568c2ef94072bcf": "Qué pena. Parece que probablemente tengas que esperar. Y esperar que alguien te ayude. Que te añada o algo así. Bueno, mucha suerte con eso.",
+  "4d611b41bd5255ab": "Pide a un administrador de un club o residencia que te añada como miembro. Una vez que lo hagan, sus artículos aparecerán aquí.",
   "7496913dbe2173b7": "No es tu reserva",
-  "6dc2f1420acbe6f5": "This reservation belongs to someone else. The borrower can scan this code to check the item out.",
+  "6dc2f1420acbe6f5": "Esta reserva pertenece a otra persona. El prestamista puede escanear este código para descontar el artículo.",
   "bedee64d4de65322": "Retirado",
   "c8f09f8c0d05375b": "El retiro falló",
   "5cde7238fa9d38f0": "Sin artículos",
@@ -314,5 +321,28 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    "¿Descontar ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "?"
+  ],
+  "d4f43c3870026eb4": [
+    "Escribe el correo del prestamista para confirmar que es ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "8cef8834d196a827": "Escribe el correo del prestamista para confirmar que es la persona correcta.",
+  "918a4ef3247f5909": "Correo del prestamista",
+  "b4c1a8fcac63ebce": "Este artículo está dañado o no está disponible, por lo que no se puede reservar ahora mismo.",
+  "6ad9d9a55407468c": "Inicia sesión para descontar",
+  "74e47a512ddbad05": "Inicia sesión para verificar tu identidad y descontar este artículo."
 }

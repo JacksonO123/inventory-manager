@@ -114,12 +114,19 @@
   "52dae7bc1dfd1961": "Utenti",
   "ee3512d10a99ecc1": "Non ti è consentito ritirare questa prenotazione.",
   "87169f30ffbfdf60": "Non fai ancora parte di alcuna organizzazione",
-  "be1da3273ffdb5bd": "Try again",
+  "11ff8b62a0654939": "Sfoglia ciò che ogni club e residenza ha da prestare e controlla il suo calendario per vedere quando è libero.",
+  "980a58e9dd35272f": "Scegli un orario di inizio e di fine e invia una richiesta di prenotazione. Rimane in sospeso finché qualcuno non la esamina.",
+  "73bcf11a9510a78e": "Un amministratore dell'organizzazione accetta o annulla la richiesta e il calendario viene aggiornato per tutti.",
+  "6aa13864c473731b": "Ogni club e residenza ha il proprio spazio, con i propri articoli, membri e amministratori.",
+  "4f96250931d1eaa1": "Aggiungi membri a un'organizzazione e assegna loro ruoli, in modo che solo i tuoi residenti e membri possano prendere in prestito.",
+  "2bcc0f9f483d8ad9": "I superamministratori creano organizzazioni e nominano amministratori che gestiscono le proprie organizzazioni.",
+  "72dec6297a48231a": "Questo non corrisponde all'email del prestatore",
+  "be1da3273ffdb5bd": "Riprova",
   "f2b4af56025672c8": "Pannello di controllo",
   "f4f3e9aec21ec737": "Gestore inventario",
   "8559327b7873ab2e": "Super Admin",
   "83d5f21bd2e8f44a": "Admin",
-  "9af6362c33c4573c": "Manage Admins",
+  "9af6362c33c4573c": "Gestisci admin",
   "4fae76516685c0a0": [
     "Torna a ",
     {
@@ -168,7 +175,7 @@
   ],
   "2e4001e8b9e31f17": "Per club universitari e residenze",
   "72150fe25ac5303b": "Prendi in prestito ciò che il tuo campus già possiede.",
-  "ebeb86ea92267cfc": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.",
+  "ebeb86ea92267cfc": "Inventory Manager tiene traccia di ogni articolo che i tuoi club e residenze prestano, chi lo ha e quando torna, quindi prendere in prestito richiede una richiesta invece di una chat di gruppo.",
   "303cbad51307f3de": "Vedi come funziona",
   "a8fc6ea2136520ab": "Articoli",
   "26bf77463c73b889": "4 organizzazioni",
@@ -176,7 +183,7 @@
   "4d9177d1c4064d93": "Accettata",
   "374dac09151d4578": "In sospeso",
   "a1372238fd0da219": "Pronto a prendere qualcosa in prestito?",
-  "1ba4bbaef97a7747": "Sign in with your Google account to see the items and organizations you have access to.",
+  "1ba4bbaef97a7747": "Accedi con il tuo account Google per vedere gli articoli e le organizzazioni a cui hai accesso.",
   "db5182b21c81f098": "Inizia",
   "5beeeeaf6cb27bb8": "Accedi con Google",
   "fb4516dffeebe159": "Fatto",
@@ -224,10 +231,10 @@
   "61c2881d05cf4178": "Recupero dell’organizzazione in",
   "e969dd9bf8684495": "L’organizzazione non esiste in",
   "28c6918a89f6ed80": "Si è verificato un errore durante la richiesta del tuo stato admin",
-  "a568c2ef94072bcf": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.",
-  "4d611b41bd5255ab": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.",
+  "a568c2ef94072bcf": "Che peccato. Sembra che tu debba semplicemente aspettare. E sperare che qualcuno ti aiuti. Ti aggiunga o qualcosa del genere. Beh, in bocca al lupo.",
+  "4d611b41bd5255ab": "Chiedi a un amministratore di un club o di una residenza di aggiungerti come membro. Una volta fatto, i suoi articoli compariranno qui.",
   "7496913dbe2173b7": "Non è la tua prenotazione",
-  "6dc2f1420acbe6f5": "This reservation belongs to someone else. The borrower can scan this code to check the item out.",
+  "6dc2f1420acbe6f5": "Questa prenotazione appartiene a qualcun altro. Il prestatore può scansionare questo codice per prelevare l'articolo.",
   "bedee64d4de65322": "Ritirato",
   "c8f09f8c0d05375b": "Ritiro non riuscito",
   "5cde7238fa9d38f0": "Nessun articolo",
@@ -314,5 +321,28 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    "Prelevare ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "?"
+  ],
+  "d4f43c3870026eb4": [
+    "Digita l'email del prestatore per confermare che si tratta di ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "8cef8834d196a827": "Digita l'email del prestatore per confermare che è la persona giusta.",
+  "918a4ef3247f5909": "Email del prestatore",
+  "b4c1a8fcac63ebce": "Questo articolo è danneggiato o non disponibile, quindi non può essere prenotato al momento.",
+  "6ad9d9a55407468c": "Accedi per prelevare",
+  "74e47a512ddbad05": "Accedi per verificare la tua identità e prelevare questo articolo."
 }

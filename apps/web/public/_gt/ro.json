@@ -114,12 +114,19 @@
   "52dae7bc1dfd1961": "Utilizatori",
   "ee3512d10a99ecc1": "Nu ai voie să retragi această rezervare.",
   "87169f30ffbfdf60": "Nu faci parte încă din nicio organizație",
-  "be1da3273ffdb5bd": "Try again",
+  "11ff8b62a0654939": "Răsfolește ce poate împrumuta fiecare club și fiecare cămin și consultă calendarul pentru a vedea când este liber.",
+  "980a58e9dd35272f": "Alegeți o oră de început și una de sfârșit și trimiteți o cerere de rezervare. Rămâne în așteptare până când cineva o examinează.",
+  "73bcf11a9510a78e": "Un administrator al organizației acceptă sau anulează cererea, iar calendarul se actualizează pentru toți.",
+  "6aa13864c473731b": "Fiecare club și fiecare cămin își are propriul spațiu, cu propriile articole, membri și administratori.",
+  "4f96250931d1eaa1": "Adăugați membri într-o organizație și dați-le roluri, astfel încât doar rezidenții și membrii dumneavoastră să poată împrumuta.",
+  "2bcc0f9f483d8ad9": "Superadministratorii creează organizații și numesc administratori care își conduc propriile organizații.",
+  "72dec6297a48231a": "Asta nu corespunde cu adresa de e-mail a împrumutatorului",
+  "be1da3273ffdb5bd": "Încearcă din nou",
   "f2b4af56025672c8": "Panou",
   "f4f3e9aec21ec737": "Manager de inventar",
   "8559327b7873ab2e": "Super Admin",
   "83d5f21bd2e8f44a": "Admin",
-  "9af6362c33c4573c": "Manage Admins",
+  "9af6362c33c4573c": "Gestionează adminii",
   "4fae76516685c0a0": [
     "Înapoi la ",
     {
@@ -168,7 +175,7 @@
   ],
   "2e4001e8b9e31f17": "Pentru cluburile universitare și cămine",
   "72150fe25ac5303b": "Împrumută ce deține deja campusul tău.",
-  "ebeb86ea92267cfc": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.",
+  "ebeb86ea92267cfc": "Inventory Manager urmărește fiecare articol pe care cluburile și căminurile tale le împrumută, cine îl are și când se întoarce, astfel încât împrumutul necesită o cerere în loc de o chat de grup.",
   "303cbad51307f3de": "Vezi cum funcționează",
   "a8fc6ea2136520ab": "Articole",
   "26bf77463c73b889": "4 organizații",
@@ -176,7 +183,7 @@
   "4d9177d1c4064d93": "Acceptat",
   "374dac09151d4578": "În așteptare",
   "a1372238fd0da219": "Gata să împrumuți ceva?",
-  "1ba4bbaef97a7747": "Sign in with your Google account to see the items and organizations you have access to.",
+  "1ba4bbaef97a7747": "Conectați-vă cu contul Google pentru a vedea articolele și organizațiile la care aveți acces.",
   "db5182b21c81f098": "Începe",
   "5beeeeaf6cb27bb8": "Autentifică-te cu Google",
   "fb4516dffeebe159": "Gata",
@@ -224,10 +231,10 @@
   "61c2881d05cf4178": "Preluarea organizației de la a eșuat",
   "e969dd9bf8684495": "Organizația nu există la",
   "28c6918a89f6ed80": "A apărut o eroare la solicitarea statutului tău de admin",
-  "a568c2ef94072bcf": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.",
-  "4d611b41bd5255ab": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.",
+  "a568c2ef94072bcf": "E păcat. Pare că trebuie pur și simplu să aștepți. Și să speri că cineva te ajută. Te adaugă sau ceva de genul. Ei bine, noroc cu asta.",
+  "4d611b41bd5255ab": "Cereți unui administrator al unui club sau al unui cămin să vă adauge ca membru. Odată ce fac asta, articolele lui vor apărea aici.",
   "7496913dbe2173b7": "Nu este rezervarea ta",
-  "6dc2f1420acbe6f5": "This reservation belongs to someone else. The borrower can scan this code to check the item out.",
+  "6dc2f1420acbe6f5": "Această rezervare aparține cuiva altcuiva. Împrumutatorul poate scana acest cod pentru a deconta articolul.",
   "bedee64d4de65322": "Retras",
   "c8f09f8c0d05375b": "Retragerea a eșuat",
   "5cde7238fa9d38f0": "Niciun articol",
@@ -314,5 +321,28 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    "Decontare ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "?"
+  ],
+  "d4f43c3870026eb4": [
+    "Tastați adresa de e-mail a împrumutatorului pentru a confirma că este ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "8cef8834d196a827": "Tastați adresa de e-mail a împrumutatorului pentru a confirma că este persoana corectă.",
+  "918a4ef3247f5909": "E-mail al împrumutatorului",
+  "b4c1a8fcac63ebce": "Acest articol este deteriorat sau indisponibil, deci nu poate fi rezervat în acest moment.",
+  "6ad9d9a55407468c": "Conectați-vă pentru a deconta",
+  "74e47a512ddbad05": "Conectați-vă pentru a vă verifica identitatea și pentru a deconta acest articol."
 }

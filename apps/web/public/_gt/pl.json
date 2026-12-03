@@ -114,12 +114,19 @@
   "52dae7bc1dfd1961": "Użytkownicy",
   "ee3512d10a99ecc1": "Nie masz uprawnień do wypożyczenia tej rezerwacji.",
   "87169f30ffbfdf60": "Nie należysz jeszcze do żadnej organizacji",
-  "be1da3273ffdb5bd": "Try again",
+  "11ff8b62a0654939": "Przeglądaj, co każdy klub i dom studencki ma do wypożyczenia, i sprawdź jego kalendarz, aby zobaczyć, kiedy jest wolny.",
+  "980a58e9dd35272f": "Wybierz godzinę rozpoczęcia i zakończenia i wyślij prośbę o rezerwację. Pozostaje w oczekiwaniu, aż ktoś ją przejrzy.",
+  "73bcf11a9510a78e": "Administrator organizacji akceptuje lub anuluje prośbę, a kalendarz jest aktualizowany dla wszystkich.",
+  "6aa13864c473731b": "Każdy klub i dom studencki ma własną przestrzeń z własnymi przedmiotami, członkami i administratorami.",
+  "4f96250931d1eaa1": "Dodaj członków do organizacji i przydziel im stanowiska, aby tylko Twoi mieszkańcy i członkowie mogli wypożyczać.",
+  "2bcc0f9f483d8ad9": "Superadministratorzy tworzą organizacje i powołują administratorów, którzy zarządzają własnymi organizacjami.",
+  "72dec6297a48231a": "To nie zgadza się z adresem e-mail wypożyczającego",
+  "be1da3273ffdb5bd": "Spróbuj ponownie",
   "f2b4af56025672c8": "Pulpit",
   "f4f3e9aec21ec737": "Menedżer inwentarza",
   "8559327b7873ab2e": "Super Admin",
   "83d5f21bd2e8f44a": "Admin",
-  "9af6362c33c4573c": "Manage Admins",
+  "9af6362c33c4573c": "Zarządzaj adminami",
   "4fae76516685c0a0": [
     "Wróć do ",
     {
@@ -168,7 +175,7 @@
   ],
   "2e4001e8b9e31f17": "Dla klubów uniwersyteckich i domów studenckich",
   "72150fe25ac5303b": "Wypożyczaj to, co już ma Twój kampus.",
-  "ebeb86ea92267cfc": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.",
+  "ebeb86ea92267cfc": "Inventory Manager śledzi każdy przedmiot, który Twoje kluby i domy studenckie wypożyczają, kto go ma i kiedy wróci, dlatego wypożyczenie wymaga prośby zamiast czatu grupowego.",
   "303cbad51307f3de": "Zobacz, jak to działa",
   "a8fc6ea2136520ab": "Elementy",
   "26bf77463c73b889": "4 organizacje",
@@ -176,7 +183,7 @@
   "4d9177d1c4064d93": "Zaakceptowano",
   "374dac09151d4578": "Oczekujące",
   "a1372238fd0da219": "Gotowy, aby wypożyczyć coś?",
-  "1ba4bbaef97a7747": "Sign in with your Google account to see the items and organizations you have access to.",
+  "1ba4bbaef97a7747": "Zaloguj się swoim kontem Google, aby zobaczyć przedmioty i organizacje, do których masz dostęp.",
   "db5182b21c81f098": "Zacznij",
   "5beeeeaf6cb27bb8": "Zaloguj się przez Google",
   "fb4516dffeebe159": "Gotowe",
@@ -224,10 +231,10 @@
   "61c2881d05cf4178": "Pobranie organizacji z adresu nie powiodło się",
   "e969dd9bf8684495": "Organizacja nie istnieje pod adresem",
   "28c6918a89f6ed80": "Wystąpił błąd podczas żądania Twojego statusu admina",
-  "a568c2ef94072bcf": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.",
-  "4d611b41bd5255ab": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.",
+  "a568c2ef94072bcf": "To przykro. Wygląda na to, że musisz po prostu poczekać. I liczyć, że ktoś Ci pomoże. Dodaje Cię lub coś takiego. Cóż, powodzenia.",
+  "4d611b41bd5255ab": "Poproś administratora klubu lub domu studenckiego o dodanie Cię jako członka. Gdy to zrobią, jego przedmioty pojawią się tutaj.",
   "7496913dbe2173b7": "To nie jest Twoja rezerwacja",
-  "6dc2f1420acbe6f5": "This reservation belongs to someone else. The borrower can scan this code to check the item out.",
+  "6dc2f1420acbe6f5": "Ta rezerwacja należy do kogoś innego. Wypożyczający może zeskanować ten kod, aby wypożyczyć przedmiot.",
   "bedee64d4de65322": "Wypożyczony",
   "c8f09f8c0d05375b": "Wypożyczenie nie powiodło się",
   "5cde7238fa9d38f0": "Brak elementów",
@@ -314,5 +321,28 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    "Wypożyczyć ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "?"
+  ],
+  "d4f43c3870026eb4": [
+    "Wpisz adres e-mail wypożyczającego, aby potwierdzić, że to ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "8cef8834d196a827": "Wpisz adres e-mail wypożyczającego, aby potwierdzić, że to właściwa osoba.",
+  "918a4ef3247f5909": "E-mail wypożyczającego",
+  "b4c1a8fcac63ebce": "Ten przedmiot jest uszkodzony lub niedostępny, więc nie można go zarezerwować w tej chwili.",
+  "6ad9d9a55407468c": "Zaloguj się, aby wypożyczyć",
+  "74e47a512ddbad05": "Zaloguj się, aby zweryfikować tożsamość i wypożyczyć ten przedmiot."
 }
