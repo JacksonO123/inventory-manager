@@ -9,6 +9,7 @@ import {
   groupReservationsByItem
 } from '../../../../../utils/utils';
 import { UserTabGroup } from './UserTabGroup';
+import { OrgBreadcrumb } from '../../../../../components/OrgBreadcrumb';
 
 /** How far back and ahead the initial reservation load reaches, for the My reservations tab */
 const PAST_DAYS = 1;
@@ -43,6 +44,7 @@ export async function UserPage({ org, memberOrgs }: UserPageProps) {
       <InitItems items={groupItems(memberOrgs)} source="member" />
       <InitReservations reservations={groupReservationsByItem(reservations)} />
 
+      <OrgBreadcrumb org={org} />
       <h1 className="text-3xl font-medium">{org.name}</h1>
       {org.description && <p className="text-muted-foreground -mt-2">{org.description}</p>}
       <UserTabGroup org={org} />
