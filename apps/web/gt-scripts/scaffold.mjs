@@ -1,22 +1,23 @@
 /**
  * scaffold.mjs — emit a fill-in template for every translation that is used in
- * source but not yet covered by the tables.
+ * source but not yet covered by translations.json.
  *
- * Run it after `node scripts/gt/generate.mjs` (it reads the JSX coverage
- * manifest that generate.mjs writes). It prints a single module to stdout:
+ * Run it after `node apps/web/gt-scripts/generate.mjs` (it reads the JSX
+ * coverage manifest that generate.mjs writes). It prints two JSON fragments
+ * to stdout:
  *
- *   export const STR = { "<source>": { en: "<source>", zh: "", …, ro: "" }, … }
- *   export const JSX = [ { id, jsx, bindings, targets: { en: […], zh: […], … } }, … ]
+ *   STR rows:    { "<source>": { en: "<source>", zh: "", …, ro: "" }, … }
+ *   JSX entries: [ { id, jsx, bindings?, targets: { en: […], zh: […], … } }, … ]
  *
  * The English is pre-filled (STR: en = source; JSX: en = the real structure).
  * The other 19 locales are empty text with the variable placeholders / element
  * wrappers in place, ready to be filled in. Pipe it to a file to keep it:
  *
- *   node scripts/gt/scaffold.mjs > pending/translations.mjs
+ *   node apps/web/gt-scripts/scaffold.mjs > /tmp/pending.json
  *
- * Fill in the empty strings, then copy the STR rows into locales/<loc>.mjs and
- * the JSX entries into generate.mjs's JSX_MESSAGES array. `en` is the source
- * of truth and is never translated.
+ * Fill in the empty strings, then paste the STR rows into the "str" object of
+ * translations.json and the JSX entries into its "jsx" array, and re-run
+ * generate.mjs. `en` is the source of truth and is never translated.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,8 +25,7 @@ import {
   walkSource,
   scanGtStrings,
   scanJsxBlocks,
-  loadStrTables,
-  jsxStructure
+  loadTranslations
 } from './scan-core.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -34,7 +34,7 @@ const files = [...walkSource()];
 const strFindings = scanGtStrings(files);
 const jsxFindings = scanJsxBlocks(files);
 
-const { locales, tables } = await loadStrTables(path.join(here, 'locales'));
+const { locales, tables } = loadTranslations(path.join(here, 'translations.json'));
 const en = tables.en;
 
 // JSX coverage comes from the manifest written by the last generate.mjs run.
@@ -42,7 +42,7 @@ let jsxEntries = [];
 try {
   jsxEntries = JSON.parse(readFileSync(path.join(here, '.jsx-manifest.json'), 'utf8'));
 } catch {
-  console.error('No .jsx-manifest.json — run "node scripts/gt/generate.mjs" first.');
+  console.error('No .jsx-manifest.json — run "node gt-scripts/generate.mjs" first.');
   process.exit(2);
 }
 const coveredStructures = new Set(jsxEntries.map((e) => JSON.stringify(e.source)));
@@ -51,32 +51,18 @@ const missingStr = strFindings.filter((f) => !(f.source in en));
 const missingJsx = jsxFindings.filter((f) => !coveredStructures.has(f.structure));
 
 // ---------------------------------------------------------------------------
-// Serialize a real sourceJsxChildren structure into the JS expression the
-// generate.mjs targets use: strings as literals, variables as v1/v2, nested
-// elements as span(…).
-// ---------------------------------------------------------------------------
-function serializeStructure(node) {
-  if (typeof node === 'string') return JSON.stringify(node);
-  if (Array.isArray(node)) return `[${node.map(serializeStructure).join(', ')}]`;
-  if (node && typeof node === 'object') {
-    if (node.k === '_gt_value_1') return 'v1';
-    if (node.k === '_gt_value_2') return 'v2';
-    if (node.t === 'span') return `span(${serializeStructure(node.c)})`;
-  }
-  return JSON.stringify(node);
-}
-
 // Same structure, but every text leaf blanked out — the shape a translator
-// fills in. Placeholders and wrappers are preserved.
+// fills in. Variable placeholders and element wrappers are preserved. The
+// result is a plain JSON value (the same shape the real structures have).
+// ---------------------------------------------------------------------------
 function blankStructure(node) {
-  if (typeof node === 'string') return '""';
-  if (Array.isArray(node)) return `[${node.map(blankStructure).join(', ')}]`;
+  if (typeof node === 'string') return '';
+  if (Array.isArray(node)) return node.map(blankStructure);
   if (node && typeof node === 'object') {
-    if (node.k === '_gt_value_1') return 'v1';
-    if (node.k === '_gt_value_2') return 'v2';
-    if (node.t === 'span') return `span(${blankStructure(node.c)})`;
+    if (node.k) return node; // variable placeholder — structural, keep as-is
+    if (node.t === 'span') return { ...node, c: blankStructure(node.c) };
   }
-  return '""';
+  return '';
 }
 
 function slugify(s) {
@@ -90,46 +76,35 @@ function slugify(s) {
 }
 
 // ---------------------------------------------------------------------------
-// Emit the template.
+// Emit the template as two JSON fragments for translations.json.
 // ---------------------------------------------------------------------------
 const otherLocales = locales.filter((l) => l !== 'en');
-const out = [];
-out.push('// Auto-generated by scaffold.mjs — fill in the empty translations.');
-out.push('// en is the source of truth (never translated).');
-out.push("// STR: copy each row's values into locales/<loc>.mjs.");
-out.push("// JSX: paste each entry into generate.mjs's JSX_MESSAGES array.");
-out.push('const v1 = { i: 1, k: "_gt_value_1", v: "v" };');
-out.push('const v2 = { i: 2, k: "_gt_value_2", v: "v" };');
-out.push('const span = (c) => ({ t: "span", i: 1, c });');
-out.push('');
 
-out.push('export const STR = {');
+const strRows = {};
 for (const f of missingStr) {
   const row = { en: f.source };
   for (const l of otherLocales) row[l] = '';
-  out.push(`  ${JSON.stringify(f.source)}: ${JSON.stringify(row)},`);
+  strRows[f.source] = row;
 }
-out.push('};');
-out.push('');
 
-out.push('export const JSX = [');
-for (const f of missingJsx) {
-  const bindings = f.bindings.length ? Object.fromEntries(f.bindings.map((b) => [b, 'X'])) : {};
-  const structure = JSON.parse(f.structure);
-  out.push('  {');
-  out.push(`    id: "${slugify(f.snippet)}",`);
-  out.push(`    jsx: ${JSON.stringify(f.snippet)},`);
+const jsxRows = missingJsx.map((f) => {
+  const entry = { id: slugify(f.snippet), jsx: f.snippet };
   if (f.bindings.length) {
-    out.push(`    bindings: { ${f.bindings.map((b) => `${b}: "X"`).join(', ')} },`);
+    entry.bindings = Object.fromEntries(f.bindings.map((b) => [b, 'X']));
   }
-  out.push('    targets: {');
-  out.push(`      en: ${serializeStructure(structure)},`);
-  for (const l of otherLocales) {
-    out.push(`      ${l}: ${blankStructure(structure)},`);
-  }
-  out.push('    }');
-  out.push('  },');
-}
-out.push('];');
+  const structure = JSON.parse(f.structure);
+  const targets = { en: structure };
+  for (const l of otherLocales) targets[l] = blankStructure(structure);
+  entry.targets = targets;
+  return entry;
+});
 
-console.log(out.join('\n'));
+console.log('// Auto-generated by scaffold.mjs — fill in the empty translations.');
+console.log('// en is the source of truth (never translated).');
+console.log('// Paste the STR rows into the "str" object of translations.json.');
+console.log('');
+console.log(JSON.stringify(strRows, null, 2));
+console.log('');
+console.log('// Paste the JSX entries into the "jsx" array of translations.json.');
+console.log('');
+console.log(JSON.stringify(jsxRows, null, 2));

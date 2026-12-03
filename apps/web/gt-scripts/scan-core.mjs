@@ -27,7 +27,7 @@ import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import React from 'react';
 
-const SRC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src');
+const SRC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src');
 
 /** Recursively yield every .ts / .tsx file under `dir`. */
 export function* walkSource(dir = SRC_DIR) {
@@ -59,7 +59,7 @@ function jsxRuntime() {
   initializeI18nConfig({ defaultLocale: 'en', locales: ['en'] });
   const pnpmRoot = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
-    '../../../../node_modules/.pnpm'
+    '../../../node_modules/.pnpm'
   );
   const findPkg = (p) =>
     execSync(`find "${pnpmRoot}" -path "*/node_modules/${p}/package.json" | head -1`, {
@@ -261,83 +261,17 @@ function extractBindings(inner) {
 }
 
 /**
- * Load the per-locale STR tables. `en` keys are the source strings.
- * Returns { locales: [..], tables: {loc: {source: translation}} }.
+ * Load the single source of truth: translations.json.
+ * Returns { locales: [..], tables: {loc: {source: translation}}, jsx: [...] }.
+ * `en` keys are the source strings.
  */
-export async function loadStrTables(localesDir) {
-  const locales = readdirSync(localesDir)
-    .filter((f) => f.endsWith('.mjs'))
-    .map((f) => f.replace(/\.mjs$/, ''))
-    .sort();
+export function loadTranslations(translationsPath) {
+  const data = JSON.parse(readFileSync(translationsPath, 'utf8'));
   const tables = {};
-  for (const loc of locales) {
-    tables[loc] = (await import(path.join(localesDir, loc + '.mjs'))).default;
+  for (const loc of data.locales) {
+    tables[loc] = Object.fromEntries(
+      Object.keys(data.str).map((source) => [source, data.str[source][loc]])
+    );
   }
-  return { locales, tables };
-}
-
-/**
- * Parse the JSX_MESSAGES entries out of generate.mjs *textually* (no import,
- * so we never execute the runtime just to read the list). Returns
- * [{ id, jsx, bindings, targets }] where `jsx` is the exact <T> source string.
- */
-export function parseJsxMessages(generatePath) {
-  const text = readFileSync(generatePath, 'utf8');
-  const start = text.indexOf('const JSX_MESSAGES');
-  if (start === -1) return [];
-  // Find the array literal that follows.
-  const arrOpen = text.indexOf('[', start);
-  let depth = 0;
-  let end = -1;
-  for (let i = arrOpen; i < text.length; i++) {
-    const c = text[i];
-    if (c === '[') depth++;
-    else if (c === ']') {
-      depth--;
-      if (depth === 0) {
-        end = i;
-        break;
-      }
-    }
-  }
-  const arrText = text.slice(arrOpen, end + 1);
-  const entries = [];
-  // Walk top-level objects in the array.
-  let i = 0;
-  while (i < arrText.length) {
-    const objOpen = arrText.indexOf('{', i);
-    if (objOpen === -1) break;
-    // find matching close for this object
-    let d = 0,
-      j = objOpen;
-    for (; j < arrText.length; j++) {
-      const c = arrText[j];
-      if (c === '{') d++;
-      else if (c === '}') {
-        d--;
-        if (d === 0) break;
-      }
-    }
-    const objText = arrText.slice(objOpen, j + 1);
-    entries.push(parseEntry(objText));
-    i = j + 1;
-  }
-  return entries;
-}
-
-/** Pull the `id`, `jsx`, and `bindings` fields out of one entry object. */
-function parseEntry(objText) {
-  const id = objText.match(/id:\s*['"]([^'"]*)['"]/)?.[1] ?? '';
-  const jsx = objText.match(/jsx:\s*`([^`]*)`/s)?.[1] ?? null;
-  let bindings = {};
-  const bMatch = objText.match(/bindings:\s*\{([\s\S]*?)\}\s*,/);
-  if (bMatch) {
-    // crude: capture top-level `name: value` pairs (values are strings/numbers)
-    const re = /(\w+)\s*:\s*(['"]([^'"]*)['"]|\d+)/g;
-    let m;
-    while ((m = re.exec(bMatch[1]))) {
-      bindings[m[1]] = m[3] ?? m[2];
-    }
-  }
-  return { id, jsx, bindings };
+  return { locales: data.locales, tables, jsx: data.jsx };
 }

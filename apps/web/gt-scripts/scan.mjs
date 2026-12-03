@@ -10,7 +10,7 @@
  *
  * Exits non-zero if anything is MISSING, so it can gate CI / pre-commit.
  *
- *   node apps/web/scripts/gt/scan.mjs
+ *   node apps/web/gt-scripts/scan.mjs
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +19,7 @@ import {
   walkSource,
   scanGtStrings,
   scanJsxBlocks,
-  loadStrTables,
+  loadTranslations,
   normalize
 } from './scan-core.mjs';
 
@@ -28,7 +28,7 @@ const files = [...walkSource()];
 const strFindings = scanGtStrings(files);
 const jsxFindings = scanJsxBlocks(files);
 
-const { tables } = await loadStrTables(path.join(here, 'locales'));
+const { tables } = loadTranslations(path.join(here, 'translations.json'));
 const en = tables.en;
 
 // Coverage for <T> messages comes from the manifest written by the last
@@ -39,7 +39,7 @@ try {
   jsxEntries = JSON.parse(readFileSync(manifestPath, 'utf8'));
 } catch {
   console.error(
-    `No ${path.basename(manifestPath)} found — run "node scripts/gt/generate.mjs" first to record coverage.`
+    `No ${path.basename(manifestPath)} found — run "node gt-scripts/generate.mjs" first to record coverage.`
   );
   process.exit(2);
 }
