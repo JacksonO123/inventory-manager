@@ -277,15 +277,6 @@
   "78a1a02732fc74e8": "Se déconnecter",
   "4db324f33d63b01d": "Se connecter",
   "480646ceb98c7163": "Fermer",
-  "849dca39adfa7935": [
-    "Organisation de ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ""
-  ],
   "8944454ead63843d": [
     "Ajouter ",
     {
@@ -344,5 +335,6 @@
   "918a4ef3247f5909": "E-mail de l'emprunteur",
   "b4c1a8fcac63ebce": "Cet article est endommagé ou indisponible, il ne peut donc pas être réservé pour le moment.",
   "6ad9d9a55407468c": "Connectez-vous pour retirer",
-  "74e47a512ddbad05": "Connectez-vous pour vérifier votre identité et retirer cet article."
+  "74e47a512ddbad05": "Connectez-vous pour vérifier votre identité et retirer cet article.",
+  "a39e69d30ad31150": "Organisations"
 }

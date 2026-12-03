@@ -277,15 +277,6 @@
   "78a1a02732fc74e8": "Esci",
   "4db324f33d63b01d": "Accedi",
   "480646ceb98c7163": "Chiudi",
-  "849dca39adfa7935": [
-    "Organizzazione di ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ""
-  ],
   "8944454ead63843d": [
     "Aggiungi ",
     {
@@ -344,5 +335,6 @@
   "918a4ef3247f5909": "Email del prestatore",
   "b4c1a8fcac63ebce": "Questo articolo è danneggiato o non disponibile, quindi non può essere prenotato al momento.",
   "6ad9d9a55407468c": "Accedi per prelevare",
-  "74e47a512ddbad05": "Accedi per verificare la tua identità e prelevare questo articolo."
+  "74e47a512ddbad05": "Accedi per verificare la tua identità e prelevare questo articolo.",
+  "a39e69d30ad31150": "Organizzazioni"
 }

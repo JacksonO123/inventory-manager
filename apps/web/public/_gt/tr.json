@@ -279,15 +279,6 @@
   "78a1a02732fc74e8": "Çıkış yap",
   "4db324f33d63b01d": "Giriş yap",
   "480646ceb98c7163": "Kapat",
-  "849dca39adfa7935": [
-    "",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " organizasyonu"
-  ],
   "8944454ead63843d": [
     "",
     {
@@ -345,5 +336,6 @@
   "918a4ef3247f5909": "Ödünç alanın e-postası",
   "b4c1a8fcac63ebce": "Bu eşya hasarlı veya kullanılamıyor, bu yüzden şu anda rezervasyon yapılamıyor.",
   "6ad9d9a55407468c": "Çıkış yapmak için giriş yapın",
-  "74e47a512ddbad05": "Kimliğinizi doğrulamak ve bu eşyayı ödünç almak için giriş yapın."
+  "74e47a512ddbad05": "Kimliğinizi doğrulamak ve bu eşyayı ödünç almak için giriş yapın.",
+  "a39e69d30ad31150": "Organizasyonlar"
 }
