@@ -114,12 +114,19 @@
   "52dae7bc1dfd1961": "사용자",
   "ee3512d10a99ecc1": "이 예약을 대여할 권한이 없습니다.",
   "87169f30ffbfdf60": "아직 어떤 조직에도 소속되어 있지 않습니다",
-  "be1da3273ffdb5bd": "Try again",
+  "11ff8b62a0654939": "각 클럽과 기숙사가 빌려줄 수 있는 물건을 살펴보고 캘린더로 이용 가능한 시간을 확인하세요.",
+  "980a58e9dd35272f": "시작과 종료 시간을 선택하고 예약 요청을 보내세요. 누군가 검토할 때까지 대기 상태가 유지됩니다.",
+  "73bcf11a9510a78e": "조직의 관리자가 요청을 승인하거나 취소하면 캘린더가 모든 사람에게 업데이트됩니다.",
+  "6aa13864c473731b": "각 클럽과 기숙사는 자신만의 공간과 아이템, 멤버, 관리자를 가집니다.",
+  "4f96250931d1eaa1": "조직에 멤버를 추가하고 직책을 지정하여 거주자와 멤버만 빌릴 수 있도록 하세요.",
+  "2bcc0f9f483d8ad9": "슈퍼 관리자가 조직을 만들고 자신만의 조직을 운영하는 관리자를 지정합니다.",
+  "72dec6297a48231a": "이것은 빌린 사람의 이메일과 일치하지 않습니다",
+  "be1da3273ffdb5bd": "다시 시도",
   "f2b4af56025672c8": "대시보드",
   "f4f3e9aec21ec737": "재고 관리자",
   "8559327b7873ab2e": "슈퍼 관리자",
   "83d5f21bd2e8f44a": "관리자",
-  "9af6362c33c4573c": "Manage Admins",
+  "9af6362c33c4573c": "관리자 관리",
   "4fae76516685c0a0": [
     "다시 ",
     {
@@ -170,7 +177,7 @@
   ],
   "2e4001e8b9e31f17": "대학 동아리와 기숙사를 위한",
   "72150fe25ac5303b": "캠퍼스가 이미 가진 것을 빌려보세요.",
-  "ebeb86ea92267cfc": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.",
+  "ebeb86ea92267cfc": "Inventory Manager는 클럽과 기숙사가 빌려준 모든 아이템, 누가 가지고 있는지, 언제 돌아오는지 추적하므로 빌리기는 그룹 채팅 대신 요청이 필요합니다.",
   "303cbad51307f3de": "동작 방식 보기",
   "a8fc6ea2136520ab": "항목",
   "26bf77463c73b889": "4개 조직",
@@ -178,7 +185,7 @@
   "4d9177d1c4064d93": "수락됨",
   "374dac09151d4578": "대기 중",
   "a1372238fd0da219": "무언가를 빌릴 준비가 되셨나요?",
-  "1ba4bbaef97a7747": "Sign in with your Google account to see the items and organizations you have access to.",
+  "1ba4bbaef97a7747": "Google 계정으로 로그인하면 접근할 수 있는 아이템과 조직을 볼 수 있습니다.",
   "db5182b21c81f098": "시작하기",
   "5beeeeaf6cb27bb8": "Google로 로그인",
   "fb4516dffeebe159": "완료",
@@ -226,10 +233,10 @@
   "61c2881d05cf4178": "다음 주소의 조직을 가져오지 못했습니다",
   "e969dd9bf8684495": "다음 주소에 조직이 없습니다",
   "28c6918a89f6ed80": "관리자 상태를 요청하는 중 오류가 발생했습니다",
-  "a568c2ef94072bcf": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.",
-  "4d611b41bd5255ab": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.",
+  "a568c2ef94072bcf": "아쉬군요. 그냥 기다려야 할 것 같습니다. 누군가 도와주길 바라야겠죠. 추가해 주거나 뭐 그런 거겠죠. 자, 화이팅하세요.",
+  "4d611b41bd5255ab": "클럽이나 기숙사의 관리자에게 멤버로 추가해 달라고 요청하세요. 그렇게 하면 그 아이템이 여기에 표시됩니다.",
   "7496913dbe2173b7": "당신의 예약이 아닙니다",
-  "6dc2f1420acbe6f5": "This reservation belongs to someone else. The borrower can scan this code to check the item out.",
+  "6dc2f1420acbe6f5": "이 예약은 다른 사람의 것입니다. 빌린 사람이 이 코드를 스캔하면 아이템을 체크아웃할 수 있습니다.",
   "bedee64d4de65322": "대여됨",
   "c8f09f8c0d05375b": "대여 실패",
   "5cde7238fa9d38f0": "항목 없음",
@@ -316,5 +323,27 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 을(를) 체크아웃할까요?"
+  ],
+  "d4f43c3870026eb4": [
+    "이것이 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 임을 확인하려면 빌린 사람의 이메일을 입력하세요."
+  ],
+  "8cef8834d196a827": "올바른 사람임을 확인하려면 빌린 사람의 이메일을 입력하세요.",
+  "918a4ef3247f5909": "빌린 사람의 이메일",
+  "b4c1a8fcac63ebce": "이 아이템은 손상되었거나 사용할 수 없으므로 현재 예약할 수 없습니다.",
+  "6ad9d9a55407468c": "체크아웃하려면 로그인",
+  "74e47a512ddbad05": "신원을 확인하고 이 아이템을 체크아웃하려면 로그인하세요."
 }

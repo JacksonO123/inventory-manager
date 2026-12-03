@@ -114,12 +114,19 @@
   "52dae7bc1dfd1961": "Utilisateurs",
   "ee3512d10a99ecc1": "Vous n’êtes pas autorisé à retirer cette réservation.",
   "87169f30ffbfdf60": "Vous ne faites encore partie d’aucune organisation",
-  "be1da3273ffdb5bd": "Try again",
+  "11ff8b62a0654939": "Parcourez ce que chaque club et résidence a à prêter et consultez son calendrier pour voir quand c'est libre.",
+  "980a58e9dd35272f": "Choisissez une heure de début et de fin et envoyez une demande de réservation. Elle reste en attente jusqu'à ce que quelqu'un l'examine.",
+  "73bcf11a9510a78e": "Un administrateur de l'organisation accepte ou annule la demande, et le calendrier se met à jour pour tous.",
+  "6aa13864c473731b": "Chaque club et résidence a son propre espace, avec ses propres articles, membres et administrateurs.",
+  "4f96250931d1eaa1": "Ajoutez des membres à une organisation et donnez-leur des rôles, afin que seuls vos résidents et membres puissent emprunter.",
+  "2bcc0f9f483d8ad9": "Les superadministrateurs créent des organisations et nomment des administrateurs qui gèrent leurs propres organisations.",
+  "72dec6297a48231a": "Cela ne correspond pas à l'e-mail de l'emprunteur",
+  "be1da3273ffdb5bd": "Réessayer",
   "f2b4af56025672c8": "Tableau de bord",
   "f4f3e9aec21ec737": "Gestionnaire d’inventaire",
   "8559327b7873ab2e": "Super Admin",
   "83d5f21bd2e8f44a": "Admin",
-  "9af6362c33c4573c": "Manage Admins",
+  "9af6362c33c4573c": "Gérer les admins",
   "4fae76516685c0a0": [
     "Retour à ",
     {
@@ -168,7 +175,7 @@
   ],
   "2e4001e8b9e31f17": "Pour les clubs universitaires et les résidences",
   "72150fe25ac5303b": "Empruntez ce que votre campus possède déjà.",
-  "ebeb86ea92267cfc": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.",
+  "ebeb86ea92267cfc": "Inventory Manager suit chaque article que vos clubs et résidences prêtent, qui le possède et quand il revient, ainsi emprunter nécessite une demande au lieu d'un chat de groupe.",
   "303cbad51307f3de": "Voir comment ça marche",
   "a8fc6ea2136520ab": "Articles",
   "26bf77463c73b889": "4 organisations",
@@ -176,7 +183,7 @@
   "4d9177d1c4064d93": "Acceptée",
   "374dac09151d4578": "En attente",
   "a1372238fd0da219": "Prêt à emprunter quelque chose ?",
-  "1ba4bbaef97a7747": "Sign in with your Google account to see the items and organizations you have access to.",
+  "1ba4bbaef97a7747": "Connectez-vous avec votre compte Google pour voir les articles et organisations auxquels vous avez accès.",
   "db5182b21c81f098": "Commencer",
   "5beeeeaf6cb27bb8": "Se connecter avec Google",
   "fb4516dffeebe159": "Terminé",
@@ -224,10 +231,10 @@
   "61c2881d05cf4178": "Échec de la récupération de l’organisation à",
   "e969dd9bf8684495": "L’organisation n’existe pas à",
   "28c6918a89f6ed80": "Une erreur s’est produite lors de la demande de votre statut admin",
-  "a568c2ef94072bcf": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.",
-  "4d611b41bd5255ab": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.",
+  "a568c2ef94072bcf": "C'est dommage. Il semble que vous deviez attendre. Et espérer que quelqu'un vous aide. Qu'il vous ajoute ou quelque chose. Bon, bonne chance avec ça.",
+  "4d611b41bd5255ab": "Demandez à un administrateur d'un club ou d'une résidence de vous ajouter en tant que membre. Une fois fait, ses articles s'afficheront ici.",
   "7496913dbe2173b7": "Ce n’est pas votre réservation",
-  "6dc2f1420acbe6f5": "This reservation belongs to someone else. The borrower can scan this code to check the item out.",
+  "6dc2f1420acbe6f5": "Cette réservation appartient à quelqu'un d'autre. L'emprunteur peut scanner ce code pour retirer l'article.",
   "bedee64d4de65322": "Retiré",
   "c8f09f8c0d05375b": "Échec du retrait",
   "5cde7238fa9d38f0": "Aucun article",
@@ -314,5 +321,28 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    "Retirer ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " ?"
+  ],
+  "d4f43c3870026eb4": [
+    "Saisissez l'e-mail de l'emprunteur pour confirmer qu'il s'agit de ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "8cef8834d196a827": "Saisissez l'e-mail de l'emprunteur pour confirmer qu'il s'agit de la bonne personne.",
+  "918a4ef3247f5909": "E-mail de l'emprunteur",
+  "b4c1a8fcac63ebce": "Cet article est endommagé ou indisponible, il ne peut donc pas être réservé pour le moment.",
+  "6ad9d9a55407468c": "Connectez-vous pour retirer",
+  "74e47a512ddbad05": "Connectez-vous pour vérifier votre identité et retirer cet article."
 }

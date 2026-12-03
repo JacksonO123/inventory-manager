@@ -114,12 +114,19 @@
   "52dae7bc1dfd1961": "用户",
   "ee3512d10a99ecc1": "你不被允许借出此预约。",
   "87169f30ffbfdf60": "你尚未加入任何组织",
-  "be1da3273ffdb5bd": "Try again",
+  "11ff8b62a0654939": "浏览各社团和宿舍可借出的物品，查看其日历了解何时可用。",
+  "980a58e9dd35272f": "选择开始和结束时间，发送预约请求。在有人审核之前，它会保持待处理状态。",
+  "73bcf11a9510a78e": "组织的管理员会接受或取消请求，日历会为大家更新。",
+  "6aa13864c473731b": "每个社团和宿舍都有自己的空间，拥有自己的物品、成员和管理员。",
+  "4f96250931d1eaa1": "向组织添加成员并赋予他们职位，这样只有你的住户和成员才能借用。",
+  "2bcc0f9f483d8ad9": "超级管理员创建组织并任命管理员，由他们管理自己的组织。",
+  "72dec6297a48231a": "这与借款人的邮箱不匹配",
+  "be1da3273ffdb5bd": "重试",
   "f2b4af56025672c8": "仪表盘",
   "f4f3e9aec21ec737": "库存管理",
   "8559327b7873ab2e": "超级管理员",
   "83d5f21bd2e8f44a": "管理员",
-  "9af6362c33c4573c": "Manage Admins",
+  "9af6362c33c4573c": "管理管理员",
   "4fae76516685c0a0": [
     "返回 ",
     {
@@ -168,7 +175,7 @@
   ],
   "2e4001e8b9e31f17": "适用于大学社团和宿舍",
   "72150fe25ac5303b": "借用你校园已有的物品。",
-  "ebeb86ea92267cfc": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.",
+  "ebeb86ea92267cfc": "Inventory Manager 会跟踪你的社团和宿舍借出的每一件物品、谁持有它、以及它何时归还，这样借用只需一个请求，而不是一群人的聊天。",
   "303cbad51307f3de": "查看工作原理",
   "a8fc6ea2136520ab": "物品",
   "26bf77463c73b889": "4 个组织",
@@ -176,7 +183,7 @@
   "4d9177d1c4064d93": "已接受",
   "374dac09151d4578": "待处理",
   "a1372238fd0da219": "准备好借点东西了吗？",
-  "1ba4bbaef97a7747": "Sign in with your Google account to see the items and organizations you have access to.",
+  "1ba4bbaef97a7747": "使用 Google 账号登录，查看你可以访问的物品和组织。",
   "db5182b21c81f098": "开始使用",
   "5beeeeaf6cb27bb8": "使用 Google 登录",
   "fb4516dffeebe159": "完成",
@@ -224,10 +231,10 @@
   "61c2881d05cf4178": "获取位于以下地址的组织失败",
   "e969dd9bf8684495": "该地址不存在组织",
   "28c6918a89f6ed80": "请求你的管理员状态时出错",
-  "a568c2ef94072bcf": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.",
-  "4d611b41bd5255ab": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.",
+  "a568c2ef94072bcf": "真遗憾。看起来你可能得等着了。希望有人帮你一把，把你加进去什么的。祝你好运。",
+  "4d611b41bd5255ab": "请社团或宿舍的管理员将你添加为成员。一旦他们这样做，其物品就会显示在这里。",
   "7496913dbe2173b7": "不是你的预约",
-  "6dc2f1420acbe6f5": "This reservation belongs to someone else. The borrower can scan this code to check the item out.",
+  "6dc2f1420acbe6f5": "这个预约属于别人。借款人可以扫描此代码来借出该物品。",
   "bedee64d4de65322": "已借出",
   "c8f09f8c0d05375b": "借出失败",
   "5cde7238fa9d38f0": "没有物品",
@@ -314,5 +321,28 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    "借出 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "？"
+  ],
+  "d4f43c3870026eb4": [
+    "输入借款人的邮箱以确认是 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "。"
+  ],
+  "8cef8834d196a827": "输入借款人的邮箱以确认是正确的人。",
+  "918a4ef3247f5909": "借款人邮箱",
+  "b4c1a8fcac63ebce": "此物品已损坏或不可用，因此目前无法预订。",
+  "6ad9d9a55407468c": "登录以借出",
+  "74e47a512ddbad05": "登录以验证您的身份并借出该物品。"
 }

@@ -114,12 +114,19 @@
   "52dae7bc1dfd1961": "Gebruikers",
   "ee3512d10a99ecc1": "Je mag deze reservering niet uitlenen.",
   "87169f30ffbfdf60": "Je maakt nog geen deel uit van enige organisatie",
-  "be1da3273ffdb5bd": "Try again",
+  "11ff8b62a0654939": "Bekijk wat elke club en studentenwoning te leen heeft en check de kalender om te zien wanneer het vrij is.",
+  "980a58e9dd35272f": "Kies een start- en eindtijd en stuur een reserveringsverzoek. Het blijft in behandeling totdat iemand het beoordeelt.",
+  "73bcf11a9510a78e": "Een beheerder van de organisatie accepteert of annuleert het verzoek, en de kalender wordt voor iedereen bijgewerkt.",
+  "6aa13864c473731b": "Elke club en studentenwoning heeft zijn eigen ruimte, met zijn eigen items, leden en beheerders.",
+  "4f96250931d1eaa1": "Voeg leden toe aan een organisatie en geef ze functies, zodat alleen je bewoners en leden kunnen lenen.",
+  "2bcc0f9f483d8ad9": "Superbeheerders maken organisaties en benoemen beheerders die hun eigen organisaties runnen.",
+  "72dec6297a48231a": "Dit komt niet overeen met het e-mailadres van de leningnemer",
+  "be1da3273ffdb5bd": "Opnieuw proberen",
   "f2b4af56025672c8": "Dashboard",
   "f4f3e9aec21ec737": "Voorraadminstaller",
   "8559327b7873ab2e": "Superbeheerder",
   "83d5f21bd2e8f44a": "Beheerder",
-  "9af6362c33c4573c": "Manage Admins",
+  "9af6362c33c4573c": "Admins beheren",
   "4fae76516685c0a0": [
     "Terug naar ",
     {
@@ -168,7 +175,7 @@
   ],
   "2e4001e8b9e31f17": "Voor universiteitsclubs en studentenhuisvesting",
   "72150fe25ac5303b": "Leen wat je campus al bezit.",
-  "ebeb86ea92267cfc": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.",
+  "ebeb86ea92267cfc": "Inventory Manager houdt bij welke items je clubs en studentenwoningen uitlenen, wie het heeft en wanneer het terugkomt, zodat lenen een verzoek in plaats van een groepschat vereist.",
   "303cbad51307f3de": "Zie hoe het werkt",
   "a8fc6ea2136520ab": "Items",
   "26bf77463c73b889": "4 organisaties",
@@ -176,7 +183,7 @@
   "4d9177d1c4064d93": "Geaccepteerd",
   "374dac09151d4578": "In afwachting",
   "a1372238fd0da219": "Klaar om iets te lenen?",
-  "1ba4bbaef97a7747": "Sign in with your Google account to see the items and organizations you have access to.",
+  "1ba4bbaef97a7747": "Meld je aan met je Google-account om de items en organisaties te zien waarvoor je toegang hebt.",
   "db5182b21c81f098": "Aan de slag",
   "5beeeeaf6cb27bb8": "Inloggen met Google",
   "fb4516dffeebe159": "Klaar",
@@ -224,10 +231,10 @@
   "61c2881d05cf4178": "Ophalen van organisatie op mislukt",
   "e969dd9bf8684495": "Organisatie bestaat niet op",
   "28c6918a89f6ed80": "Er was een fout bij het aanvragen van je beheerdersstatus",
-  "a568c2ef94072bcf": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.",
-  "4d611b41bd5255ab": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.",
+  "a568c2ef94072bcf": "Dat is jam. Het lijkt erop dat je simpelweg moet wachten. En hopen dat iemand je helpt. Je toevoegt of zo. Nou, veel succes ermee.",
+  "4d611b41bd5255ab": "Vraag een beheerder van een club of studentenwoning om je als lid toe te voegen. Zodra ze dat doen, verschijnen zijn items hier.",
   "7496913dbe2173b7": "Niet je reservering",
-  "6dc2f1420acbe6f5": "This reservation belongs to someone else. The borrower can scan this code to check the item out.",
+  "6dc2f1420acbe6f5": "Deze reservering is van iemand anders. De leningnemer kan deze code scannen om het item uit te lenen.",
   "bedee64d4de65322": "Uitgeleend",
   "c8f09f8c0d05375b": "Uitlenen mislukt",
   "5cde7238fa9d38f0": "Geen items",
@@ -314,5 +321,27 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " uitlenen?"
+  ],
+  "d4f43c3870026eb4": [
+    "Typ het e-mailadres van de leningnemer om te bevestigen dat het ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " is."
+  ],
+  "8cef8834d196a827": "Typ het e-mailadres van de leningnemer om te bevestigen dat het de juiste persoon is.",
+  "918a4ef3247f5909": "E-mail van de leningnemer",
+  "b4c1a8fcac63ebce": "Dit item is beschadigd of niet beschikbaar, dus het kan op dit moment niet gereserveerd worden.",
+  "6ad9d9a55407468c": "Log in om uit te lenen",
+  "74e47a512ddbad05": "Log in om je identiteit te verifiëren en dit item uit te lenen."
 }

@@ -60,3 +60,4 @@ packages/environments/src/secrets/secrets.production.json
 # TypeScript build info
 *.tsbuildinfo
 
+apps/web/gt-scripts/.jsx-manifest.json
