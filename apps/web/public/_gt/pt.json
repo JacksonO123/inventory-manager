@@ -277,15 +277,6 @@
   "78a1a02732fc74e8": "Sair",
   "4db324f33d63b01d": "Entrar",
   "480646ceb98c7163": "Fechar",
-  "849dca39adfa7935": [
-    "Organização de ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ""
-  ],
   "8944454ead63843d": [
     "Adicionar ",
     {
@@ -344,5 +335,6 @@
   "918a4ef3247f5909": "E-mail do tomador",
   "b4c1a8fcac63ebce": "Este item está danificado ou indisponível, portanto não pode ser reservado no momento.",
   "6ad9d9a55407468c": "Entre para retirar",
-  "74e47a512ddbad05": "Entre para verificar sua identidade e retirar este item."
+  "74e47a512ddbad05": "Entre para verificar sua identidade e retirar este item.",
+  "a39e69d30ad31150": "Organizações"
 }

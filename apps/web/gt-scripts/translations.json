@@ -6650,195 +6650,6 @@
       }
     },
     {
-      "id": "names-org",
-      "jsx": "<T>\n              <Var>{itemName}</Var>'s org\n            </T>",
-      "bindings": {
-        "itemName": "X"
-      },
-      "targets": {
-        "en": [
-          "",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          "'s org"
-        ],
-        "zh": [
-          "",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          " 的组织"
-        ],
-        "hi": [
-          "",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          " का संगठन"
-        ],
-        "es": [
-          "Organización de ",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          ""
-        ],
-        "fr": [
-          "Organisation de ",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          ""
-        ],
-        "bn": [
-          "",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          "-এর সংগঠন"
-        ],
-        "pt": [
-          "Organização de ",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          ""
-        ],
-        "ru": [
-          "Организация ",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          ""
-        ],
-        "id": [
-          "Organisasi ",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          ""
-        ],
-        "de": [
-          "Organisation von ",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          ""
-        ],
-        "ja": [
-          "",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          " の組織"
-        ],
-        "tr": [
-          "",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          " organizasyonu"
-        ],
-        "vi": [
-          "Tổ chức của ",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          ""
-        ],
-        "ko": [
-          "",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          "의 조직"
-        ],
-        "it": [
-          "Organizzazione di ",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          ""
-        ],
-        "el": [
-          "",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          "'s οργάνωση"
-        ],
-        "pl": [
-          "Organizacja ",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          ""
-        ],
-        "nl": [
-          "Organisatie van ",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          ""
-        ],
-        "uk": [
-          "Організація ",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          ""
-        ],
-        "ro": [
-          "Organizația lui ",
-          {
-            "i": 1,
-            "k": "_gt_value_1",
-            "v": "v"
-          },
-          ""
-        ]
-      }
-    },
-    {
       "id": "add-var",
       "jsx": "<T>\n                      Add <Var>{memberName}</Var>\n                    </T>",
       "bindings": {
@@ -8097,6 +7908,32 @@
         "nl": "Log in om je identiteit te verifiëren en dit item uit te lenen.",
         "uk": "Увійдіть, щоб підтвердити свою особу та видати цей предмет.",
         "ro": "Conectați-vă pentru a vă verifica identitatea și pentru a deconta acest articol."
+      }
+    },
+    {
+      "id": "t-orgs-t",
+      "jsx": "<T>Orgs</T>",
+      "targets": {
+        "en": "Orgs",
+        "zh": "组织",
+        "hi": "संगठन",
+        "es": "Organizaciones",
+        "fr": "Organisations",
+        "bn": "সংস্থা",
+        "pt": "Organizações",
+        "ru": "Организации",
+        "id": "Organisasi",
+        "de": "Organisationen",
+        "ja": "組織",
+        "tr": "Organizasyonlar",
+        "vi": "Tổ chức",
+        "ko": "조직",
+        "it": "Organizzazioni",
+        "el": "Οργανισμοί",
+        "pl": "Organizacje",
+        "nl": "Organisaties",
+        "uk": "Організації",
+        "ro": "Organizații"
       }
     }
   ]

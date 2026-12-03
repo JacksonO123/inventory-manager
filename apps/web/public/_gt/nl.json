@@ -277,15 +277,6 @@
   "78a1a02732fc74e8": "Uitloggen",
   "4db324f33d63b01d": "Inloggen",
   "480646ceb98c7163": "Sluiten",
-  "849dca39adfa7935": [
-    "Organisatie van ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ""
-  ],
   "8944454ead63843d": [
     "",
     {
@@ -343,5 +334,6 @@
   "918a4ef3247f5909": "E-mail van de leningnemer",
   "b4c1a8fcac63ebce": "Dit item is beschadigd of niet beschikbaar, dus het kan op dit moment niet gereserveerd worden.",
   "6ad9d9a55407468c": "Log in om uit te lenen",
-  "74e47a512ddbad05": "Log in om je identiteit te verifiëren en dit item uit te lenen."
+  "74e47a512ddbad05": "Log in om je identiteit te verifiëren en dit item uit te lenen.",
+  "a39e69d30ad31150": "Organisaties"
 }

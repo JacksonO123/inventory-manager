@@ -278,15 +278,6 @@
   "78a1a02732fc74e8": "Keluar",
   "4db324f33d63b01d": "Masuk",
   "480646ceb98c7163": "Tutup",
-  "849dca39adfa7935": [
-    "Organisasi ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ""
-  ],
   "8944454ead63843d": [
     "Tambah ",
     {
@@ -345,5 +336,6 @@
   "918a4ef3247f5909": "Email peminjam",
   "b4c1a8fcac63ebce": "Item ini rusak atau tidak tersedia, jadi tidak bisa dipesan untuk saat ini.",
   "6ad9d9a55407468c": "Masuk untuk checkout",
-  "74e47a512ddbad05": "Masuk untuk memverifikasi identitas Anda dan checkout item ini."
+  "74e47a512ddbad05": "Masuk untuk memverifikasi identitas Anda dan checkout item ini.",
+  "a39e69d30ad31150": "Organisasi"
 }

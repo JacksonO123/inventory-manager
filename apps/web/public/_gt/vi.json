@@ -278,15 +278,6 @@
   "78a1a02732fc74e8": "Đăng xuất",
   "4db324f33d63b01d": "Đăng nhập",
   "480646ceb98c7163": "Đóng",
-  "849dca39adfa7935": [
-    "Tổ chức của ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ""
-  ],
   "8944454ead63843d": [
     "Thêm ",
     {
@@ -345,5 +336,6 @@
   "918a4ef3247f5909": "Email người mượn",
   "b4c1a8fcac63ebce": "Vật phẩm này bị hỏng hoặc không khả dụng, vì vậy hiện không thể đặt chỗ.",
   "6ad9d9a55407468c": "Đăng nhập để trả lại",
-  "74e47a512ddbad05": "Đăng nhập để xác minh danh tính của bạn và trả vật phẩm này."
+  "74e47a512ddbad05": "Đăng nhập để xác minh danh tính của bạn và trả vật phẩm này.",
+  "a39e69d30ad31150": "Tổ chức"
 }
