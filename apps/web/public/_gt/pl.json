@@ -277,15 +277,6 @@
   "78a1a02732fc74e8": "Wyloguj się",
   "4db324f33d63b01d": "Zaloguj się",
   "480646ceb98c7163": "Zamknij",
-  "849dca39adfa7935": [
-    "Organizacja ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ""
-  ],
   "8944454ead63843d": [
     "Dodaj ",
     {
@@ -344,5 +335,6 @@
   "918a4ef3247f5909": "E-mail wypożyczającego",
   "b4c1a8fcac63ebce": "Ten przedmiot jest uszkodzony lub niedostępny, więc nie można go zarezerwować w tej chwili.",
   "6ad9d9a55407468c": "Zaloguj się, aby wypożyczyć",
-  "74e47a512ddbad05": "Zaloguj się, aby zweryfikować tożsamość i wypożyczyć ten przedmiot."
+  "74e47a512ddbad05": "Zaloguj się, aby zweryfikować tożsamość i wypożyczyć ten przedmiot.",
+  "a39e69d30ad31150": "Organizacje"
 }

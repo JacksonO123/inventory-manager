@@ -277,15 +277,6 @@
   "78a1a02732fc74e8": "Abmelden",
   "4db324f33d63b01d": "Anmelden",
   "480646ceb98c7163": "Schließen",
-  "849dca39adfa7935": [
-    "Organisation von ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ""
-  ],
   "8944454ead63843d": [
     "",
     {
@@ -343,5 +334,6 @@
   "918a4ef3247f5909": "E-Mail des Leihnehmers",
   "b4c1a8fcac63ebce": "Dieser Artikel ist beschädigt oder nicht verfügbar und kann daher derzeit nicht reserviert werden.",
   "6ad9d9a55407468c": "Anmelden zum Ausleihen",
-  "74e47a512ddbad05": "Melde dich an, um deine Identität zu bestätigen und diesen Artikel auszuleihen."
+  "74e47a512ddbad05": "Melde dich an, um deine Identität zu bestätigen und diesen Artikel auszuleihen.",
+  "a39e69d30ad31150": "Organisationen"
 }

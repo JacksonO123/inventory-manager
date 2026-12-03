@@ -32,7 +32,7 @@ export function ReservationRequestCard({
       reservation={req}
       title={req.borrowerName ?? gt('Unknown')}
       item={
-        <Link href={`/item/${org.path}/${req.itemId}`} className="hover:underline">
+        <Link href={`/orgs/${org.path}/${req.itemId}`} className="hover:underline">
           {itemName ?? (
             <T>
               Item <Var>{req.itemId}</Var>
@@ -43,7 +43,7 @@ export function ReservationRequestCard({
       actions={
         <>
           <Link
-            href={`/item/${org.path}/${req.itemId}?date=${encodeURIComponent(req.start.toISOString())}`}
+            href={`/orgs/${org.path}/${req.itemId}?date=${encodeURIComponent(req.start.toISOString())}`}
           >
             <Button variant="ghost">
               <CalendarDays className="h-4 w-4" />

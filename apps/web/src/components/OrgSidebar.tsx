@@ -319,7 +319,7 @@ type SidebarItemProps = {
 function SidebarItem({ item, org, current }: SidebarItemProps) {
   return (
     <Link
-      href={`/item/${org.path}/${item.id}`}
+      href={`/orgs/${org.path}/${item.id}`}
       className={cn(
         'flex w-full items-center rounded-lg px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50',
         'hover:bg-primary/20',

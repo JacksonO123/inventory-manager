@@ -29,6 +29,11 @@ export default async function OrgPage({ params, searchParams }: OrgPageProps) {
     searchParams
   ]);
 
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (session === null) {
+    redirect('/');
+  }
+
   let initialDate: Date | undefined;
   if (date !== undefined) {
     const parsed = new Date(date);
@@ -45,11 +50,6 @@ export default async function OrgPage({ params, searchParams }: OrgPageProps) {
         <T>Invalid item id</T>
       </div>
     );
-  }
-
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (session === null) {
-    redirect('/');
   }
 
   const tsr = await tsrFactory();
@@ -73,6 +73,7 @@ export default async function OrgPage({ params, searchParams }: OrgPageProps) {
   let orgs: Org[];
   let itemsByOrg: Record<number, Item[]>;
   let itemsSource: 'all' | 'member';
+
   if (adminStatus.status === 200 && adminStatus.body.superAdmin) {
     const [orgsRes, itemsRes] = await Promise.all([
       tsr.organizations.getAll.query(),

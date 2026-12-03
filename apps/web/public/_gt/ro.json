@@ -277,15 +277,6 @@
   "78a1a02732fc74e8": "Deconectare",
   "4db324f33d63b01d": "Autentificare",
   "480646ceb98c7163": "Închide",
-  "849dca39adfa7935": [
-    "Organizația lui ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ""
-  ],
   "8944454ead63843d": [
     "Adaugă ",
     {
@@ -344,5 +335,6 @@
   "918a4ef3247f5909": "E-mail al împrumutatorului",
   "b4c1a8fcac63ebce": "Acest articol este deteriorat sau indisponibil, deci nu poate fi rezervat în acest moment.",
   "6ad9d9a55407468c": "Conectați-vă pentru a deconta",
-  "74e47a512ddbad05": "Conectați-vă pentru a vă verifica identitatea și pentru a deconta acest articol."
+  "74e47a512ddbad05": "Conectați-vă pentru a vă verifica identitatea și pentru a deconta acest articol.",
+  "a39e69d30ad31150": "Organizații"
 }

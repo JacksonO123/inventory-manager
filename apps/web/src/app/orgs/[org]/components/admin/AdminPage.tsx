@@ -5,6 +5,7 @@ import { InitReservations } from '../../../../../stores/client-helpers/InitReser
 import { Org, ReservationWithOptionalBorrowerDetails } from '../../../../../types/types';
 import { extractBodyOrDefault, groupItems } from '../../../../../utils/utils';
 import { CalendarAndItemsTabGroup } from '../CalendarAndItemsTabGroup';
+import { OrgBreadcrumb } from '../../../../../components/OrgBreadcrumb';
 
 type AdminContentsProps = {
   org: Org;
@@ -35,6 +36,7 @@ export async function AdminPage({ org }: AdminContentsProps) {
       <InitItems items={groupedItems} source="member" />
       <InitOrgs orgs={info.map((entry) => entry.org)} />
       <InitReservations reservations={groupedReservations} />
+      <OrgBreadcrumb org={org} />
       <CalendarAndItemsTabGroup org={org} />
     </>
   );

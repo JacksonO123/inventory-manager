@@ -1,4 +1,5 @@
 import { Separator } from '../../../../../components/ui/separator';
+import { OrgBreadcrumb } from '../../../../../components/OrgBreadcrumb';
 import { tsrFactory } from '../../../../../server/tsr-factory';
 import { Org, ReservationWithOptionalBorrowerDetails } from '../../../../../types/types';
 import { OrgMemberHandler } from '../OrgMemberHandler';
@@ -59,6 +60,7 @@ export async function SuperAdminPage({ org }: SuperAdminPageProps) {
       <InitReservations reservations={groupedRequests} />
       <InitOrgMembers orgId={org.id} adminMembers={adminMembers} userMembers={userMembers} />
 
+      <OrgBreadcrumb org={org} />
       <h1 className="text-3xl font-medium">{org.name}</h1>
       <OrgMemberHandler org={org} />
       <Separator className="h-px" />

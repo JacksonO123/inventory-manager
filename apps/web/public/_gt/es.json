@@ -277,15 +277,6 @@
   "78a1a02732fc74e8": "Cerrar sesión",
   "4db324f33d63b01d": "Iniciar sesión",
   "480646ceb98c7163": "Cerrar",
-  "849dca39adfa7935": [
-    "Organización de ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ""
-  ],
   "8944454ead63843d": [
     "Agregar ",
     {
@@ -344,5 +335,6 @@
   "918a4ef3247f5909": "Correo del prestamista",
   "b4c1a8fcac63ebce": "Este artículo está dañado o no está disponible, por lo que no se puede reservar ahora mismo.",
   "6ad9d9a55407468c": "Inicia sesión para descontar",
-  "74e47a512ddbad05": "Inicia sesión para verificar tu identidad y descontar este artículo."
+  "74e47a512ddbad05": "Inicia sesión para verificar tu identidad y descontar este artículo.",
+  "a39e69d30ad31150": "Organizaciones"
 }

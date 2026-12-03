@@ -45,7 +45,7 @@ export function MyReservations({ org, reservations, items }: MyReservationsProps
           key={`my-reservation-${index}-${listId}`}
           reservation={reservation}
           title={
-            <Link href={`/item/${org.path}/${reservation.itemId}`} className="hover:underline">
+            <Link href={`/orgs/${org.path}/${reservation.itemId}`} className="hover:underline">
               {itemNames.get(reservation.itemId) ?? (
                 <T>
                   Item <Var>{reservation.itemId}</Var>
