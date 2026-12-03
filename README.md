@@ -1,18 +1,18 @@
 # Inventory Manager
 
-A web application for managing the loaning of items from multiple clubs and residence halls belonging to a university. 
+A web application for managing the loaning of items from multiple clubs and residence halls belonging to a university.
 
 ## Installation & Setup
 
 ### Prerequisites
 
-| Tool | Version | Notes |
-| --- | --- | --- |
-| [Node.js](https://nodejs.org) | 26 | The version used in CI |
-| [pnpm](https://pnpm.io) | 12 | Package manager |
+| Tool                             | Version    | Notes                                                               |
+| -------------------------------- | ---------- | ------------------------------------------------------------------- |
+| [Node.js](https://nodejs.org)    | 26         | The version used in CI                                              |
+| [pnpm](https://pnpm.io)          | 12         | Package manager                                                     |
 | [Docker](https://www.docker.com) | Any recent | Runs the local PostgreSQL database. Docker Desktop must be running. |
-| [Nx](https://nx.dev) (optional) | 23 | `pnpm i -g nx` lets you type `nx ...` instead of `pnpm nx ...` |
-| Bash | Any | The setup scripts are Bash. On Windows, use Git Bash. |
+| [Nx](https://nx.dev) (optional)  | 23         | `pnpm i -g nx` lets you type `nx ...` instead of `pnpm nx ...`      |
+| Bash                             | Any        | The setup scripts are Bash. On Windows, use Git Bash.               |
 
 You also need the development secrets file (`secrets.development.json`). It holds the database credentials and OAuth keys and is not committed to the repository. Ask the project maintainer (Jackson) for a copy and place it at:
 
@@ -109,18 +109,19 @@ Migrations are managed entirely by Drizzle. Do not write or edit migration SQL b
 
 ### Technologies
 
-| Area | Technology |
-| --- | --- |
-| Language | TypeScript |
-| Frontend | [Next.js](https://nextjs.org) 16, [React](https://react.dev) 19 |
-| UI components | [shadcn/ui](https://ui.shadcn.com) on [Base UI](https://base-ui.com), [Tailwind CSS](https://tailwindcss.com) 4, [Lucide](https://lucide.dev) icons |
-| Forms & client state | [TanStack Form](https://tanstack.com/form), [TanStack Query](https://tanstack.com/query), [Zustand](https://zustand.docs.pmnd.rs) |
-| API | [ts-rest](https://ts-rest.com) contracts, served from Next.js API routes |
-| Validation | [Zod](https://zod.dev) |
-| Authentication | [Better Auth](https://www.better-auth.com) with Google OAuth |
-| Database | [PostgreSQL](https://www.postgresql.org) with [Drizzle ORM](https://orm.drizzle.team) |
-| Monorepo tooling | [Nx](https://nx.dev), [pnpm](https://pnpm.io) workspaces |
-| Quality | [Jest](https://jestjs.io), [oxlint](https://oxc.rs), oxfmt, GitHub Actions CI |
+| Area                 | Technology                                                                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language             | TypeScript                                                                                                                                          |
+| Frontend             | [Next.js](https://nextjs.org) 16, [React](https://react.dev) 19                                                                                     |
+| UI components        | [shadcn/ui](https://ui.shadcn.com) on [Base UI](https://base-ui.com), [Tailwind CSS](https://tailwindcss.com) 4, [Lucide](https://lucide.dev) icons |
+| Forms & client state | [TanStack Form](https://tanstack.com/form), [TanStack Query](https://tanstack.com/query), [Zustand](https://zustand.docs.pmnd.rs)                   |
+| API                  | [ts-rest](https://ts-rest.com) contracts, served from Next.js API routes                                                                            |
+| Validation           | [Zod](https://zod.dev)                                                                                                                              |
+| Authentication       | [Better Auth](https://www.better-auth.com) with Google OAuth                                                                                        |
+| Database             | [PostgreSQL](https://www.postgresql.org) with [Drizzle ORM](https://orm.drizzle.team)                                                               |
+| Monorepo tooling     | [Nx](https://nx.dev), [pnpm](https://pnpm.io) workspaces                                                                                            |
+| Quality              | [Jest](https://jestjs.io), [oxlint](https://oxc.rs), oxfmt, GitHub Actions CI                                                                       |
+| i18n                 | [GT](https://generaltranslation.com/en-US)                                                                                                          |
 
 ### Repository structure
 
