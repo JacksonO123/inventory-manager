@@ -114,12 +114,19 @@
   "52dae7bc1dfd1961": "ユーザー",
   "ee3512d10a99ecc1": "この予約の貸出は許可されていません。",
   "87169f30ffbfdf60": "まだどの組織にも所属していません",
-  "be1da3273ffdb5bd": "Try again",
+  "11ff8b62a0654939": "各クラブや寮で貸し出せるものを探し、カレンダーで空きを確認しましょう。",
+  "980a58e9dd35272f": "開始と終了の時間を選んで予約リクエストを送信します。誰かが確認するまで保留のままです。",
+  "73bcf11a9510a78e": "組織の管理者がリクエストを承認またはキャンセルし、カレンダーが全員に反映されます。",
+  "6aa13864c473731b": "各クラブや寮は独自のスペースを持ち、自分たちのアイテム、メンバー、管理者を管理できます。",
+  "4f96250931d1eaa1": "組織にメンバーを追加して役職を割り当て、住民やメンバーだけが借りられるようにします。",
+  "2bcc0f9f483d8ad9": "スーパー管理者は組織を作成し、自分たちの組織を運営する管理者を任命します。",
+  "72dec6297a48231a": "これは借り手のメールアドレスと一致しません",
+  "be1da3273ffdb5bd": "再試行",
   "f2b4af56025672c8": "ダッシュボード",
   "f4f3e9aec21ec737": "在庫マネージャー",
   "8559327b7873ab2e": "スーパー管理者",
   "83d5f21bd2e8f44a": "管理者",
-  "9af6362c33c4573c": "Manage Admins",
+  "9af6362c33c4573c": "管理者を管理",
   "4fae76516685c0a0": [
     "に戻る：",
     {
@@ -170,7 +177,7 @@
   ],
   "2e4001e8b9e31f17": "大学のサークルや寮のために",
   "72150fe25ac5303b": "キャンパスがすでに持っているものを借りよう。",
-  "ebeb86ea92267cfc": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.",
+  "ebeb86ea92267cfc": "Inventory Manager は、あなたのクラブや寮が貸し出したすべてのアイテム、誰が持っていて、いつ返却されるかを管理します。そのため、借りるにはグループチャットではなくリクエストが必要です。",
   "303cbad51307f3de": "仕組みを見る",
   "a8fc6ea2136520ab": "アイテム",
   "26bf77463c73b889": "4つの組織",
@@ -178,7 +185,7 @@
   "4d9177d1c4064d93": "承認済み",
   "374dac09151d4578": "保留中",
   "a1372238fd0da219": "何か借りる準備はできましたか？",
-  "1ba4bbaef97a7747": "Sign in with your Google account to see the items and organizations you have access to.",
+  "1ba4bbaef97a7747": "Google アカウントでサインインすると、アクセスできるアイテムと組織が表示されます。",
   "db5182b21c81f098": "始める",
   "5beeeeaf6cb27bb8": "Google でログイン",
   "fb4516dffeebe159": "完了",
@@ -226,10 +233,10 @@
   "61c2881d05cf4178": "の組織の取得に失敗しました",
   "e969dd9bf8684495": "の組織が存在しません",
   "28c6918a89f6ed80": "管理者ステータスのリクエスト中にエラーが発生しました",
-  "a568c2ef94072bcf": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.",
-  "4d611b41bd5255ab": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.",
+  "a568c2ef94072bcf": "残念なことです。少し待つしかないようです。誰かが手伝ってくれることを祈りましょう。追加してくれるか何か。まあ、頑張って。",
+  "4d611b41bd5255ab": "クラブや寮の管理者にメンバーとして追加してもらうよう依頼してください。そうすると、そのアイテムがここに表示されます。",
   "7496913dbe2173b7": "あなたの予約ではありません",
-  "6dc2f1420acbe6f5": "This reservation belongs to someone else. The borrower can scan this code to check the item out.",
+  "6dc2f1420acbe6f5": "この予約は他の人のものです。借り手がこのコードをスキャンすると、アイテムをチェックアウトできます。",
   "bedee64d4de65322": "貸出済み",
   "c8f09f8c0d05375b": "貸出に失敗しました",
   "5cde7238fa9d38f0": "アイテムなし",
@@ -316,5 +323,27 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " をチェックアウトしますか？"
+  ],
+  "d4f43c3870026eb4": [
+    "これは ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " であることを確認するために、借り手のメールアドレスを入力してください。"
+  ],
+  "8cef8834d196a827": "正しい人物であることを確認するために、借り手のメールアドレスを入力してください。",
+  "918a4ef3247f5909": "借り手のメールアドレス",
+  "b4c1a8fcac63ebce": "このアイテムは破損または利用できないため、現在予約できません。",
+  "6ad9d9a55407468c": "チェックアウトにログイン",
+  "74e47a512ddbad05": "アイデンティティを確認してこのアイテムをチェックアウトするには、ログインしてください。"
 }

@@ -114,12 +114,19 @@
   "52dae7bc1dfd1961": "Pengguna",
   "ee3512d10a99ecc1": "Anda tidak diizinkan meminjam reservasi ini.",
   "87169f30ffbfdf60": "Anda belum menjadi bagian dari organisasi mana pun",
-  "be1da3273ffdb5bd": "Try again",
+  "11ff8b62a0654939": "Lihat apa yang bisa dipinjam dari setiap klub dan asrama, dan periksa kalendernya untuk melihat kapan tersedia.",
+  "980a58e9dd35272f": "Pilih waktu mulai dan selesai, lalu kirim permintaan reservasi. Permintaan tetap tertunda sampai ada yang meninjaunya.",
+  "73bcf11a9510a78e": "Admin organisasi menerima atau membatalkan permintaan, dan kalender diperbarui untuk semua orang.",
+  "6aa13864c473731b": "Setiap klub dan asrama memiliki ruangannya sendiri, dengan item, anggota, dan adminnya sendiri.",
+  "4f96250931d1eaa1": "Tambahkan anggota ke organisasi dan beri mereka posisi, sehingga hanya penghuni dan anggota Anda yang bisa meminjam.",
+  "2bcc0f9f483d8ad9": "Super admin membuat organisasi dan menunjuk admin yang menjalankan organisasi mereka sendiri.",
+  "72dec6297a48231a": "Ini tidak sesuai dengan email peminjam",
+  "be1da3273ffdb5bd": "Coba lagi",
   "f2b4af56025672c8": "Dasbor",
   "f4f3e9aec21ec737": "Manajer Inventaris",
   "8559327b7873ab2e": "Super Admin",
   "83d5f21bd2e8f44a": "Admin",
-  "9af6362c33c4573c": "Manage Admins",
+  "9af6362c33c4573c": "Kelola Admin",
   "4fae76516685c0a0": [
     "Kembali ke ",
     {
@@ -169,7 +176,7 @@
   ],
   "2e4001e8b9e31f17": "Untuk klub universitas dan asrama",
   "72150fe25ac5303b": "Pinjam apa yang sudah dimiliki kampus Anda.",
-  "ebeb86ea92267cfc": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.",
+  "ebeb86ea92267cfc": "Inventory Manager melacak setiap item yang dipinjamkan oleh klub dan asrama Anda, siapa yang memilikinya, dan kapan dikembalikan, sehingga meminjam cukup dengan satu permintaan, bukan obrolan grup.",
   "303cbad51307f3de": "Lihat cara kerjanya",
   "a8fc6ea2136520ab": "Item",
   "26bf77463c73b889": "4 organisasi",
@@ -177,7 +184,7 @@
   "4d9177d1c4064d93": "Diterima",
   "374dac09151d4578": "Menunggu",
   "a1372238fd0da219": "Siap meminjam sesuatu?",
-  "1ba4bbaef97a7747": "Sign in with your Google account to see the items and organizations you have access to.",
+  "1ba4bbaef97a7747": "Masuk dengan akun Google Anda untuk melihat item dan organisasi yang dapat Anda akses.",
   "db5182b21c81f098": "Mulai",
   "5beeeeaf6cb27bb8": "Masuk dengan Google",
   "fb4516dffeebe159": "Selesai",
@@ -225,10 +232,10 @@
   "61c2881d05cf4178": "Gagal mengambil organisasi di",
   "e969dd9bf8684495": "Organisasi tidak ada di",
   "28c6918a89f6ed80": "Terjadi kesalahan saat meminta status admin Anda",
-  "a568c2ef94072bcf": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.",
-  "4d611b41bd5255ab": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.",
+  "a568c2ef94072bcf": "Sayang sekali. Sepertinya Anda harus menunggu. Dan berharap seseorang membantu Anda. Menambahkan Anda atau semacamnya. Ya sudah, semoga berhasil.",
+  "4d611b41bd5255ab": "Minta admin klub atau asrama untuk menambahkan Anda sebagai anggota. Begitu mereka melakukannya, itemnya akan muncul di sini.",
   "7496913dbe2173b7": "Bukan reservasi Anda",
-  "6dc2f1420acbe6f5": "This reservation belongs to someone else. The borrower can scan this code to check the item out.",
+  "6dc2f1420acbe6f5": "Reservasi ini milik orang lain. Peminjam dapat memindai kode ini untuk melakukan checkout item.",
   "bedee64d4de65322": "Dipinjam",
   "c8f09f8c0d05375b": "Gagal meminjam",
   "5cde7238fa9d38f0": "Tidak ada item",
@@ -315,5 +322,28 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    "Checkout ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "?"
+  ],
+  "d4f43c3870026eb4": [
+    "Ketik email peminjam untuk mengonfirmasi ini adalah ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "8cef8834d196a827": "Ketik email peminjam untuk mengonfirmasi ini orang yang benar.",
+  "918a4ef3247f5909": "Email peminjam",
+  "b4c1a8fcac63ebce": "Item ini rusak atau tidak tersedia, jadi tidak bisa dipesan untuk saat ini.",
+  "6ad9d9a55407468c": "Masuk untuk checkout",
+  "74e47a512ddbad05": "Masuk untuk memverifikasi identitas Anda dan checkout item ini."
 }

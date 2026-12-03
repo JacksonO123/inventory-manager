@@ -114,12 +114,19 @@
   "52dae7bc1dfd1961": "Người dùng",
   "ee3512d10a99ecc1": "Bạn không được phép mượn ra đặt chỗ này.",
   "87169f30ffbfdf60": "Bạn chưa thuộc bất kỳ tổ chức nào",
-  "be1da3273ffdb5bd": "Try again",
+  "11ff8b62a0654939": "Xem mỗi câu lạc bộ và ký túc xá có những gì cho mượn, và kiểm tra lịch của họ để biết khi nào còn trống.",
+  "980a58e9dd35272f": "Chọn giờ bắt đầu và kết thúc rồi gửi yêu cầu đặt chỗ. Yêu cầu sẽ ở trạng thái chờ cho đến khi có người xem xét.",
+  "73bcf11a9510a78e": "Một quản trị viên của tổ chức sẽ chấp thuận hoặc hủy yêu cầu, và lịch sẽ được cập nhật cho tất cả mọi người.",
+  "6aa13864c473731b": "Mỗi câu lạc bộ và ký túc xá có không gian riêng, với các vật phẩm, thành viên và quản trị viên riêng.",
+  "4f96250931d1eaa1": "Thêm thành viên vào tổ chức và giao cho họ vị trí, để chỉ cư dân và thành viên của bạn mới được mượn.",
+  "2bcc0f9f483d8ad9": "Quản trị viên cao cấp tạo các tổ chức và bổ nhiệm các quản trị viên điều hành tổ chức của riêng họ.",
+  "72dec6297a48231a": "Điều này không khớp với email của người mượn",
+  "be1da3273ffdb5bd": "Thử lại",
   "f2b4af56025672c8": "Bảng điều khiển",
   "f4f3e9aec21ec737": "Quản lý kho",
   "8559327b7873ab2e": "Quản trị siêu",
   "83d5f21bd2e8f44a": "Quản trị",
-  "9af6362c33c4573c": "Manage Admins",
+  "9af6362c33c4573c": "Quản lý quản trị viên",
   "4fae76516685c0a0": [
     "Quay lại ",
     {
@@ -169,7 +176,7 @@
   ],
   "2e4001e8b9e31f17": "Dành cho các câu lạc bộ và ký túc xá đại học",
   "72150fe25ac5303b": "Mượn những gì khuôn viên trường bạn đã sở hữu.",
-  "ebeb86ea92267cfc": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.",
+  "ebeb86ea92267cfc": "Inventory Manager theo dõi mọi vật phẩm mà các câu lạc bộ và ký túc xá của bạn cho mượn, ai đang có và khi nào nó được trả lại, nên việc mượn chỉ cần một yêu cầu thay vì một cuộc trò chuyện nhóm.",
   "303cbad51307f3de": "Xem cách hoạt động",
   "a8fc6ea2136520ab": "Các mục",
   "26bf77463c73b889": "4 tổ chức",
@@ -177,7 +184,7 @@
   "4d9177d1c4064d93": "Đã chấp nhận",
   "374dac09151d4578": "Đang chờ",
   "a1372238fd0da219": "Sẵn sàng mượn gì chưa?",
-  "1ba4bbaef97a7747": "Sign in with your Google account to see the items and organizations you have access to.",
+  "1ba4bbaef97a7747": "Đăng nhập bằng tài khoản Google của bạn để xem các vật phẩm và tổ chức mà bạn có quyền truy cập.",
   "db5182b21c81f098": "Bắt đầu",
   "5beeeeaf6cb27bb8": "Đăng nhập với Google",
   "fb4516dffeebe159": "Xong",
@@ -225,10 +232,10 @@
   "61c2881d05cf4178": "Không lấy được tổ chức tại",
   "e969dd9bf8684495": "Tổ chức không tồn tại tại",
   "28c6918a89f6ed80": "Đã xảy ra lỗi khi yêu cầu trạng thái quản trị của bạn",
-  "a568c2ef94072bcf": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.",
-  "4d611b41bd5255ab": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.",
+  "a568c2ef94072bcf": "Thật đáng tiếc. Có vẻ như bạn chỉ có thể phải chờ. Và hy vọng có ai đó giúp bạn. Thêm bạn vào hoặc điều gì đó. Chà, chúc bạn may mắn.",
+  "4d611b41bd5255ab": "Yêu cầu quản trị viên của một câu lạc bộ hoặc ký túc xá thêm bạn thành thành viên. Một khi họ làm điều đó, các vật phẩm của nó sẽ xuất hiện ở đây.",
   "7496913dbe2173b7": "Không phải đặt chỗ của bạn",
-  "6dc2f1420acbe6f5": "This reservation belongs to someone else. The borrower can scan this code to check the item out.",
+  "6dc2f1420acbe6f5": "Đặt chỗ này thuộc về người khác. Người mượn có thể quét mã này để trả vật phẩm.",
   "bedee64d4de65322": "Đã mượn ra",
   "c8f09f8c0d05375b": "Mượn ra thất bại",
   "5cde7238fa9d38f0": "Không có mục",
@@ -315,5 +322,28 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    "Trả lại ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "?"
+  ],
+  "d4f43c3870026eb4": [
+    "Nhập email của người mượn để xác nhận đây là ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "8cef8834d196a827": "Nhập email của người mượn để xác nhận đây là người đúng.",
+  "918a4ef3247f5909": "Email người mượn",
+  "b4c1a8fcac63ebce": "Vật phẩm này bị hỏng hoặc không khả dụng, vì vậy hiện không thể đặt chỗ.",
+  "6ad9d9a55407468c": "Đăng nhập để trả lại",
+  "74e47a512ddbad05": "Đăng nhập để xác minh danh tính của bạn và trả vật phẩm này."
 }

@@ -61,7 +61,7 @@ export function CheckoutConfirmDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            <T>Check out {itemName}?</T>
+            <T>Check out <Var>{itemName}</Var>?</T>
           </DialogTitle>
           <p className="text-sm text-muted-foreground">
             {borrowerName !== undefined ? (

@@ -114,12 +114,19 @@
   "52dae7bc1dfd1961": "Usuários",
   "ee3512d10a99ecc1": "Você não está autorizado a retirar esta reserva.",
   "87169f30ffbfdf60": "Você ainda não faz parte de nenhuma organização",
-  "be1da3273ffdb5bd": "Try again",
+  "11ff8b62a0654939": "Veja o que cada clube e residência tem para emprestar e consulte o calendário para ver quando está livre.",
+  "980a58e9dd35272f": "Escolha um horário de início e de término e envie uma solicitação de reserva. Ela fica pendente até que alguém a revise.",
+  "73bcf11a9510a78e": "Um administrador da organização aceita ou cancela a solicitação, e o calendário é atualizado para todos.",
+  "6aa13864c473731b": "Cada clube e residência tem seu próprio espaço, com seus próprios itens, membros e administradores.",
+  "4f96250931d1eaa1": "Adicione membros a uma organização e dê a eles cargos, para que apenas seus residentes e membros possam pegar emprestado.",
+  "2bcc0f9f483d8ad9": "Os superadministradores criam organizações e nomeiam administradores que gerenciam suas próprias organizações.",
+  "72dec6297a48231a": "Isso não corresponde ao e-mail do tomador",
+  "be1da3273ffdb5bd": "Tentar novamente",
   "f2b4af56025672c8": "Painel",
   "f4f3e9aec21ec737": "Gerenciador de inventário",
   "8559327b7873ab2e": "Super Admin",
   "83d5f21bd2e8f44a": "Admin",
-  "9af6362c33c4573c": "Manage Admins",
+  "9af6362c33c4573c": "Gerenciar admins",
   "4fae76516685c0a0": [
     "Voltar para ",
     {
@@ -168,7 +175,7 @@
   ],
   "2e4001e8b9e31f17": "Para clubes universitários e residências",
   "72150fe25ac5303b": "Empreste o que seu campus já possui.",
-  "ebeb86ea92267cfc": "Inventory Manager keeps track of every item your clubs and residence halls lend out, who has it, and when it comes back, so borrowing takes a request instead of a group chat.",
+  "ebeb86ea92267cfc": "O Inventory Manager acompanha cada item que seus clubes e residências emprestam, quem o tem e quando ele volta, então pegar emprestado requer uma solicitação em vez de um chat em grupo.",
   "303cbad51307f3de": "Ver como funciona",
   "a8fc6ea2136520ab": "Itens",
   "26bf77463c73b889": "4 organizações",
@@ -176,7 +183,7 @@
   "4d9177d1c4064d93": "Aceita",
   "374dac09151d4578": "Pendente",
   "a1372238fd0da219": "Pronto para emprestar algo?",
-  "1ba4bbaef97a7747": "Sign in with your Google account to see the items and organizations you have access to.",
+  "1ba4bbaef97a7747": "Entre com sua conta do Google para ver os itens e organizações aos quais você tem acesso.",
   "db5182b21c81f098": "Começar",
   "5beeeeaf6cb27bb8": "Entrar com o Google",
   "fb4516dffeebe159": "Concluído",
@@ -224,10 +231,10 @@
   "61c2881d05cf4178": "Falha ao buscar a organização em",
   "e969dd9bf8684495": "A organização não existe em",
   "28c6918a89f6ed80": "Ocorreu um erro ao solicitar seu status de admin",
-  "a568c2ef94072bcf": "Thats a bummer. Looks like you just might have to wait around. And hope someone helps you out. Adds you or something. Well, good luck with that.",
-  "4d611b41bd5255ab": "Ask an admin of a club or residence hall to add you as a member. Once they do, its items will show up here.",
+  "a568c2ef94072bcf": "Que pena. Parece que você talvez tenha que esperar. E torcer para que alguém te ajude. Que te adicione ou algo assim. Bem, boa sorte com isso.",
+  "4d611b41bd5255ab": "Peça a um administrador de um clube ou residência que adicione você como membro. Uma vez que façam isso, seus itens aparecerão aqui.",
   "7496913dbe2173b7": "Não é sua reserva",
-  "6dc2f1420acbe6f5": "This reservation belongs to someone else. The borrower can scan this code to check the item out.",
+  "6dc2f1420acbe6f5": "Esta reserva pertence a outra pessoa. O tomador pode escanear este código para retirar o item.",
   "bedee64d4de65322": "Retirado",
   "c8f09f8c0d05375b": "Falha na retirada",
   "5cde7238fa9d38f0": "Nenhum item",
@@ -314,5 +321,28 @@
       "v": "v"
     },
     ""
-  ]
+  ],
+  "603d7a0d64566e46": [
+    "Retirar ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "?"
+  ],
+  "d4f43c3870026eb4": [
+    "Digite o e-mail do tomador para confirmar que é ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "8cef8834d196a827": "Digite o e-mail do tomador para confirmar que é a pessoa certa.",
+  "918a4ef3247f5909": "E-mail do tomador",
+  "b4c1a8fcac63ebce": "Este item está danificado ou indisponível, portanto não pode ser reservado no momento.",
+  "6ad9d9a55407468c": "Entre para retirar",
+  "74e47a512ddbad05": "Entre para verificar sua identidade e retirar este item."
 }
