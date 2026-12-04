@@ -2,9 +2,6 @@ import { ReservationWithOptionalBorrowerDetails } from '../types/types';
 
 type GTFunction = (message: string, options?: Record<string, unknown>) => string;
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
 export function hoursBetween(dateStart: Date, dateEnd: Date) {
   return (dateEnd.getTime() - dateStart.getTime()) / (1000 * 60 * 60);
 }
@@ -17,12 +14,16 @@ export function sameDay(a: Date, b: Date) {
   );
 }
 
-export function formatMonth(date: Date, gt: GTFunction): string {
-  return gt(MONTHS[date.getMonth()]!);
+export function formatMonth(date: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { month: 'short' }).format(date);
 }
 
-export function formatDay(date: Date, gt: GTFunction): string {
-  return `${gt(WEEKDAYS[date.getDay()]!)}, ${gt(MONTHS[date.getMonth()]!)} ${date.getDate()}`;
+export function formatDay(date: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric'
+  }).format(date);
 }
 
 export function formatTime(date: Date, gt: GTFunction): string {
@@ -58,17 +59,18 @@ export function formatDuration(start: Date, end: Date, allDay: boolean, gt: GTFu
 
 export function formatReservationRange(
   res: Pick<ReservationWithOptionalBorrowerDetails, 'start' | 'end' | 'allDay'>,
-  gt: GTFunction
+  gt: GTFunction,
+  locale: string
 ) {
   const { start, end, allDay } = res;
 
   if (allDay) {
     return sameDay(start, end)
-      ? `${formatDay(start, gt)}, ${gt('all day')}`
-      : `${formatDay(start, gt)} – ${formatDay(end, gt)}`;
+      ? `${formatDay(start, locale)}, ${gt('all day')}`
+      : `${formatDay(start, locale)} – ${formatDay(end, locale)}`;
   }
 
   return sameDay(start, end)
-    ? `${formatDay(start, gt)}, ${formatTime(start, gt)} – ${formatTime(end, gt)}`
-    : `${formatDay(start, gt)}, ${formatTime(start, gt)} – ${formatDay(end, gt)}, ${formatTime(end, gt)}`;
+    ? `${formatDay(start, locale)}, ${formatTime(start, gt)} – ${formatTime(end, gt)}`
+    : `${formatDay(start, locale)}, ${formatTime(start, gt)} – ${formatDay(end, locale)}, ${formatTime(end, gt)}`;
 }

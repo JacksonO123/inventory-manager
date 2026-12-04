@@ -17,6 +17,8 @@ export const envSchema = z.object({
     googleClientId: z.string().min(1),
     googleClientSecret: z.string().min(1),
     baseUrl: z.url(),
-    pushServerUrl: z.url()
+    pushServerUrl: z.url(),
+    gtProjectId: z.string().min(1),
+    gtApiKey: z.string().min(1)
   })
 });

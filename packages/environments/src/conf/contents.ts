@@ -24,7 +24,9 @@ export const appEnvContents: Record<string, EnvContents<z.ZodObject>> = {
       BETTER_AUTH_SECRET: env.web.betterAuthSecret,
       GOOGLE_CLIENT_ID: env.web.googleClientId,
       GOOGLE_CLIENT_SECRET: env.web.googleClientSecret,
-      NEXT_PUBLIC_PUSH_SERVER_WS_URL: toWsUrl(env.web.pushServerUrl)
+      NEXT_PUBLIC_PUSH_SERVER_WS_URL: toWsUrl(env.web.pushServerUrl),
+      GT_PROJECT_ID: env.web.gtProjectId,
+      GT_API_KEY: env.web.gtApiKey
     }
   }),
   pushServer: createEnvWithValidator(pushServerValidator, {

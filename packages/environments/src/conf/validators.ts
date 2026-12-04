@@ -14,7 +14,10 @@ export const webValidator = z.object({
   BETTER_AUTH_SECRET: z.string().min(1),
   GOOGLE_CLIENT_ID: z.string().min(1),
   GOOGLE_CLIENT_SECRET: z.string().min(1),
-  NEXT_PUBLIC_PUSH_SERVER_WS_URL: z.url()
+  NEXT_PUBLIC_PUSH_SERVER_WS_URL: z.url(),
+
+  GT_PROJECT_ID: z.string().min(1),
+  GT_API_KEY: z.string().min(1)
 });
 
 export const pushServerValidator = z.object({

@@ -62,15 +62,15 @@ describe('sameDay', () => {
 
 describe('formatMonth', () => {
   it('returns the short month name', () => {
-    expect(formatMonth(new Date(2026, 0, 15), gt)).toBe('Jan');
-    expect(formatMonth(new Date(2026, 11, 1), gt)).toBe('Dec');
+    expect(formatMonth(new Date(2026, 0, 15), 'en')).toBe('Jan');
+    expect(formatMonth(new Date(2026, 11, 1), 'en')).toBe('Dec');
   });
 });
 
 describe('formatDay', () => {
   it('formats as short weekday, short month and day number', () => {
     // 2026-01-01 is a Thursday
-    expect(formatDay(new Date(2026, 0, 1), gt)).toBe('Thu, Jan 1');
+    expect(formatDay(new Date(2026, 0, 1), 'en')).toBe('Thu, Jan 1');
   });
 });
 
@@ -124,13 +124,13 @@ describe('formatReservationRange', () => {
   const jan2 = new Date(2026, 0, 2);
 
   it('formats a same-day all-day reservation', () => {
-    expect(formatReservationRange({ start: jan1, end: jan1, allDay: true }, gt)).toBe(
+    expect(formatReservationRange({ start: jan1, end: jan1, allDay: true }, gt, 'en')).toBe(
       'Thu, Jan 1, all day'
     );
   });
 
   it('formats a multi-day all-day reservation', () => {
-    expect(formatReservationRange({ start: jan1, end: jan2, allDay: true }, gt)).toBe(
+    expect(formatReservationRange({ start: jan1, end: jan2, allDay: true }, gt, 'en')).toBe(
       'Thu, Jan 1 – Fri, Jan 2'
     );
   });
@@ -139,7 +139,7 @@ describe('formatReservationRange', () => {
     const start = new Date(2026, 0, 1, 9, 0);
     const end = new Date(2026, 0, 1, 10, 30);
 
-    expect(formatReservationRange({ start, end, allDay: false }, gt)).toBe(
+    expect(formatReservationRange({ start, end, allDay: false }, gt, 'en')).toBe(
       'Thu, Jan 1, 9:00 AM – 10:30 AM'
     );
   });
@@ -148,7 +148,7 @@ describe('formatReservationRange', () => {
     const start = new Date(2026, 0, 1, 9, 0);
     const end = new Date(2026, 0, 2, 17, 0);
 
-    expect(formatReservationRange({ start, end, allDay: false }, gt)).toBe(
+    expect(formatReservationRange({ start, end, allDay: false }, gt, 'en')).toBe(
       'Thu, Jan 1, 9:00 AM – Fri, Jan 2, 5:00 PM'
     );
   });
