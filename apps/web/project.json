@@ -34,6 +34,13 @@
       "options": {
         "passWithNoTests": true
       }
+    },
+    "translate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": ["gt translate"],
+        "cwd": "{projectRoot}"
+      }
     }
   }
 }

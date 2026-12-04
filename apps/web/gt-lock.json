@@ -1,0 +1,108 @@
+{
+  "version": 2,
+  "branchId": "brc_ny1lgt7a76l4yfvtc4il2tnl",
+  "entries": [
+    {
+      "fileId": "879f3a5f954ee8b75bf1e91f4ea9916b41c933e5beba7eb6362647a637c9c66d",
+      "versionId": "b03991a6514d5dbcc112550dee760b1a107e84d1c3c4d663dfce68f28c0b386e",
+      "translations": {
+        "zh": {
+          "updatedAt": "2026-12-04T00:57:01.053Z",
+          "fileName": "public/_gt/zh.json",
+          "postProcessHash": "366590586f27fb63f8335f12c323735d95628494ba174af8cc3162c282f4fc9a"
+        },
+        "es": {
+          "updatedAt": "2026-12-04T00:57:01.054Z",
+          "fileName": "public/_gt/es.json",
+          "postProcessHash": "578f7776ad993af8201b574ee7c3cd17ef2c92e01bfb6a33243188e607b32c36"
+        },
+        "pt": {
+          "updatedAt": "2026-12-04T00:57:01.054Z",
+          "fileName": "public/_gt/pt.json",
+          "postProcessHash": "7fa84bafa75ab6156b2413607e100767ed75381713cce804773d573beacd7671"
+        },
+        "id": {
+          "updatedAt": "2026-12-04T00:57:01.055Z",
+          "fileName": "public/_gt/id.json",
+          "postProcessHash": "36e2046f8662834a74438501dfeca285f536b0ead47442524c813fa5ef514567"
+        },
+        "ko": {
+          "updatedAt": "2026-12-04T00:57:01.055Z",
+          "fileName": "public/_gt/ko.json",
+          "postProcessHash": "3fc2969b9b05dde492216ba533d71fc6ba5cb4109f0bc2009450967bdd769570"
+        },
+        "fr": {
+          "updatedAt": "2026-12-04T00:57:01.056Z",
+          "fileName": "public/_gt/fr.json",
+          "postProcessHash": "fc823b86b9f19700eb200a799c4be4073deae427ae850ffaff34b022a45610bf"
+        },
+        "de": {
+          "updatedAt": "2026-12-04T00:57:01.056Z",
+          "fileName": "public/_gt/de.json",
+          "postProcessHash": "41a54135aff12ec2348f9584413c605c78d9a26edc71a2bce7227c9119417645"
+        },
+        "ja": {
+          "updatedAt": "2026-12-04T00:57:01.057Z",
+          "fileName": "public/_gt/ja.json",
+          "postProcessHash": "34dcda4af5e751dfeee57fea45d6a2c6d43b51834c883ea3c6d8d5a818b7afed"
+        },
+        "nl": {
+          "updatedAt": "2026-12-04T00:57:01.057Z",
+          "fileName": "public/_gt/nl.json",
+          "postProcessHash": "0c785e2d3d379384839069737361d8483e33ac818eceb3b589271751f095b0b8"
+        },
+        "ru": {
+          "updatedAt": "2026-12-04T00:57:01.058Z",
+          "fileName": "public/_gt/ru.json",
+          "postProcessHash": "c03c2d09511475c3f9351cf84075b76c16d168182ec8100ad7bf93b570e08def"
+        },
+        "it": {
+          "updatedAt": "2026-12-04T00:57:01.058Z",
+          "fileName": "public/_gt/it.json",
+          "postProcessHash": "bc51acb5052731240b62b02a8d6c1ba933aa27106eb954b2cfa86409532fd2e3"
+        },
+        "vi": {
+          "updatedAt": "2026-12-04T00:57:01.059Z",
+          "fileName": "public/_gt/vi.json",
+          "postProcessHash": "4ac1fcdd2997cc5e5b389d6874f908087f7e9ab7ab19b4e2454997f19c05fd18"
+        },
+        "ro": {
+          "updatedAt": "2026-12-04T00:57:01.062Z",
+          "fileName": "public/_gt/ro.json",
+          "postProcessHash": "baebfb1027ee71158372fd9d96859a19c5042bf96d0ae0cffd955ce2da5fb8d1"
+        },
+        "pl": {
+          "updatedAt": "2026-12-04T00:57:01.063Z",
+          "fileName": "public/_gt/pl.json",
+          "postProcessHash": "022127af159eec1da42d2da810e41857b2aa6b67725da3261a02a7937ffe8fa7"
+        },
+        "uk": {
+          "updatedAt": "2026-12-04T00:57:01.063Z",
+          "fileName": "public/_gt/uk.json",
+          "postProcessHash": "0e8e1c9c4aa4bc9b79cbeb1519af1f638272b3967964743c3df14ea4a04eb00a"
+        },
+        "hi": {
+          "updatedAt": "2026-12-04T00:57:01.063Z",
+          "fileName": "public/_gt/hi.json",
+          "postProcessHash": "2dc45873a4c43978210df84fc5486ce8328e0dd1b763cd490dac7fc1768fa7dd"
+        },
+        "tr": {
+          "updatedAt": "2026-12-04T00:57:01.064Z",
+          "fileName": "public/_gt/tr.json",
+          "postProcessHash": "01e63c3d6ca7540cce60a881462786d7ef37d66611e1fa22502f490ce06f1fbe"
+        },
+        "bn": {
+          "updatedAt": "2026-12-04T00:57:01.064Z",
+          "fileName": "public/_gt/bn.json",
+          "postProcessHash": "56d154a04736ad73cc2c816525e48a2cf8ec6f72ba158eadc690b029a70d2d95"
+        },
+        "el": {
+          "updatedAt": "2026-12-04T00:57:01.064Z",
+          "fileName": "public/_gt/el.json",
+          "postProcessHash": "facdb4e175f4ac63459de38ceec685b1b0f998294564ac2cf00276db4e92a694"
+        }
+      },
+      "fileName": "__INTERNAL_GT_TEMPLATE_NAME__"
+    }
+  ]
+}

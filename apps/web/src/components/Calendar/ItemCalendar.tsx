@@ -51,7 +51,7 @@ import { tsr } from '../../server/tsr';
 import { tsrErrorMessage } from '../../utils/utils';
 import { ReservationActions } from './ReservationActions';
 import { useTheme } from '../../hooks/use-theme';
-import { T, Var, useGT } from 'gt-next';
+import { T, Var, useGT, useLocale } from 'gt-next';
 
 const DETAIL_PANEL_WIDTH = 288;
 const DETAIL_PANEL_GAP = 12;
@@ -113,6 +113,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
   const session = authClient.useSession();
   const { admin, superAdmin } = useAdmin();
   const gt = useGT();
+  const locale = useLocale();
   const { reservations, setTempReservation, tempReservation } = useReservationsFor(itemId);
   const { addReservation, fetchReservationsBetweenDates, updateReservation, deleteReservation } =
     useReservationCrudForItem(org.id, itemId);
@@ -398,7 +399,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
             {tempReservation !== null && (
               <div className="flex flex-col gap-2 text-sm">
                 <p className="text-muted-foreground">
-                  {formatReservationRange(tempReservation, gt)} (
+                  {formatReservationRange(tempReservation, gt, locale)} (
                   {formatDuration(
                     tempReservation.start,
                     tempReservation.end,
@@ -458,7 +459,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
             </button>
           </div>
           <p className="text-muted-foreground">
-            {formatReservationRange(selected.reservation, gt)}
+            {formatReservationRange(selected.reservation, gt, locale)}
           </p>
           <p className="text-muted-foreground">
             <T>
@@ -577,7 +578,7 @@ export function ItemCalendar({ org, itemId, initialDate, ...props }: CalendarPro
           >
             <div className="flex flex-col">
               <span className="font-medium">
-                <T>New reservation:</T> {formatReservationRange(tempReservation, gt)} (
+                <T>New reservation:</T> {formatReservationRange(tempReservation, gt, locale)} (
                 {formatDuration(
                   tempReservation.start,
                   tempReservation.end,
@@ -654,6 +655,7 @@ export function OrgItemCalendarSummary({
 }: OrgItemCalendarSummaryProps) {
   const session = authClient.useSession();
   const gt = useGT();
+  const locale = useLocale();
   const { items } = useItemsFor(org.id);
   const { editItemFields, setLentOut } = useItemCrudFor(org.id);
   const { reservations } = useReservations();
@@ -788,7 +790,7 @@ export function OrgItemCalendarSummary({
             </button>
           </div>
           <p className="text-muted-foreground">
-            {formatReservationRange(selected.reservation, gt)}
+            {formatReservationRange(selected.reservation, gt, locale)}
           </p>
           <p className="text-muted-foreground">
             <T>
