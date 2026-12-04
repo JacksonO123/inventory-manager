@@ -1,6 +1,6 @@
 'use client';
 
-import { T, useGT } from 'gt-next';
+import { T, useGT, useLocale } from 'gt-next';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
 import { formatReservationRange } from '../../utils/date';
 import { ReservationWithOptionalBorrowerDetails } from '../../types/types';
@@ -15,6 +15,8 @@ type QrCodeDialogProps = {
 
 export function QrCodeDialog({ open, onOpenChange, reservation, verifyUrl }: QrCodeDialogProps) {
   const gt = useGT();
+  const locale = useLocale();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-6">
@@ -28,7 +30,7 @@ export function QrCodeDialog({ open, onOpenChange, reservation, verifyUrl }: QrC
         </DialogHeader>
         <div className="flex flex-col items-center gap-4">
           <QrCode value={verifyUrl} />
-          <p className="text-muted-foreground">{formatReservationRange(reservation, gt)}</p>
+          <p className="text-muted-foreground">{formatReservationRange(reservation, gt, locale)}</p>
         </div>
       </DialogContent>
     </Dialog>

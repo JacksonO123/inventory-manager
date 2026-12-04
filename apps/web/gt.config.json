@@ -1,11 +1,32 @@
 {
   "$schema": "https://assets.gtx.dev/config-schema.json",
   "defaultLocale": "en",
-  "locales": ["en", "zh", "hi", "es", "fr", "bn", "pt", "ru", "id", "de", "ja", "tr", "vi", "ko", "it", "el", "pl", "nl", "uk", "ro"],
-  "src": ["src/**/*.{js,jsx,ts,tsx}"],
   "files": {
     "gt": {
       "output": "public/_gt/[locale].json"
     }
-  }
+  },
+  "locales": [
+    "en",
+    "zh",
+    "hi",
+    "es",
+    "fr",
+    "bn",
+    "pt",
+    "ru",
+    "id",
+    "de",
+    "ja",
+    "tr",
+    "vi",
+    "ko",
+    "it",
+    "el",
+    "pl",
+    "nl",
+    "uk",
+    "ro"
+  ],
+  "_versionId": "b03991a6514d5dbcc112550dee760b1a107e84d1c3c4d663dfce68f28c0b386e"
 }
