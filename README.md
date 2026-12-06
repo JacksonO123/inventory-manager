@@ -143,3 +143,11 @@ inventory-manager/
 
 - Run `pnpm runall` before opening a pull request.
 - Generate database migrations with Drizzle. Do not write them by hand.
+
+## Browser tests
+
+Install the test browser once with `pnpm exec playwright install chromium`. Run the suite from the repository root with `pnpm test:e2e`. To use an existing Google Chrome installation, run `PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e`.
+
+The suite bundles the production React components, styles, stores and calendar in memory. Playwright supplies the HTML, assets and mock API responses directly to a fresh browser context for each test. It runs locally without a Next.js server, database, OAuth credentials or push service. The tests exercise UI behavior and submitted requests.
+
+The multi-user scenarios share an in-memory inventory across isolated member and admin browser sessions. They call the production page and layout functions directly and intercept HTTP and WebSocket traffic. Tests check approval across sessions, reconnect after a missed update, persistence across page reloads, rollback after rejected requests, the URL encoded in the checkout QR, and calendar dates after mouse and touch gestures. Next.js HTTP routing and backend implementations are outside the scope of this server-free suite.
