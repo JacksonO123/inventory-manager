@@ -12,6 +12,8 @@ const mockDevSecrets = {
     betterAuthSecret: 'dev_auth_secret',
     googleClientId: 'dev_client_id',
     googleClientSecret: 'dev_client_secret',
+    gtProjectId: 'dev_test_project',
+    gtApiKey: 'dev_test_key',
     baseUrl: 'http://localhost:3000',
     pushServerUrl: 'http://localhost:4000'
   }
@@ -31,6 +33,8 @@ const mockStagingSecrets = {
     betterAuthSecret: 'staging_auth_secret',
     googleClientId: 'staging_client_id',
     googleClientSecret: 'staging_client_secret',
+    gtProjectId: 'staging_test_project',
+    gtApiKey: 'staging_test_key',
     baseUrl: 'https://staging.example.com',
     pushServerUrl: 'https://staging-push.example.com'
   }
@@ -50,6 +54,8 @@ const mockProdSecrets = {
     betterAuthSecret: 'prod_auth_secret',
     googleClientId: 'prod_client_id',
     googleClientSecret: 'prod_client_secret',
+    gtProjectId: 'prod_test_project',
+    gtApiKey: 'prod_test_key',
     baseUrl: 'https://prod.example.com',
     pushServerUrl: 'https://prod-push.example.com'
   }

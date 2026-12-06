@@ -61,3 +61,6 @@ packages/environments/src/secrets/secrets.production.json
 *.tsbuildinfo
 
 apps/web/gt-scripts/.jsx-manifest.json
+
+/test-results/
+/playwright-report/
